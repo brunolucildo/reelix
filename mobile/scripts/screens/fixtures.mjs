@@ -234,7 +234,9 @@ const ALWAYS_LIVE = new Set(['/api/v1/auth/me', '/api/v1/onboarding', '/api/v1/p
  * the screen itself is reached.
  */
 export function answer({ method, path, query, body, state, screen }) {
-  const live = ALWAYS_LIVE.has(path) && method === 'GET';
+  // The profile screens are the ones whose own data is the profile: there it follows the state.
+  const ownsProfile = path === '/api/v1/profile' && (screen === 'perfil' || screen === 'editar-perfil');
+  const live = ALWAYS_LIVE.has(path) && method === 'GET' && !ownsProfile;
   const effective = live ? 'populated' : state;
   if (effective === 'loading') return { hang: true };
   if (effective === 'error') {

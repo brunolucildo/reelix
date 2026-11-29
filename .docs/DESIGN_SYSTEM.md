@@ -33,10 +33,11 @@ Ao instalar ou mudar algo aqui, atualize esta tabela e `DESIGN.md` na mesma muda
 | Tokens | `mobile/src/theme/tokens.ts` | `colors`, `spacing`, `motion` |
 | Primitivo compartilhado | `mobile/src/components/ui/<nome>.tsx` (reexportado por `components/ui/index.ts`) | `button.tsx`, `input.tsx`, `text.tsx` |
 | Hook de movimento | `mobile/src/lib/use-reduced-motion.ts` | `useReducedMotion`, `useMotionDuration` |
-| Navegação compartilhada | `mobile/src/components/navigation/` | `app-header.tsx`, `user-drawer.tsx`, `back-button.tsx` |
+| Navegação compartilhada | `mobile/src/components/navigation/` | `tab-bar.tsx`, `screen-header.tsx`, `back-button.tsx` |
+| Estados de bloco | `mobile/src/components/feedback/` | `section-state.tsx` |
 | Componente de feature | `mobile/src/features/<modulo>/components/` | `auth/`, `catalog/`, `gamification/`, `home/`, `lists/`, `ratings/`, `social/`, `tracking/` |
 | Provider com UI | `mobile/src/providers/` | `toast-provider.tsx` |
-| Tela (rota) | `mobile/src/app/` | `home.tsx`, `tracking.tsx` |
+| Tela (rota) | `mobile/src/app/` (abas em `app/(tabs)/`) | `(tabs)/home.tsx`, `tracking.tsx` |
 | Dados e API | `mobile/src/features/<modulo>/{api,hooks}/`, `mobile/src/lib/` | `http-client.ts`, `*-api.ts`, `use-tracking.ts` |
 | Arte do kit de marca | `mobile/assets/brand/` | `navigation-icons/`, `badges/` |
 
@@ -139,24 +140,41 @@ Contagens de uso: arquivos fora de `components/ui` que importam o componente (20
 | `Switch` | `switch.tsx` (3) | `label`, `description?`, `value`, `onValueChange`, `disabled?`, `accessibilityHint?`, `divided?` (padrão `true`), `style`, `testID` | Linha inteira é um elemento `switch` com `accessibilityState.checked` e rótulo + descrição; trilha nativa com cores de token (`brand`/`surfaceElevated`), oculta do leitor. Substitui o `ToggleRow` (aparência única) |
 | `Chip` | `chip.tsx` (1) | `label`, `selected`, `onPress`, `disabled?`, `style`, `testID` | Seleção múltipla (`checkbox`), 44 px, foco visível |
 | `SegmentedControl` | `segmented-control.tsx` (10) | `options` (`value`, `label`, `icon?`, `accessibilityLabel?`, `badge?`), `value`, `onChange`, `kind` (`tabs` → `tablist`/`tab` com `selected`; `radio` → `radiogroup`/`radio` com `checked`), `appearance` (`pill`, `segment`, `underline`), `scrollable?`, `stretch?`, `accessibilityLabel?`, `style`, `testID` | Escolha única; seleção marcada por estado e forma, não só cor; alvo 44 px; rola na horizontal com `scrollable`. Substitui `TabButton`, `SegmentButton` e os `Pressable role="tab"` locais |
-| `Pagination` | `pagination.tsx` (5) | `page`, `pageSize`, `totalCount`, `onChange`, `variant` (`pages`, `count`), `label?`, `unit?`, `isFetching?`, `style`, `testID` | Setas com `Icon` (anterior/próxima, rótulos pt-BR "Página anterior de X"), desabilitadas nas pontas e durante a busca; "Página X de Y" ou "Página X · N unidade" com números tabulares e live region. Substitui o `Pager` e as setas de `my-ratings` |
-| `Skeleton` | `skeleton.tsx` (0; para a `0020`) | `width?`, `height`, `radius?`, `style`, `testID` | Bloco `surfaceElevated` com pulso de opacidade (`motion.duration.pulse`); estático com reduzir movimento; decorativo |
-| `LoadingState` | `loading-state.tsx` (8) | `label`, `variant` (`inline`, `fullscreen`), `hideLabel?`, `style`, `testID` | Spinner `brand` + texto, `accessibilityLiveRegion="polite"` |
+| `Pagination` | `pagination.tsx` (6) | `page`, `pageSize`, `totalCount`, `onChange`, `variant` (`pages`, `count`), `label?`, `unit?`, `isFetching?`, `style`, `testID` | Setas com `Icon` (anterior/próxima, rótulos pt-BR "Página anterior de X"), desabilitadas nas pontas e durante a busca; "Página X de Y" ou "Página X, N unidade" com números tabulares e live region. Substitui o `Pager` e as setas de `my-ratings` |
+| `Skeleton` | `skeleton.tsx` (via `SectionState` e direto em 8 arquivos) | `width?`, `height`, `radius?`, `style`, `testID` | Bloco `surfaceElevated` com pulso de opacidade (`motion.duration.pulse`); estático com reduzir movimento; decorativo |
+| `LoadingState` | `loading-state.tsx` (layout raiz, callback, registro de acompanhamento e coleções) | `label`, `variant` (`inline`, `fullscreen`), `hideLabel?`, `style`, `testID` | Spinner `brand` + texto, `accessibilityLiveRegion="polite"` |
 | `EmptyState` | `empty-state.tsx` (2) | `title`, `description?`, `action?` (`label`, `onPress`), `illustration?` (`ui/empty-state.svg`), `align?`, `style`, `testID` | Título, convite e ação opcional (`Button` secundário) |
 | `ErrorState` | `error-state.tsx` (7) | `message`, `onRetry`, `retryLabel?` ("Tentar novamente"), `retrying?`, `style`, `testID` | Mensagem com `accessibilityRole="alert"` e botão de nova tentativa; o erro de API em si continua no toast. Substitui o `RetryState` |
-| `Screen` | `screen.tsx` (2) | `edges?` (todas), `scroll` (`scroll`, `none`), `contentMaxWidth?`, `centered?`, `gap?`, `refreshControl?`, `style`, `contentStyle?`, `testID` | `SafeAreaView` + fundo `background` + gutter `spacing.medium` + `keyboardShouldPersistTaps="handled"`; listas longas usam `scroll="none"` com `FlatList` como filho. Usado por `settings` e `AuthScreen` |
+| `Screen` | `screen.tsx` (2) | `edges?` (todas), `scroll` (`scroll`, `none`), `contentMaxWidth?`, `centered?`, `gap?`, `refreshControl?`, `style`, `contentStyle?`, `testID` | `SafeAreaView` + fundo `background` + gutter `spacing.medium` + `keyboardShouldPersistTaps="handled"`; listas longas usam `scroll="none"` com `FlatList` como filho. Usado por toda rota (direto ou via `AuthScreen`), conferido por `design:audit` |
 | `ModalDialog` | `modal-dialog.tsx` (5) | `visible`, `title`, `onClose`, `busy?`, `children` | `Modal` sobre `overlayScrim` translúcido, diálogo `surface` com `elevation.overlay` e `dialogMaxWidth`; fade desligado com reduzir movimento. Fecha por botão (`Icon close`), toque no fundo ou voltar do Android, exceto em `busy`. Renderiza o próprio `ToastViewport` |
-| `ConfirmDialog` | `confirm-dialog.tsx` (2: histórico do tracking e comentários) | `visible`, `title`, `description`, `confirmLabel` (nomeia a ação), `cancelLabel?`, `destructive?`, `onConfirm`, `onCancel`, `busy?` | Único padrão de confirmação (o alerta nativo não funciona no RN Web). Foco inicial no cancelar; `destructive` usa o `Button destructive`; `busy` bloqueia o fechamento |
+| `ConfirmDialog` | `confirm-dialog.tsx` (sair da conta, amizade, listas, histórico, avaliações, comentários, sair sem salvar) | `visible`, `title`, `description`, `confirmLabel` (nomeia a ação), `cancelLabel?`, `destructive?`, `onConfirm`, `onCancel`, `busy?` | Único padrão de confirmação (o alerta nativo não funciona no RN Web). Foco inicial no cancelar; `destructive` usa o `Button destructive`; `busy` bloqueia o fechamento |
 | `IconAction` | `icon-action.tsx` (6) | `label`, `onPress`, `children` (o ícone), `selected?`, `disabled?`, `loading?`, `radio?` | Botão 44×44 com borda `thick`; papel `button`/`checkbox`/`radio`; tooltip com o `label` em hover, foco e toque longo |
-| `UserAvatar` | `user-avatar.tsx` (5) | `name`, `avatarKey?`, `uri?`, `size?` | SVG do `avatarOptions`, depois imagem, depois inicial; `accessibilityRole="image"` |
+| `UserAvatar` | `user-avatar.tsx` | `name`, `avatarKey?`, `uri?`, `size?` | SVG do `avatarOptions`, depois imagem, depois inicial; `accessibilityRole="image"`. Substitui o antigo `SocialAvatar` |
+| `Poster` | `poster.tsx` (`0020`) | `uri?`, `title`, `size` (`carousel`, `row`, `thumbnail`, `still`), `decorative?`, `style`, `testID` | Proporção fixa por tamanho (não desloca o layout); sem imagem, escreve o título sobre `surface`. `decorative` o esconde do leitor quando a linha já lê o título. Único lugar com `expo-image` para pôsteres |
+| `Backdrop` | `backdrop.tsx` (`0020`) | `uri` | Imagem em sangria total atrás do cabeçalho do título; sempre oculta do leitor de tela |
+| `FilmStripProgress` | `film-strip-progress.tsx` (`0020`) | `watched`, `total`, `label`, `showCount?` (padrão `true`), `style`, `testID` | O elemento memorável: episódios vistos como quadros de película (até `filmStripMaxFrames`, depois proporcional), "8 de 10" escrito ao lado; `progressbar` com `accessibilityValue`. Só para episódios |
+| `ProgressBar` | `progress-bar.tsx` (`0020`) | `value` (0 a 1), `label`, `style`, `testID` | Barra fina `brand` sobre `brandSurface` para o que não é episódio (conquistas, etapas do onboarding); `progressbar` com porcentagem |
+| `RatingStars` | `rating-stars.tsx` (`0020`) | `value`, `label`, `onChange?`, `size` (`small`, `medium`), `disabled?`, `testID` | Estrelas SVG com meia estrela; sem `onChange` é leitura (`image` com "4,5 de 5 estrelas"), com `onChange` é `adjustable`/botões de 44 px. `describeRating` gera o texto. Substitui os glifos `★◐☆` |
+| `SectionHeader` | `section-header.tsx` (`0020`) | `title`, `action?` (`label`, `onPress`, `accessibilityLabel?`), `testID` | Título de seção (`header`) com link opcional "Ver tudo"; nada acima do título |
+| `ListRow` | `list-row.tsx` (`0020`) | `label`, `detail?`, `onPress`, `role` (`link` padrão, `button`), `testID` | Linha de 44 px com linha fina embaixo, valor à direita ("3 de 5") e seta do kit; lê "rótulo, valor" |
+| `Carousel` | `carousel.tsx` (`0020`) | `data`, `keyExtractor`, `renderItem`, `accessibilityLabel`, `onEndReached?`, `footer?`, `testID` | `FlatList` horizontal com gutter e espaço por token; usado pelas seções da Home |
 
 ### 5.2 Navegação
 
 | Componente | Arquivo | Props | Comportamento |
 | --- | --- | --- | --- |
-| `AppHeader` | `components/navigation/app-header.tsx` (1 uso: `home`) | nenhuma | Logo branco, busca e notificações (44 px) com `Badge` de não lidas (label "Notificações, N não lidas") e o `UserDrawer` |
-| `BackButton` | `components/navigation/back-button.tsx` | `onPress?` | Dois `IconAction`: "Voltar" (`Icon arrow-down` girado 90°) e "Ir para Home" (`Icon home`) |
-| `UserDrawer` | `components/navigation/user-drawer.tsx` (dentro do `AppHeader`) | nenhuma | `Modal` com `Reanimated.View` deslizando (`motion.duration.entrance` ao abrir, `exit` ao fechar, curva `standard`; instantâneo com reduzir movimento), fundo `overlayScrim`, 9 destinos e confirmação inline de saída (a unificação com `ConfirmDialog` fica para a `0020`) |
+| `TabBar` | `components/navigation/tab-bar.tsx` (layout de `app/(tabs)`) | `BottomTabBarProps` do `expo-router/tabs` | Cinco abas (Início, Buscar, Minha Lista, Amigos, Perfil); ativa com ícone, rótulo `semiBold` e fundo `brandSurface`, `accessibilityState.selected`; alvo ≥ 44 px; respeita a área segura inferior. Barra em JS, não `NativeTabs` (ADR `0019`) |
+| `ScreenHeader` | `components/navigation/screen-header.tsx` | `title`, `subtitle?`, `back?` (`true` ou função), `actions?` | Título `title` à esquerda (`header`), `BackButton` acima quando a tela é empilhada, ações à direita |
+| `HeaderActions` | `components/navigation/screen-header.tsx` | `avatar?` | Sino com `Badge` de não lidas ("Notificações, N não lidas") e, com `avatar`, o avatar que abre a aba Perfil |
+| `BackButton` | `components/navigation/back-button.tsx` | `onPress?` | Um `IconAction` "Voltar" (`Icon arrow-down` girado 90°); sem histórico, volta para a Home. O atalho "Ir para Home" saiu: as abas cumprem esse papel |
+
+`AppHeader` e `UserDrawer` foram removidos pela `0020`; seus destinos estão em `DESIGN.md` §6.
+
+### 5.2.1 Estados de bloco
+
+| Componente | Arquivo | Props | Comportamento |
+| --- | --- | --- | --- |
+| `SectionState` | `components/feedback/section-state.tsx` | `loading`, `error?` (`message`, `onRetry`, `retrying?`), `empty?` (`title`, `description?`, `action?`), `skeleton` (`carousel`, `rows`, `stills`, `block`), `loadingLabel`, `children` | Mostra o `Skeleton` com a forma do conteúdo, o `ErrorState`, o `EmptyState` ou o conteúdo; um bloco que falha não derruba a tela. O toast de erro continua no hook |
 
 ### 5.3 Toast (`providers/toast-provider.tsx`)
 
@@ -165,7 +183,7 @@ Contagens de uso: arquivos fora de `components/ui` que importam o componente (20
 | `ToastProvider` | Envolve o app em `_layout.tsx`, dentro do `QueryClientProvider` e fora do `AuthProvider`; renderiza um único `ToastViewport` |
 | `useToast()` | `{ toast, showToast(message, tone?), showError(message), dismissToast() }`; lança erro fora do provider. `tone` é `'error'` (padrão) ou `'success'` |
 | `useErrorToast(error, message)` | Chama `showError(message)` quando `error` é verdadeiro (401 é tratado globalmente) |
-| `ToastViewport` | Exibe o toast atual; renderizado **dentro** de todo `Modal` próprio (`ModalDialog`, `UserDrawer`) |
+| `ToastViewport` | Exibe o toast atual; renderizado **dentro** de todo `Modal` próprio (`ModalDialog`, `ConfirmDialog`) |
 
 Comportamento: um toast por vez, some após 5 s, entra com fade `reanimated` de `motion.duration.base` (180 ms; instantâneo com reduzir movimento), no topo respeitando a área segura, `zIndices.toast` e `elevation.overlay`. Erro: borda, indicador e título "Algo deu errado" em `error`, live region `assertive`. Sucesso: `success`, "Tudo certo", `polite`. Fechar: botão de 44 px com `Icon close` e label "Fechar aviso".
 
@@ -173,32 +191,32 @@ Comportamento: um toast por vez, some após 5 s, entra com fade `reanimated` de 
 
 | Componente | Arquivo | Props | Papel |
 | --- | --- | --- | --- |
-| `TitlePosterCard` | `features/catalog/components/title-poster-card.tsx` (6 usos) | `title` (`id`, `provider`, `externalId`, `contentType`, `title`, `releaseDate`, `posterUrl`, `genres?`), `children?`, `actionLabel?` | Card `posterWidth`×`posterHeight` que abre `/title/...`; pôster ausente mostra "Pôster indisponível". Label "{actionLabel ?? 'Abrir detalhes de'} {título}" |
-| `MediaTitleRow` | `features/catalog/components/media-title-row.tsx` (2 usos) | `title` (`CatalogTitle`), `children?`, `layout?` (`'row'` ou `'poster'`) | Linha com pôster `rowPosterWidth`×`rowPosterHeight`, tipo, ano e gêneros; `children` viram ações abaixo |
-| `AchievementMedal` | `features/gamification/components/achievement-medal.tsx` (3 usos) | `code`, `title`, `earned`, `size?` (64) | Mapeia 8 códigos para os SVGs de `badges/`; código desconhecido retorna `null`; bloqueada com `opacities.muted`; `accessibilityRole="image"` |
+| `TitlePosterCard` | `features/catalog/components/title-poster-card.tsx` | `title`, `detail?`, `children?`, `actionLabel?` | Item de carrossel: `Poster` + título + uma linha de detalhe; abre `/title/...` (`link`) |
+| `MediaTitleRow` | `features/catalog/components/media-title-row.tsx` | `title` (`CatalogTitle`), `children?`, `layout?` (`'row'` ou `'poster'`) | Linha com `Poster`, tipo e ano (`describeTitle`: "Filme, 2024") e gêneros; `children` ficam abaixo (estrelas, ações). Usada na busca, listas e minhas avaliações |
+| `AchievementMedal` | `features/gamification/components/achievement-medal.tsx` | `code`, `title`, `earned`, `size?` (64) | Mapeia 8 códigos para os SVGs de `badges/`; código desconhecido reserva o espaço; bloqueada com `opacities.muted`; `accessibilityRole="image"` |
+| `AchievementCard` | `features/gamification/components/achievement-card.tsx` | `achievement` | Linha da tela Conquistas: medalha, nome, critério, estado por extenso (`describeAchievement`: "Bloqueada, 2 de 3") e `ProgressBar` enquanto bloqueada |
 | `AchievementGrid` | `features/gamification/components/achievement-grid.tsx` (2 usos) | `achievements`, `compact?` | Grade de medalhas tocáveis que abre `ModalDialog` com detalhes |
-| `SocialActivityCard` | `features/social/components/social-activity-card.tsx` (2 usos) | `activity`, `compact?` | Atividade de amigo; busca o título por React Query, erro via toast |
+| `SocialActivityCard` | `features/social/components/social-activity-card.tsx` | `activity`, `compact?` | Atividade de amigo com `Poster`; busca o título por React Query, erro via toast |
+| `NotificationRow` | `features/notifications/components/notification-inbox.tsx` | `item`, `onRead` | Linha de aviso; não lida diz "Nova" no texto além do ponto. `groupNotificationsByDay` agrupa por dia local ("Hoje", "Ontem", data) |
+| `ReferenceList` | `features/lists/components/reference-list.tsx` | `references`, `details`, `collectionName`, `onRemove`, `renderExtra?` | Itens de Quero assistir, favoritos e listas como `MediaTitleRow`, com remoção confirmada por `ConfirmDialog` |
+| `TrackedSeriesListSection` | `features/tracking/components/tracked-series-list-section.tsx` | `page`, `onPageChange` | Segmento Acompanhando da Minha Lista: séries com `FilmStripProgress` |
 | `TitleCollectionActions` | `features/lists/components/title-collection-actions.tsx` | `title` | Ações Quero assistir, favoritar e adicionar a lista (com `ModalDialog`) |
 | `RatingReviewSection` | `features/ratings/components/rating-review-section.tsx` | `targetId`, `targetType`, `seriesId?`, `allowRating?` (`true`) | Nota em meia estrela, comentário (`Input` multilinha com contador), audiência e spoiler; confirma exclusão com `ConfirmDialog destructive` |
-| Seções da Home | `features/home/components/` | `DiscoveryFeedSection` (`title`, `type`, `category`, `genreIds?`), `FavoriteTitleSection` (`type`, `title`, `collection?`), `StartWatchingSection`, `TrackedSeriesSection` (`onOpenTracking`), `UpcomingCalendarSection` | O calendário usa `SegmentedControl`, `LoadingState`, `ErrorState` e `EmptyState`; as demais seções ainda têm blocos próprios (`0020`) |
-| `formatRatingStars` | `features/ratings/rating-stars.ts` | `score` | Função, não componente: devolve texto com `★`, `◐` e `☆` |
+| Seções da Home | `features/home/components/` | `DiscoveryFeedSection` (`title`, `type`, `category`, `genreIds?`), `FavoriteTitleSection`, `StartWatchingSection` ("Comece por aqui"), `TrackedSeriesSection` ("Continuar assistindo", com `FilmStripProgress`), `UpcomingCalendarSection` ("Próximos episódios") | Todas sobre `SectionHeader` + `SectionState` + `Carousel` ou linhas |
 | `AuthInput<TValues>` | `features/auth/components/auth-input.tsx` (4 formulários) | `control`, `name`, `label`, `placeholder?`, `autoComplete?`, `autoCapitalize?`, `keyboardType?`, `textContentType?`, `secureTextEntry?`, `returnKeyType?` | Adaptador `Controller` do `react-hook-form` sobre `Input`; não fixa mais `textContentType` nem `autoCapitalize` (os formulários passam) |
-| `AuthScreen` | `features/auth/components/auth-screen.tsx` | `title`, `subtitle`, `children` | `Screen` centrado com `formMaxWidth`, logo horizontal, faixa de marca, título `display` e `Card variant="form"` |
+| `AuthScreen` | `features/auth/components/auth-screen.tsx` | `title`, `subtitle`, `children` | `Screen` com `formMaxWidth`, logo branco, título `display` e formulário alinhados à esquerda, sem cartão |
+| `ProfileHub` | `features/profile/components/profile-hub.tsx` | nenhuma | Aba Perfil: identidade, "Editar perfil", linhas para Conquistas, Minhas avaliações e Configurações, créditos do TMDB e "Sair da conta" com `ConfirmDialog` |
 
 ### 5.5 Lacunas que continuam
 
-Entregue pela `0019`: `Text`, `Screen`, `Card`, `Input`, `SegmentedControl` (abas), `Badge`, `Icon`, `Switch`, `Skeleton`, `EmptyState`, `ErrorState`, `LoadingState`, `Pagination`, `ConfirmDialog` como padrão único, tokens de sombra/elevação/`lineHeight`/duração/`zIndex`. O que ainda falta:
+Entregue pela `0019`: `Text`, `Screen`, `Card`, `Input`, `SegmentedControl`, `Badge`, `Icon`, `Switch`, `Skeleton`, `EmptyState`, `ErrorState`, `LoadingState`, `Pagination`, `ConfirmDialog`. Entregue pela `0020`: adoção em todas as telas, `Poster`, `Backdrop`, `FilmStripProgress`, `ProgressBar`, `RatingStars`, `SectionHeader`, `ListRow`, `Carousel`, `SectionState`, `TabBar`, `ScreenHeader`. O que ainda falta:
 
 | Ausente | O que existe no lugar | Quem resolve |
 | --- | --- | --- |
-| Adoção ampla de `Text`, `Screen`, `Card`, `LoadingState`/`Skeleton` e `EmptyState` | A `0019` só fez a troca mecânica (adoção mínima); a maioria das telas ainda usa `Text` do RN com estilos de token e ~45 `ActivityIndicator` soltos | `0020` |
-| "Carregar mais" | `onEndReached` em `FlatList` e botões como "Mais listas" | `0020` |
-| `ProgressBar` | Trilha inline em `gamification` e `onboarding` (já com `dimensions.progressBarHeight`) | `0020` |
-| `RatingStars` (controle) | Botões de estrela inline e glifos `★◐☆` em `rating-stars.ts` | `0020` |
-| `Divider`, `SectionHeader` | Estilos repetidos | `0020` |
-| Confirmação de logout, "Remover amizade?" e "Excluir lista?" | `UserDrawer` inline e `ModalDialog` com dois `Button` | `0020` |
 | Ícone com cor por tom | SVGs do kit têm traço fixo; `Icon tone` só atenua | Kit com `currentColor` (fora da `0019`, P5) |
+| `Card` em uso amplo | A `0020` trocou caixas por linhas finas; `Card` fica para objetos tocáveis isolados | Sob demanda |
 | Testes de componente e `testID` em uso | Primitivos aceitam `testID`; não há runner | `0022`/`0023` |
+| Leitura com TalkBack/VoiceOver registrada | Capturas web e `design:audit` | `0023` (manual até lá) |
 
 ## 6. Como adicionar um componente
 
@@ -241,5 +259,5 @@ Resolvidas pela `0019` (2026-11-29):
 
 Ainda abertas (ver §5.5):
 
-- [ ] Adoção ampla dos primitivos, `ProgressBar`, `RatingStars` (controle e glifos `★◐☆`), `Divider`, `SectionHeader` e confirmações restantes no `ConfirmDialog` (`0020`).
+- [x] Adoção dos primitivos em todas as telas, `ProgressBar`, `RatingStars`, `SectionHeader`, `ListRow`, `Poster`, `FilmStripProgress` e confirmações no `ConfirmDialog` (`0020`).
 - [ ] Testes de componente com `testID` (`0022`/`0023`).

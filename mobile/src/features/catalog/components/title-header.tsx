@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Backdrop } from '@/components/ui/backdrop';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -48,7 +48,7 @@ export function TitleHeader({ title, primaryAction, secondaryActions }: Props) {
       <View style={[styles.hero, { height: dimensions.heroHeight + insets.top }]}>
         {image ? (
           <Animated.View style={[StyleSheet.absoluteFill, backdropStyle]}>
-            <Image source={{ uri: image }} contentFit="cover" style={StyleSheet.absoluteFill} accessibilityIgnoresInvertColors />
+            <Backdrop uri={image} />
           </Animated.View>
         ) : null}
         <LinearGradient

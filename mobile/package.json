@@ -53,7 +53,8 @@
     "brand:generate": "node scripts/generate-brand-assets.mjs",
     "tokens:sync": "node scripts/check-tokens.mjs --sync",
     "tokens:check": "node scripts/check-tokens.mjs",
-    "design:capture": "node scripts/screens/capture.mjs"
+    "design:capture": "node scripts/screens/capture.mjs",
+    "design:audit": "node scripts/audit-screens.mjs"
   },
   "private": true
 }

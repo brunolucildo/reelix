@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta (Q4 decidida em 2026-11-19: abas inferiores, opção B)
+- **Status:** concluída (2026-11-29; Q4 decidida em 2026-11-19: abas inferiores, opção B)
 - **Slug:** design-refatoracao-visual-das-telas
 - **Data:** 2026-11-19
 - **Atualizado em:** 2026-11-19
@@ -161,3 +161,4 @@ Linha de base medida em 2026-11-19, em `mobile/` (antes da `0018` e da `0019`). 
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação em modo lote (`breakdown-specs`) como `rascunho`, com a Q4 registrada como bloqueante, recomendação e opções | Refatoração visual da fase Design; linha de base medida por grep |
 | 2026-11-19 | Q4 decidida (abas inferiores, opção B) e P1/P2 confirmadas; status `rascunho` → `pronta` | Respostas do usuário ao quiz de decisões |
+| 2026-11-29 | Implementada; status `pronta` → `concluída`. P3 adotada (tira de película e entrada do hero). Notas: os logos do kit trazem o slogan em inglês "Your stories. Your screen." e foram mantidos (asset de marca); a rota `/edit-profile` foi criada para o editor, porque `/profile` virou o hub da aba; o manifesto tem 20 telas (19 + editar perfil); segmentos paginados pela API renderizam a página atual em vez de `FlatList` (plano §8) | Execução do plano aprovado |

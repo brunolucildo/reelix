@@ -81,7 +81,8 @@ mobile/src/
   app/                    # rotas finas: compõem componentes e hooks da feature
   features/<modulo>/      # api/ (chamadas + schemas zod), hooks/ (queries e mutations), components/, query-keys.ts, schemas.ts (formulários)
   components/ui/          # primitivos reutilizáveis (Text, Button, Input, Card, Switch, SegmentedControl, Pagination, ConfirmDialog...; DESIGN_SYSTEM.md §5.1)
-  components/navigation/  # AppHeader, UserDrawer, BackButton (compartilhados; consomem hooks das features)
+  components/navigation/  # TabBar, ScreenHeader/HeaderActions, BackButton (compartilhados; consomem hooks das features)
+  components/feedback/    # SectionState (carregando, vazio, erro por bloco)
   lib/                    # http-client único, ApiError, formatação pt-BR, paginação, stale-time
   providers/              # auth, toast
   theme/                  # tokens

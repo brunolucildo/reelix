@@ -64,7 +64,15 @@
     "accentBarHeight": 4,
     "progressBarHeight": 6,
     "indicatorWidth": 4,
-    "iconSize": 24
+    "iconSize": 24,
+    "tabBarHeight": 64,
+    "tabIndicatorWidth": 56,
+    "tabIndicatorHeight": 32,
+    "filmStripFrameHeight": 12,
+    "filmStripMaxFrames": 12,
+    "stillWidth": 160,
+    "stillHeight": 90,
+    "heroHeight": 260
   },
   "elevation": {
     "raised": {

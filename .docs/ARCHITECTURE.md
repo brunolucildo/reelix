@@ -157,13 +157,14 @@ Regras de qualidade do alvo: `CancellationToken` em toda operação de I/O; `GET
 
 ### 4.3 Mobile: composição hoje e alvo
 
-**Hoje** (specs `0017` e `0018` aplicadas: fundação de dados, organização por feature e telas finas):
+**Hoje** (specs `0017`, `0018`, `0019` e `0020` aplicadas: fundação de dados, organização por feature, telas finas, primitivos e telas redesenhadas com abas):
 
 ```text
 mobile/src/
   app/          # rotas do Expo Router, finas (maior arquivo: 223 linhas): compõem hooks e componentes da feature
   components/   # só ui/ (primitivos da spec 0019: Text, Button, Input, Card, Switch, SegmentedControl, Pagination,
-                #   EmptyState, ErrorState, ConfirmDialog, Icon...) e navigation/ (AppHeader, UserDrawer, BackButton)
+                #   EmptyState, ErrorState, ConfirmDialog, Icon, Poster, FilmStripProgress...), navigation/ (TabBar, ScreenHeader,
+                #   BackButton) e feedback/ (SectionState); as abas vivem em app/(tabs)/ (ADR 0019)
   features/     # <modulo>/{api,hooks,components}: account, auth, catalog, gamification, home, lists, notifications,
                 #   onboarding, profile, ratings, social, tracking; mais query-keys.ts e schemas.ts (zod + RHF) quando há formulário
   lib/          # api-error.ts, http-client.ts, format.ts, pagination.ts, query/ (createQueryClient, stale-time)
@@ -176,7 +177,7 @@ Fundação de dados (spec `0017`, ADR `0013`): **um** cliente HTTP (`lib/http-cl
 
 Organização por feature (spec `0018`; ADR `0015` em `.adrs/`, número definitivo atribuído na integração): telas só compõem. Dados e mutations vivem em hooks de `features/<modulo>/hooks` (cada mutation invalida o cache por prefixo da fábrica); nenhuma rota ou componente usa `useQuery`/`useMutation`/`useQueryClient` nem importa valores da camada `api` (só `import type`; os parâmetros de rota do catálogo vêm de `features/catalog/route-params`). `catalog` é a base e não importa de outras features. Os `Redirect` de sessão saíram das telas (`Stack.Protected` em `_layout.tsx` é a única guarda; ficam só os dois `Redirect` de onboarding em `home` e `onboarding`). Formulários não-auth usam React Hook Form + zod (`features/<modulo>/schemas.ts`); confirmações destrutivas usam `ConfirmDialog`. Imports de assets usam `@/assets/...`.
 
-**Alvo** (specs seguintes): primitivos com evolução visual (`0019`) e telas redesenhadas (`0020`) sobre a base de `components/ui`; testes automatizados (`0022`, `0023`).
+**Alvo** (specs seguintes): testes automatizados (`0022`, `0023`). Primitivos (`0019`) e telas redesenhadas com navegação por abas (`0020`) já estão aplicados.
 
 Regras que já valem (e a refatoração deve preservar): erros de API/rede/carregamento/salvamento em **toast** (`useToast().showError` ou `useErrorToast`); validação por campo, limites e sucesso **inline**; só tokens de `src/theme/tokens.ts`; copy em pt-BR sem revelar informação sensível; alvos de toque de 44 px; dados reais (sem simular módulos). Detalhes em `DESIGN.md` e `DESIGN_SYSTEM.md`.
 

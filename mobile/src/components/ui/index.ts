@@ -1,3 +1,4 @@
+export { Backdrop } from '@/components/ui/backdrop';
 export { Badge, formatBadgeCount } from '@/components/ui/badge';
 export { Button, type ButtonVariant } from '@/components/ui/button';
 export { Card } from '@/components/ui/card';

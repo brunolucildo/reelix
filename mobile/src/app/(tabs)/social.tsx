@@ -71,7 +71,7 @@ export default function SocialScreen() {
                 onFindPeople={() => setActiveTab('discover')}
               />
             ) : null}
-            {activeTab === 'feed' || activeTab === 'activities' ? (
+            {(activeTab === 'feed' || activeTab === 'activities') && !feed.isError && !feed.isPending ? (
               <ActivityHeader
                 tab={activeTab}
                 filter={screen.activityFilter}

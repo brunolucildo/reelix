@@ -1,6 +1,6 @@
 # Plano de design — Refatoração visual das telas
 
-- **Status:** aprovado pelo usuário em 2026-11-29 (sem ajustes); em implementação
+- **Status:** aprovado pelo usuário em 2026-11-29 (sem ajustes); implementado em 2026-11-29 (`npm run design:audit` verde, 20/20 telas)
 - **Slug:** design-refatoracao-visual-das-telas
 - **Spec:** `.specs/0020-design-refatoracao-visual-das-telas.md`
 - **Data:** 2026-11-29
@@ -193,7 +193,9 @@ Entrada — sem cartão em volta do formulário; o logo faz o papel de hero:
 
 ## 8. Listas, rolagem e imagens (R17)
 
-- `FlatList` (com `keyExtractor`): carrosséis da Home, resultados da busca, acompanhando, quero assistir, favoritos, listas e seus itens, minhas avaliações, comentários, amigos, pedidos, feed, notificações (agrupadas por dia), medalhas (grade).
+- `FlatList` (com `keyExtractor`): carrosséis da Home, resultados da busca, Amigos (feed, pedidos, amigos), perfil de amigo; `SectionList` nas notificações (agrupadas por dia).
+- Ajuste na implementação: segmentos paginados por página pela API (acompanhando, quero assistir, favoritos, listas e itens, minhas avaliações, histórico, comentários) renderizam só as linhas da página atual com `Pagination`, dentro do `Screen`; não há lista longa a virtualizar. As conquistas viraram lista de linhas (uma por conquista, com estado por extenso), não grade.
+- A tela de editar perfil saiu do hub para a rota `/edit-profile` (o hub ocupa `/profile`).
 - `ScrollView` permitida (≤ 3, justificadas): formulário de entrada/cadastro/recuperação (conteúdo curto com teclado), formulário de edição de perfil, e o detalhe do título (composição fixa; comentários paginados dentro com limite).
 - `Poster` e `UserAvatar` em `components/ui`, com dimensões explícitas, fallback e rótulo (ou decorativos e ocultos ao leitor de tela). Nenhum `<Image` fora de `ui`.
 

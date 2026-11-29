@@ -106,6 +106,7 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
 | 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
+| 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 
@@ -121,6 +122,9 @@ Outros comandos úteis (todos existem hoje):
 | `dotnet package list --project Reelix.sln --no-restore --vulnerable --include-transitive --source https://api.nuget.org/v3/index.json` | Audit NuGet (informativo: **não falha** o job) |
 | `npm run web` / `npm start` / `npm run android` / `npm run ios` (em `mobile/`) | Sobe o Expo (`expo start`, com a plataforma indicada) |
 | `npm run brand:generate` (em `mobile/`) | Regenera os PNGs de plataforma a partir dos SVGs da marca |
+| `npm run design:capture -- --label depois --widths 375,768 --states populated,loading,empty,error [--only inicio,busca]` (em `mobile/`) | Captura as telas no Expo web com sessão e API simuladas (`scripts/screens/`), sem rede nem conta real |
+
+**Capturas de tela (spec `0020`).** Suba o Metro web com as variáveis de captura, sem `CI=1` (que desliga o watch): `EXPO_PUBLIC_API_URL=http://localhost:5035 EXPO_PUBLIC_SUPABASE_URL=https://capture.supabase.co EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_capture npx expo start --web --port 8081`. A API, o Supabase e os pôsteres são respondidos pelo Playwright a partir de `scripts/screens/fixtures.mjs`. O Metro de desenvolvimento cresce ~200 MB por carregamento de página; para capturar as 20 telas com os 4 estados, capture em lotes (`--only`) e reinicie o Metro entre eles, abrindo uma página antes do lote para não gravar a tela "Bundling".
 
 ### 3.1 Gates previstos (ainda não existem)
 

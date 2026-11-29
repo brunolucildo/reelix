@@ -2,7 +2,7 @@
 
 > **Público:** qualquer pessoa que crie, altere ou revise UI do app mobile.
 > **Obrigatório** para tarefas de interface. Complementa `DESIGN_SYSTEM.md`.
-> **Estado:** baseline auditado em 2026-11-19 e atualizado em 2026-11-29 pela spec `0019` (tokens completos, `error` próprio, primitivos em `components/ui`, movimento com `reanimated`). Descreve a UI **como está** (tema escuro único, Sora); a refatoração visual das telas é a spec `0020`.
+> **Estado:** baseline auditado em 2026-11-19, atualizado em 2026-11-29 pela spec `0019` (tokens, primitivos, movimento) e pela `0020` (navegação por abas, as 19 telas refeitas, tira de película, estados por bloco). Descreve a UI **como está** (tema escuro único, Sora). Plano visual: `.plans/design-refatoracao-visual-das-telas-plan.md`; capturas antes/depois em `.docs/design/captures/`.
 
 ## 1. Direção
 
@@ -24,6 +24,13 @@ Princípios, em ordem de prioridade:
 5. **Acento com intenção.** Uma ação primária por tela em `brand`; destaques secundários em `brandSecondary`.
 6. **Movimento contido.** Transições curtas e funcionais, nunca decorativas em excesso.
 7. **Acessível por padrão.** Alvos de 44px, roles e labels, estados que não dependem só de cor.
+
+Decisões da `0020` (detalhe no plano visual):
+
+- **Superfície só para objetos.** O fundo é `background`; `surface` fica para pôsteres, campos, chips e diálogos. Blocos de tela se separam por espaço e por linha fina (`border`), nunca por caixa.
+- **Um elemento memorável:** a **tira de película** (`FilmStripProgress`), que mostra episódios vistos de uma série ou temporada como quadros de filme, com "8 de 10" escrito ao lado. Ela só mede episódios; o resto usa `ProgressBar`.
+- **Um movimento orquestrado:** a entrada do cabeçalho do título (fundo e título sobem com `motion.duration.entrance`), desligada com reduzir movimento.
+- **Sem cromo de template:** nada de rótulo em caixa alta acima de título (eyebrow), meta strings unidas por `·`, `→` em botão ou gradiente decorativo. Títulos alinhados à esquerda.
 
 ## 2. Paleta
 
@@ -140,7 +147,7 @@ Layout:
 
 Fonte: `mobile/assets/brand/` (SVGs editáveis; PNGs gerados por `npm run brand:generate`). Veja o `README.md` da pasta para o catálogo completo.
 
-- **Logos** (`logos/`): `logo-horizontal` (cor, em fundo escuro), `logo-white` (monocromático branco, cabeçalho), `logo-vertical` (splash), `logo-black` (fundo claro), `symbol` (marca isolada) e `tmdb-logo-blue` (atribuição de dados, usado em `profile.tsx`). Não redesenhe, recolora nem aproxime o logo com texto estilizado.
+- **Logos** (`logos/`): `logo-horizontal` (cor, em fundo escuro), `logo-white` (monocromático branco, cabeçalho), `logo-vertical` (splash), `logo-black` (fundo claro), `symbol` (marca isolada) e `tmdb-logo-blue` (atribuição de dados, no hub da aba Perfil, `profile-hub.tsx`). Não redesenhe, recolora nem aproxime o logo com texto estilizado.
 - **Ícones de app** (`app-icons/`): ícone escuro, alternativo vermelho, primeiro plano e monocromático do Android, favicon. O ícone da loja não serve de primeiro plano adaptativo.
 - **Ícones de navegação** (`navigation-icons/`): 28 SVGs 24×24 com traços explícitos; os 22 em uso estão registrados no primitivo `Icon`; `calendar`, `filter`, `fire`, `pause`, `play` e `share` ficam como reserva do kit. A seta de voltar é `arrow-down` girado 90°. Preserve traço e preenchimento; não troque por emoji nem por glifo de plataforma.
 - **Ícones de gênero** (`genre-icons/`, 9 SVGs 48×48): **nenhum import em `mobile/src`**.
@@ -148,26 +155,30 @@ Fonte: `mobile/assets/brand/` (SVGs editáveis; PNGs gerados por `npm run brand:
 - **Avatares** (`avatars/`, 9 desenhos, `viewBox="0 0 100 100"`): `noir`, `cosmic`, `phantom`, `comedy`, `animation`, `adventure`, `robot`, `vampire`, `maestro` (nomes, temas e regras no `README.md` da pasta). A opção "iniciais" remove a chave persistida. Nova opção exige atualização coordenada do catálogo mobile (`avatarOptions` em `user-avatar.tsx`), do domínio e da restrição SQL; a API não aceita URL externa como chave. Não há upload de avatar.
 - **Ilustrações de UI**: `ui/empty-state.svg` é usado pelo `EmptyState` (`illustration`); `ui/splash-screen.svg` fica como reserva editável, sem uso (o splash usa `logo-vertical.png`, via `app.json`).
 
-Uso dos SVGs: importados como componentes (`react-native-svg` + `react-native-svg-transformer`, configurado em `metro.config.js`), com `width`/`height` vindos de `dimensions.iconSize`, `logoWidth` etc. Atenção ao reaproveitamento de ícones: `close.svg` serve também de "Sair da conta" no drawer e `clock.svg` serve a "Quero assistir" e a "Acompanhamento".
+Uso dos SVGs: importados como componentes (`react-native-svg` + `react-native-svg-transformer`, configurado em `metro.config.js`), com `width`/`height` vindos de `dimensions.iconSize`, `logoWidth` etc. Atenção ao reaproveitamento de ícones: `clock.svg` serve a "Quero assistir" e a "Acompanhamento".
+
+Os logos `logo-white` e `logo-horizontal` trazem o slogan "Your stories. Your screen." em inglês: é parte do asset de marca e foi mantido (não se edita o logo).
 
 Os PNGs do template Expo (`assets/images/`) e `assets/expo.icon/` foram removidos pela `0019` (sem referência em `src`, `app.json`, `plugins`, `scripts`, `eas.json` ou `metro.config.js`).
 
 ## 6. Navegação e estrutura de tela
 
-- Expo Router com `Stack` sem cabeçalho nativo (`headerShown: false`). Rotas públicas protegidas por `Stack.Protected` (`index`, `sign-up`, `forgot-password`) e rotas autenticadas (`home`, `onboarding`, `profile`, `lists`, `tracking`, `search`, `social`, `notifications`, `gamification`, `settings`, `my-ratings`, `social-profile/[accountId]`, `title/...`, `episode/...`, `auth/reset-password`); `auth/callback` fica fora das proteções.
-- Não há barra de abas nem cabeçalho compartilhado. O `AppHeader` (logo, busca, notificações, avatar) só existe na `home`; as demais telas usam o `BackButton` (voltar + ir para a Home). O menu da conta é o `UserDrawer`, um drawer próprio sobre `Modal`.
-- Abas de conteúdo (Séries/Filmes na `home`, `search`, `lists`, `social`, `social-profile`, temporadas e calendário) usam o primitivo `SegmentedControl` (`tablist`/`tab`).
-- Telas de autenticação usam o `AuthScreen` (logo horizontal, título, subtítulo, cartão de formulário).
-- Estados de inicialização do app (`Carregando sua sessão...`, erro de inicialização com "Tentar novamente", fonte falhou) vivem em `_layout.tsx`.
+- **Cinco abas** (decisão Q4 da spec `0020`, opção B; `app/(tabs)/`, barra própria `components/navigation/tab-bar.tsx`, ADR `0019`): **Início** (`/home`), **Buscar** (`/search`), **Minha Lista** (`/lists`), **Amigos** (`/social`) e **Perfil** (`/profile`). O grupo `(tabs)` não entra na URL; rotas públicas e deep links não mudaram. Aba ativa: ícone, rótulo em `semiBold` e fundo `brandSurface`, com `selected` para o leitor de tela; nunca só cor.
+- As demais telas empilham sobre as abas no `Stack` (`headerShown: false`): título e episódio, registro e histórico (`/tracking`), notificações, conquistas, minhas avaliações, configurações, editar perfil (`/edit-profile`), onboarding, perfil de amigo e as telas de autenticação. `Stack.Protected` protege o grupo autenticado; `auth/callback` fica fora.
+- Os 9 destinos do antigo menu lateral foram distribuídos: notificações pelo sino do cabeçalho (Início, Amigos, Perfil); conquistas, minhas avaliações e configurações pelo hub Perfil; registro e histórico pela Minha Lista; sair da conta no hub Perfil, com `ConfirmDialog`. `UserDrawer` e `AppHeader` não existem mais.
+- **Toda tela** usa `Screen` (área segura, fundo, margem `spacing.medium`) e `ScreenHeader` (título à esquerda, voltar acima quando empilhada, ações à direita). As telas de autenticação usam `AuthScreen` (logo branco, título, formulário sem cartão), que também usa `Screen`.
+- **Rolagem:** listas longas usam `FlatList`/`SectionList` dentro de `Screen scroll="none"` (busca, Amigos, perfil de amigo, notificações por dia, carrosséis). Formulários de autenticação e de perfil rolam pelo `Screen`; o detalhe do título tem `ScrollView` próprio (cabeçalho em sangria total). Listas paginadas por página (Minha Lista, minhas avaliações, histórico) renderizam as linhas da página atual.
+- Abas de conteúdo (Séries/Filmes, seções da Minha Lista e de Amigos, perfil de amigo) usam `SegmentedControl` (`tablist`/`tab`).
+- Estados de inicialização do app (sessão, erro de inicialização, fonte) vivem em `_layout.tsx` com `LoadingState`.
 
 ## 7. Movimento
 
-Animações em `react-native-reanimated` (thread de UI), com os tokens `motion.duration` (`fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900) e `motion.easing.standard` (ease-in-out). Hoje: abertura e fechamento do drawer (`entrance`/`exit`), entrada do toast (`base`), pulso do `Skeleton` (`pulse`), fade do `ModalDialog` e `transition` das imagens do `expo-image` (`fast`).
+Animações em `react-native-reanimated` (thread de UI), com os tokens `motion.duration` (`fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900) e `motion.easing.standard` (ease-in-out). Hoje: entrada do cabeçalho do título (`entrance`, o movimento orquestrado da `0020`), entrada do toast (`base`), pulso do `Skeleton` (`pulse`), fade do `ModalDialog` e `transition` das imagens do `expo-image` (`fast`).
 
 Regras:
 
 - Duração curta, só de tokens; animar opacidade e transformações, não layout; sem "piscar" constante.
-- **Reduzir movimento:** toda animação consulta `useReducedMotion`/`useMotionDuration` (`src/lib/use-reduced-motion.ts`, sobre o `useReducedMotion` do Reanimated, lido na abertura do app). Ligado, toast, drawer, diálogo, imagens e `Skeleton` entram e saem instantâneos.
+- **Reduzir movimento:** toda animação consulta `useReducedMotion`/`useMotionDuration` (`src/lib/use-reduced-motion.ts`, sobre o `useReducedMotion` do Reanimated, lido na abertura do app). Ligado, cabeçalho do título, toast, diálogo, imagens e `Skeleton` entram e saem instantâneos.
 - `Animated` do React Native é proibido pelo lint. `expo-linear-gradient` é usado de forma funcional no hero do título.
 
 ## 8. Acessibilidade (obrigatório)
@@ -181,8 +192,8 @@ Regras:
 - **Estados**: `accessibilityState` com `selected`, `checked`, `disabled`, `busy`, `expanded`. `Button`, `IconAction`, `SegmentedControl`, `Switch` e `Pagination` expõem os seus.
 - **Campos**: primitivo `Input` com rótulo visível (ou `hideLabel` em buscas, mantendo o rótulo para o leitor), borda `borderStrong`, erro abaixo com `accessibilityRole="alert"` e repetido em `accessibilityHint`. Foco visível: `focusRing` (`brandSecondary`, 2 px; 6,20:1 sobre `surface`), também em `Button`, `Chip`, `Card`, `SegmentedControl` e `Pagination`.
 - **Erro e sucesso** anunciados: o toast usa `accessibilityLiveRegion` `assertive` (erro) ou `polite` (sucesso); `FormMessage` usa `polite`.
-- **Diálogos e drawer** usam `accessibilityViewIsModal`; fechar tem label ("Fechar janela", "Fechar menu").
-- **Imagens**: pôster com `accessibilityLabel`; arte decorativa não deve ser anunciada.
+- **Diálogos** usam `accessibilityViewIsModal`; fechar tem label ("Fechar janela").
+- **Imagens**: `Poster` com fallback (título escrito sobre `surface`); dentro de uma linha que já diz o título ele é `decorative`; o fundo do título (`Backdrop`) nunca é anunciado.
 - **Estado não pode depender só de cor.** Lacuna: o estado `selected` do `IconAction` se distingue visualmente só pela borda `brand` e pelo fundo `brandSurface` (o leitor de tela recebe `checked`).
 - Testes: os primitivos aceitam `testID`, mas `mobile/` ainda não contém nenhum arquivo de teste (`*.test.*`, `*.spec.*`, `__tests__`); testes de componente são da `0022`.
 
@@ -200,19 +211,22 @@ Regras obrigatórias para toda tela nova ou alterada (herdadas dos padrões do p
 
 | Estado | Padrão atual | Observação |
 | --- | --- | --- |
-| Carregando | `ActivityIndicator` (`brand`) com texto curto, por exemplo "Carregando títulos..." | 76 usos; sem skeleton |
-| Vazio | Texto em `textSecondary` explicando o que fazer, por exemplo "Registre episódios assistidos para acompanhar suas séries aqui." | Sem componente; `ui/empty-state.svg` sem uso |
-| Erro | Toast + texto "indisponível" + botão "Tentar novamente" | Cada seção reimplementa o bloco |
-| Sucesso parcial / paginação | "Mais listas", `onEndReached` em listas horizontais, `RefreshControl` em `social` e `social-profile` | Sem componente de paginação |
+| Carregando | `Skeleton` com a forma do conteúdo (`SectionState` com `skeleton` `carousel`, `rows`, `stills` ou `block`), com rótulo para o leitor | `LoadingState` só no layout raiz e no callback; nenhum `ActivityIndicator` fora de `ui` |
+| Vazio | `EmptyState` com título, frase e, quando houver, uma ação ("Buscar pessoas", "Buscar títulos") | Um convite a agir, nunca só "nada aqui" |
+| Erro | Toast + `ErrorState` no lugar do bloco, com "Tentar novamente" | Um bloco que falha não derruba a tela |
+| Sucesso parcial / paginação | `Pagination` (página N de M), `onEndReached` em `FlatList`, `RefreshControl` em Amigos, perfil de amigo e notificações | — |
+
+O primitivo `SectionState` (`components/feedback/section-state.tsx`) junta os três estados por bloco. As capturas de cada estado estão em `.docs/design/captures/<tela>/{loading,empty,error}-375.png`; `npm run design:audit` confere manifesto, capturas e greps.
 
 **Formulários**
 
 - Campos de senha usam `AuthInput` com `secureTextEntry`, que já traz o alternador Mostrar/Ocultar com labels acessíveis.
 - Validação com `react-hook-form` + `zod`; mensagem de erro do campo logo abaixo, em `error`.
 - Botão de envio com `loading` enquanto envia; não bloqueie com spinner de tela inteira.
-- `AuthInput` está acoplado ao `react-hook-form`; fora dos formulários de autenticação 8 arquivos usam `TextInput` cru com estilo repetido (ver `DESIGN_SYSTEM.md` §5.5).
+- `AuthInput` está acoplado ao `react-hook-form`; os demais campos usam o primitivo `Input`. Nenhum `TextInput` cru fora de `components/ui`.
+- Formulário editável avisa antes de sair com mudanças não salvas (`usePreventRemove` + `ConfirmDialog` em editar perfil; `ConfirmDialog` ao sair do onboarding em edição).
 
-**Confirmações destrutivas** não têm padrão único: há `Alert.alert` nativo (`tracking.tsx:190` e `rating-review-section.tsx:185`), `ModalDialog` ("Remover amizade?", `social.tsx:420`) e confirmação inline no drawer ("Sair da conta?"). Para novas telas, prefira `ModalDialog` até existir um componente de confirmação (decisão pendente, §13.3).
+**Confirmações destrutivas** usam sempre `ConfirmDialog` (botão com o nome da ação, nunca "OK"): sair da conta, remover amizade, remover título de lista, excluir lista, desmarcar assistido, excluir avaliação ou comentário, sair sem salvar.
 
 **Copy e dados**
 
@@ -221,7 +235,7 @@ Regras obrigatórias para toda tela nova ou alterada (herdadas dos padrões do p
 - Microcopy de erro diz o que aconteceu e o que fazer em seguida ("Não foi possível carregar seu perfil. Tente novamente.").
 - Dados reais só: nada de `lorem ipsum`, título fictício, contagem ou estatística simulada.
 
-**Rotas existentes** (para orientar onde um padrão se aplica): autenticação (`index`, `sign-up`, `forgot-password`, `auth/callback`, `auth/reset-password`), `onboarding`, `home`, `search`, `title/[provider]/[contentType]/[externalId]`, `episode/...`, `tracking`, `lists`, `my-ratings`, `profile`, `settings`, `social`, `social-profile/[accountId]`, `notifications`, `gamification`.
+**Rotas existentes** (para orientar onde um padrão se aplica): autenticação (`index`, `sign-up`, `forgot-password`, `auth/callback`, `auth/reset-password`), `onboarding`, abas (`home`, `search`, `lists`, `social`, `profile`), `title/[provider]/[contentType]/[externalId]`, `episode/...`, `tracking`, `my-ratings`, `edit-profile`, `settings`, `social-profile/[accountId]`, `notifications`, `gamification`.
 
 ## 10. Conteúdo e tom
 
@@ -251,7 +265,9 @@ O arquivo `.docs/design/wireframes/reelix-visual-wireframes.html` guarda os wire
 | Validação e sucesso inline | Toast para validação de campo |
 | Alvo de 44px e `accessibilityRole`/`accessibilityLabel` em ícones | Botão de ícone sem label |
 | `AuthInput` para senha (com Mostrar/Ocultar) | `TextInput` seguro sem alternador |
-| SVGs do kit de marca como componentes | Glifo (`←`, `×`, `★`) no lugar de ícone do kit |
+| SVGs do kit de marca como componentes | Glifo (`←`, `×`, `★`, `✎`, `▶`) no lugar de ícone do kit |
+| Separar blocos por espaço e linha fina | Caixa `surface` em volta de cada seção |
+| Estado por extenso ("Bloqueada, 2 de 3", "Nova") | Estado só por cor ou ponto |
 | Usar o logo do kit na variante certa | Redesenhar ou recolorir o logo |
 | Atualizar o wireframe junto com a tela | Mudar a tela e deixar o wireframe desatualizado |
 
@@ -277,7 +293,9 @@ Fatos da auditoria de 2026-11-19 sobre `mobile/src` (12.496 linhas de TS/TSX).
 | Acessibilidade | Roles, labels e `accessibilityState` embutidos nos primitivos; `testID` aceito, sem testes; reduzir movimento consultado por `useReducedMotion` |
 | Alerta nativo | 0 `Alert.alert` (lint); confirmação é `ConfirmDialog` |
 | Ilustrações e ícones sem uso | `ui/splash-screen.svg`, 9 ícones de gênero e 6 ícones de navegação, mantidos como reserva do kit |
-| Glifos no lugar de ícones | Só `★ ◐ ☆` (`rating-stars.ts`, `0020`); `←` e `×` viraram `Icon` |
+| Glifos no lugar de ícones | 0: estrelas são `RatingStars` (SVG); `←` e `×` são `Icon` |
+| Eyebrow, `·`, `<Image` e `ActivityIndicator` fora de `ui` | 0 (`npm run design:audit`) |
+| Telas em `Screen` | 20 de 20 rotas (`design:audit`) |
 
 ### 13.2 Divergências entre fontes
 
@@ -289,7 +307,7 @@ Fatos da auditoria de 2026-11-19 sobre `mobile/src` (12.496 linhas de TS/TSX).
 | Tipografia | Sora em 5 pesos (400 a 800) | README do kit cita só `Sora_700Bold` e `Sora_600SemiBold`; o mood board mostra **Plus Jakarta Sans** |
 | Fallback de fonte | Nenhum | O JSON gerado não declara mais fallback; docs antigas falavam em fallback do sistema |
 | Paleta do mood board | `brand` `#FF2D55`, `background` `#080B0F` | Imagem exibe `#FF3B30`, `#B91C1C`, `#3B0F10`, `#0F0F10`, `#2A2A2E`, `#E5E7EB` (valores lidos na imagem) |
-| Navegação | Drawer + `AppHeader` só na Home, sem abas | O mood board mostra barra inferior (Início, Explorar, Minha Lista, Perfil) |
+| Navegação | Resolvido: barra inferior de 5 abas (Início, Buscar, Minha Lista, Amigos, Perfil) | O mood board mostra 4 abas (Início, Explorar, Minha Lista, Perfil); Amigos virou aba por ser uma das três tarefas do app |
 | Wireframes | `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `textSecondary` `#B8B8BD`, `success` `#9ADDAA` | CSS do HTML usa `#10141B`, `#202D36`, `#29323B`, `#A1A1AA`, `#B7F34A` |
 | Raios | Resolvido: o JSON gerado tem `extraSmall` | — |
 | Assets do Expo | Resolvido: removidos pela `0019` | — |
@@ -301,12 +319,12 @@ Mapa de nomes entre `tokens.ts` e o JSON antigo: `DESIGN_SYSTEM.md` §3.3.
 - [x] Fundação de tokens e primitivos (spec `0019`, 2026-11-29). A refatoração visual das telas segue na `0020`; este documento não define identidade nova.
 - [x] `error` com cor própria (`#FF7A59`), distinta de `brandSecondary` e `brand` (verificado por `tokens:check`).
 - [x] Tokens de `lineHeight`, sombra/elevação, duração de animação e `zIndex`.
-- [ ] Padrão único de confirmação destrutiva: `ConfirmDialog` definido e usado no tracking e nos comentários; logout, amizade e lista migram na `0020`.
-- [x] `←` e `×` substituídos por `Icon`. [ ] `★◐☆` continua (`0020`).
+- [x] Padrão único de confirmação destrutiva: `ConfirmDialog` em todo o app (`0020`).
+- [x] `←`, `×` e `★◐☆` substituídos por `Icon` e `RatingStars`.
 - [x] Reduzir movimento tratado (`useReducedMotion`). [ ] Testar escala de fonte do sistema em dispositivo.
 - [x] Borda de campo avaliada (`borderStrong` 3,53:1, 1.4.11). [ ] Medir contraste de texto sobre imagem e com `opacity`.
-- [ ] Verificar área segura nas telas sem `SafeAreaView`.
-- [ ] Testar com TalkBack/VoiceOver e adicionar `testID` onde houver teste de UI.
+- [x] Área segura em toda tela via `Screen` (`0020`).
+- [ ] Testar com TalkBack/VoiceOver e adicionar `testID` onde houver teste de UI (a `0020` validou por capturas web e `design:audit`; leitura por leitor de tela segue manual, `0023`).
 - [ ] Definir se web (`react-native-web` instalado, `web.output: "server"`) é alvo de design; hoje nada no código ou nesta documentação o trata como tal.
 - [x] `design-tokens.json` gerado de `tokens.ts`. [ ] Sincronizar o CSS dos wireframes.
 
