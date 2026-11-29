@@ -16,7 +16,9 @@ public sealed class ListsHttpCharacterizationTests(PostgresCharacterizationFixtu
     public async Task FavoritesWatchlistAndStatus_KeepTheirContract()
     {
         var movie = await SeedReferenceAsync("940001", "movie");
-        var series = await SeedReferenceAsync("940002", "series");
+        // Favorites are paged by title id; the golden page of size 1 was recorded with the series
+        // first, so the series id must sort before the movie id (PostgreSQL uuid order).
+        var series = await SeedReferenceSortedBeforeAsync("940002", "series", movie);
         var episode = await SeedReferenceAsync("940003", "episode");
         var subject = Guid.NewGuid();
         var ids = new Dictionary<Guid, string> { [movie] = "movie", [series] = "series", [episode] = "episode" };
@@ -211,6 +213,23 @@ public sealed class ListsHttpCharacterizationTests(PostgresCharacterizationFixtu
         dbContext.ExternalCatalogReferences.Add(reference);
         await dbContext.SaveChangesAsync();
         return reference.Id;
+    }
+
+    private async Task<Guid> SeedReferenceSortedBeforeAsync(string externalId, string contentType, Guid other)
+    {
+        while (true)
+        {
+            var id = await SeedReferenceAsync(externalId, contentType);
+            if (string.CompareOrdinal(id.ToString(), other.ToString()) < 0)
+            {
+                return id;
+            }
+
+            await using var dbContext = Fixture.CreateDbContext();
+            dbContext.ExternalCatalogReferences.Remove(await dbContext.ExternalCatalogReferences.FindAsync(id)
+                ?? throw new InvalidOperationException("Referência semeada não encontrada."));
+            await dbContext.SaveChangesAsync();
+        }
     }
 
     private static void Golden(string name, ApiResult result, IReadOnlyDictionary<Guid, string> ids) =>
