@@ -280,6 +280,7 @@ flowchart LR
 | `collections.spec.ts` | R6 | Favorito, Quero assistir e lista nova; remover desfaz, com confirmação |
 | `profile.spec.ts` | R7, R8 | Perfil visível aparece para outra conta e some ao ocultar; sair apaga a sessão e protege `/home` |
 | `errors.spec.ts` | R9 | API fora do ar (`page.route` abortando `**/api/v1/**`): erro na Home, toast e "Tentar novamente" que recarrega; outra conta vê histórico, favoritos, Quero assistir e listas vazios |
+| `not-found.spec.ts` | `0025` | Endereço inexistente (inclusive `/(tabs)`) mostra "Página não encontrada" com e sem sessão, título do documento, axe e a ação de volta |
 | `sign-in.spec.ts` | R11 | Login pela tela com Supabase simulado; credencial recusada (400) mostra o toast e fica na entrada |
 | `accessibility.spec.ts` | R10 | axe (`@axe-core/playwright` 4.14.0) em 10 telas: 0 violação serious/critical fora de `support/axe-exceptions.ts`; exceção que não acontece mais reprova; a captura de cada tela vai para o relatório |
 
