@@ -9,7 +9,7 @@ type AuthLinkProps = {
   align?: 'left' | 'center' | 'right';
 };
 
-export function AuthLink({ href, label, align = 'center' }: AuthLinkProps) {
+export function AuthLink({ href, label, align = 'left' }: AuthLinkProps) {
   return (
     <Link accessibilityRole="link" href={href} style={[styles.link, { textAlign: align }]}>
       {label}

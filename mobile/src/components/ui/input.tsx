@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ComponentRef, type Ref } from 'react';
 import {
   Pressable,
   StyleSheet,
@@ -13,6 +13,8 @@ import { Text } from '@/components/ui/text';
 import { borderWidths, colors, dimensions, focusRing, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
+  /** Lets a form focus the field (e.g. the first invalid one after submit). */
+  ref?: Ref<ComponentRef<typeof TextInput>>;
   label: string;
   value: string;
   onChangeText: (value: string) => void;
@@ -47,6 +49,7 @@ type Props = {
  * blocks paste and never focuses itself; forms bind it to `react-hook-form` through an adapter.
  */
 export function Input({
+  ref,
   label,
   value,
   onChangeText,
@@ -93,6 +96,7 @@ export function Input({
         ]}
       >
         <TextInput
+          ref={ref}
           accessibilityLabel={label}
           accessibilityLabelledBy={hideLabel ? undefined : labelId}
           accessibilityHint={accessibilityHint ?? (describedBy || undefined)}

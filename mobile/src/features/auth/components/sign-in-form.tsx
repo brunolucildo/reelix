@@ -36,7 +36,7 @@ export function SignInForm() {
     <View style={styles.container}>
       <AuthInput control={form.control} label="E-mail" name="email" placeholder="voce@exemplo.com" autoComplete="email" autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" />
       <AuthInput control={form.control} label="Senha" name="password" placeholder="Sua senha" autoComplete="current-password" autoCapitalize="none" textContentType="password" secureTextEntry returnKeyType="done" />
-      <AuthLink href="/forgot-password" label="Esqueci minha senha" align="right" />
+      <AuthLink href="/forgot-password" label="Esqueci minha senha" />
       <Button label="Entrar" loading={form.formState.isSubmitting} onPress={() => void submit()} />
       <AuthLink href="/sign-up" label="Ainda não tem conta? Criar conta" />
     </View>

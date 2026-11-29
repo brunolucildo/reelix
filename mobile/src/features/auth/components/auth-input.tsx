@@ -35,6 +35,7 @@ export function AuthInput<TValues extends FieldValues>({
       name={name}
       render={({ field, fieldState }) => (
         <Input
+          ref={field.ref}
           label={label}
           value={typeof field.value === 'string' ? field.value : ''}
           onChangeText={field.onChange}
