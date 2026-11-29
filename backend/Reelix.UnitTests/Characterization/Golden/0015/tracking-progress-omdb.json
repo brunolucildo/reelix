@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "seriesId": "{series}",
+    "watchedEpisodeCount": 2,
+    "availableEpisodeCount": null,
+    "progressPercentage": null,
+    "isComplete": null,
+    "pendingEpisodeCount": null
+  }
+}

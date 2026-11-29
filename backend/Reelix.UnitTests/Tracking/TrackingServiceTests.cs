@@ -17,7 +17,7 @@ public sealed class TrackingServiceTests
         var repository = new StubTrackingRepository();
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
-        var service = new TrackingService(accounts, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(accounts, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
         var userId = Guid.NewGuid();
 
         var first = await service.MarkMovieAsync(
@@ -42,7 +42,7 @@ public sealed class TrackingServiceTests
         var repository = new StubTrackingRepository();
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
-        var service = new TrackingService(
+        var service = new TrackingFlows(
             new StubAccountRepository(),
             repository,
             new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
@@ -62,7 +62,7 @@ public sealed class TrackingServiceTests
         var repository = new StubTrackingRepository();
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
-        var service = new TrackingService(accounts, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(accounts, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
 
         await service.MarkMovieAsync(
             Guid.NewGuid(),
@@ -117,7 +117,7 @@ public sealed class TrackingServiceTests
                 Episode(upcomingEpisodeId, 2, DateOnly.FromDateTime(FixedTimeProvider.DefaultNow.UtcDateTime).AddDays(1)),
             ]);
         var catalog = new StubTrackingCatalog { Season = season };
-        var service = new TrackingService(accountRepository, trackingRepository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(accountRepository, trackingRepository, catalog, FixedTimeProvider.AtDefault());
 
         await service.MarkEpisodeAsync(
             userId,
@@ -169,7 +169,7 @@ public sealed class TrackingServiceTests
             Enumerable.Range(1, count).Select(number =>
                 Episode(Guid.NewGuid(), number, new DateOnly(2020, 1, 1))).ToArray())).ToArray();
         var catalog = new StubTrackingCatalog { Seasons = seasons };
-        var service = new TrackingService(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
         var episodes = seasons.SelectMany(season => season.Episodes).ToArray();
         foreach (var episode in episodes)
         {
@@ -219,7 +219,7 @@ public sealed class TrackingServiceTests
             new CatalogSeason(Guid.NewGuid(), seriesId, CatalogProvider.Tmdb, "series", "Inválida", -1, null, [Episode(Guid.NewGuid(), 1, null)]),
         };
         var catalog = new StubTrackingCatalog { Seasons = [.. seasons, seasons[1]] };
-        var service = new TrackingService(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
         var userId = Guid.NewGuid();
         repository.AddCatalogReference(future.Id, CatalogReferenceType.Episode);
         await service.MarkEpisodeAsync(userId, seriesId, future.Id, null, CancellationToken.None);
@@ -241,7 +241,7 @@ public sealed class TrackingServiceTests
         {
             Summaries = [new CatalogSeasonSummary(1, null, null)],
         };
-        var service = new TrackingService(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
         await Assert.ThrowsAsync<TrackingContentNotFoundException>(() =>
             service.GetSeriesProgressAsync(Guid.NewGuid(), seriesId, CancellationToken.None));
     }
@@ -252,7 +252,7 @@ public sealed class TrackingServiceTests
         var repository = new StubTrackingRepository();
         var seriesId = Guid.NewGuid();
         repository.AddCatalogReference(seriesId, CatalogReferenceType.Series);
-        var service = new TrackingService(new StubAccountRepository(), repository,
+        var service = new TrackingFlows(new StubAccountRepository(), repository,
             new StubTrackingCatalog { Seasons = [] }, FixedTimeProvider.AtDefault());
         var progress = await service.GetSeriesProgressAsync(Guid.NewGuid(), seriesId, CancellationToken.None);
         Assert.Equal(0, progress.AvailableEpisodeCount);
@@ -273,7 +273,7 @@ public sealed class TrackingServiceTests
         repository.AddCatalogReference(seriesId, CatalogReferenceType.Series);
         repository.AddCatalogReference(otherSeriesId, CatalogReferenceType.Series);
         repository.AddCatalogReference(episodeId, CatalogReferenceType.Episode);
-        var service = new TrackingService(accountRepository, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(accountRepository, repository, new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
         await service.MarkEpisodeAsync(
             userId,
             seriesId,
@@ -314,7 +314,7 @@ public sealed class TrackingServiceTests
         }
     }
 
-    private sealed class StubTrackingRepository : ITrackingRepository
+    private sealed class StubTrackingRepository : ITrackingTestStore
     {
         private readonly Dictionary<Guid, CatalogReferenceType> _catalogReferences = [];
         private readonly List<TrackingRecord> _records = [];
@@ -324,17 +324,17 @@ public sealed class TrackingServiceTests
         public void AddCatalogReference(Guid id, CatalogReferenceType type) =>
             _catalogReferences.Add(id, type);
 
-        public Task<bool> CatalogReferenceExistsAsync(
+        public Task<bool> ExistsAsync(
             Guid id,
             CatalogReferenceType type,
             CancellationToken cancellationToken) =>
             Task.FromResult(_catalogReferences.TryGetValue(id, out var actualType) && actualType == type);
 
-        public Task<string?> GetSeriesExternalIdAsync(
-            Guid seriesId,
-            CatalogProvider provider,
+        public Task<bool> AllExistAsync(
+            IReadOnlyCollection<Guid> ids,
+            CatalogReferenceType type,
             CancellationToken cancellationToken) =>
-            Task.FromResult<string?>("provider-series-id");
+            Task.FromResult(ids.All(id => _catalogReferences.TryGetValue(id, out var actualType) && actualType == type));
 
         public Task<TrackingRecord?> GetAsync(
             Guid accountId,
@@ -384,12 +384,7 @@ public sealed class TrackingServiceTests
             var entries = query
                 .Skip((page - 1) * pageSize)
                 .Take(pageSize)
-                .Select(record => new TrackingHistoryEntry(
-                    record.Id,
-                    record.ItemType,
-                    record.TargetId,
-                    record.SeriesId,
-                    record.WatchedAt))
+                .Select(TrackingHistoryEntry.From)
                 .ToArray();
             var total = _records.Count(record =>
                 record.AccountId == accountId && (type is null || record.ItemType == type));
@@ -441,7 +436,7 @@ public sealed class TrackingServiceTests
                 .ToHashSet());
     }
 
-    private sealed class StubTrackingCatalog : ITrackingCatalog
+    private sealed class StubTrackingCatalog : ICatalogSeriesSeasons
     {
         public CatalogSeason? Season { get; init; }
         public IReadOnlyList<CatalogSeason>? Seasons { get; init; }

@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "episodeId": "{today}",
+      "episodeNumber": 1,
+      "title": "Hoje",
+      "releaseDate": "2030-06-15"
+    },
+    {
+      "episodeId": "{old}",
+      "episodeNumber": 3,
+      "title": "Antigo",
+      "releaseDate": "2030-01-01"
+    }
+  ]
+}

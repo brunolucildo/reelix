@@ -1,0 +1,12 @@
+{
+  "status": 429,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_rate_limited",
+    "title": "Muitas consultas ao catálogo em pouco tempo. Tente novamente mais tarde.",
+    "status": 429
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/genre/movie/list?language=pt-PT"
+  ]
+}

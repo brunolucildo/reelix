@@ -6,7 +6,7 @@ namespace Reelix.Application.Users;
 public sealed class OnboardingService(
     IUserAccountRepository accounts,
     IUserPreferencesRepository preferences,
-    CatalogGenreService catalogGenres)
+    ICatalogGenres catalogGenres)
 {
     public async Task<OnboardingPreferences> GetAsync(
         Guid supabaseUserId,
@@ -74,9 +74,9 @@ public sealed class OnboardingService(
         }
 
         var validIds = await catalogGenres.GetGenresAsync(
-            CatalogProvider.Tmdb,
+            CatalogDefaults.Provider,
             contentType,
-            "pt-BR",
+            CatalogDefaults.Language,
             cancellationToken);
         if (selectedGenreIds.Any(id => validIds.All(genre => genre.Id != id)))
         {

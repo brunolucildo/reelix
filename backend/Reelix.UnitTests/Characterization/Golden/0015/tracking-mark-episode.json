@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "{episodeRecord}",
+    "type": "episode",
+    "targetId": "{episode}",
+    "seriesId": "{series}",
+    "watchedAt": "2030-06-02T10:00:00+00:00",
+    "provider": null,
+    "externalId": null,
+    "seriesExternalId": null
+  }
+}

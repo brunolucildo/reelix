@@ -263,12 +263,12 @@ public sealed class ErrorMappingTests : IAsyncLifetime
         catalog.MapGet("/dependency", () => Throw(new CatalogProviderException(
             "catalog_rate_limited",
             "O provedor limitou as consultas.",
-            StatusCodes.Status429TooManyRequests,
+            ExternalDependencyFailure.RateLimited,
             TimeSpan.FromSeconds(2.2))));
         catalog.MapGet("/dependency-no-hint", () => Throw(new CatalogProviderException(
             "catalog_unavailable",
             "O catálogo está indisponível.",
-            StatusCodes.Status503ServiceUnavailable,
+            ExternalDependencyFailure.Unavailable,
             TimeSpan.Zero)));
 
         var genres = app.MapGroup("/genres").WithApplicationProblems(new ApplicationProblemOptions
@@ -278,7 +278,7 @@ public sealed class ErrorMappingTests : IAsyncLifetime
         genres.MapGet("/dependency", () => Throw(new CatalogProviderException(
             "catalog_unavailable",
             "O catálogo está indisponível.",
-            StatusCodes.Status503ServiceUnavailable,
+            ExternalDependencyFailure.Unavailable,
             TimeSpan.FromSeconds(5))));
 
         var tracking = app.MapGroup("/tracking").WithApplicationProblems(new ApplicationProblemOptions
@@ -292,7 +292,7 @@ public sealed class ErrorMappingTests : IAsyncLifetime
         tracking.MapGet("/dependency", () => Throw(new CatalogProviderException(
             "catalog_unavailable",
             "provider secret",
-            StatusCodes.Status502BadGateway)));
+            ExternalDependencyFailure.BadResponse)));
         tracking.MapGet("/not-found", () => Throw(new TrackingContentNotFoundException()));
         tracking.MapGet("/conflict", () => Throw(new TrackingSeriesMismatchException()));
 

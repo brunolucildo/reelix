@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "seriesId": "{series}",
+    "watchedEpisodeCount": 0,
+    "availableEpisodeCount": 3,
+    "progressPercentage": 0,
+    "isComplete": false,
+    "pendingEpisodeCount": 3
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/tv/920001?language=pt-BR",
+    "api.themoviedb.org/3/tv/920001/season/0?language=pt-BR",
+    "api.themoviedb.org/3/tv/920001/season/1?language=pt-BR"
+  ]
+}

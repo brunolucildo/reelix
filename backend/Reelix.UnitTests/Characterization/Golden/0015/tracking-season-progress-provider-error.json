@@ -1,0 +1,10 @@
+{
+  "status": 503,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.6.4",
+    "title": "Não foi possível consultar o catálogo.",
+    "status": 503,
+    "detail": "Tente novamente mais tarde."
+  }
+}

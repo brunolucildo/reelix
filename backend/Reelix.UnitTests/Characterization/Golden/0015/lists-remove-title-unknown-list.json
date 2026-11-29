@@ -1,0 +1,10 @@
+{
+  "status": 404,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+    "title": "Lista não encontrada.",
+    "status": 404,
+    "detail": "A lista não existe ou não está disponível para esta conta."
+  }
+}

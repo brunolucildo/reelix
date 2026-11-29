@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{list}",
+        "name": "Clássicos 2",
+        "description": null,
+        "createdAt": "2030-06-15T10:20:30+00:00",
+        "updatedAt": "2030-06-15T10:25:30+00:00",
+        "totalCount": 2
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 1
+  }
+}

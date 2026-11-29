@@ -1,0 +1,10 @@
+{
+  "status": 409,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+    "title": "A lista foi alterada.",
+    "status": 409,
+    "detail": "Os títulos da lista mudaram desde a última consulta. Atualize os dados e tente novamente."
+  }
+}

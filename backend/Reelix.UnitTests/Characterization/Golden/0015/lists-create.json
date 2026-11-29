@@ -1,0 +1,13 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "Location": "/api/v1/lists/{list}",
+  "body": {
+    "id": "{list}",
+    "name": "Clássicos",
+    "description": "Para rever",
+    "createdAt": "2030-06-15T10:20:30+00:00",
+    "updatedAt": "2030-06-15T10:20:30+00:00",
+    "totalCount": 0
+  }
+}

@@ -7,8 +7,11 @@ using Reelix.Domain.Users;
 namespace Reelix.Infrastructure.Persistence.Users;
 
 public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimeProvider clock)
-    : IUserPreferencesRepository
+    : IUserPreferencesRepository, IUserPreferencesProvisioner
 {
+    public async Task EnsureAsync(Guid accountId, CancellationToken cancellationToken) =>
+        await GetOrCreateAsync(accountId, cancellationToken);
+
     public async Task<OnboardingPreferences?> GetExistingAsync(
         Guid accountId,
         CancellationToken cancellationToken)

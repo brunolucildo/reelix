@@ -1,443 +1,126 @@
-using Microsoft.AspNetCore.Mvc;
-using Reelix.Api.Authentication;
-using Reelix.Application.Catalog;
-using Reelix.Application.Lists;
+using Reelix.Api.Errors;
+using Reelix.Api.Lists.Contracts;
+using Reelix.Api.Lists.Handlers;
 
 namespace Reelix.Api.Lists;
 
 public static class ListsEndpoints
 {
+    private static readonly ApplicationProblemOptions Problems = new() { ValidationTitle = "Dados da lista inválidos." };
+
     public static RouteGroupBuilder MapListsEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1")
             .WithTags("Favorites and Lists")
             .RequireAuthorization();
 
-        group.MapGet("/favorites", GetFavorites)
+        group.MapGet("/favorites", GetFavoritesHandler.HandleAsync)
             .WithName("GetFavorites")
             .WithSummary("Get the authenticated user's favorites.")
-            .Produces<PagedTitleList>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPost("/title-status", GetTitleStatuses)
+            .WithApplicationProblems(Problems)
+            .Produces<PagedTitleListResponse>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
+        group.MapPost("/title-status", GetTitleRelationStatusesHandler.HandleAsync)
             .WithName("GetTitleRelationStatuses")
             .WithSummary("Get favorite and watchlist state for catalog titles.")
-            .Produces<IReadOnlyList<TitleRelationStatus>>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPut("/favorites/{titleId:guid}", AddFavorite)
+            .WithApplicationProblems(Problems)
+            .Produces<IReadOnlyList<TitleRelationStatusResponse>>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
+        group.MapPut("/favorites/{titleId:guid}", AddFavoriteHandler.HandleAsync)
             .WithName("AddFavorite")
             .WithSummary("Add a catalog title to favorites.")
+            .WithApplicationProblems(Problems)
             .Produces<MutationResult>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/favorites/{titleId:guid}", RemoveFavorite)
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapDelete("/favorites/{titleId:guid}", RemoveFavoriteHandler.HandleAsync)
             .WithName("RemoveFavorite")
             .WithSummary("Remove a title from favorites.")
+            .WithApplicationProblems(Problems)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblems(StatusCodes.Status401Unauthorized);
 
-        group.MapGet("/watchlist", GetWatchlist)
+        group.MapGet("/watchlist", GetWatchlistHandler.HandleAsync)
             .WithName("GetWatchlist")
             .WithSummary("Get the authenticated user's watchlist.")
-            .Produces<PagedTitleList>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPut("/watchlist/{titleId:guid}", AddWatchlistTitle)
+            .WithApplicationProblems(Problems)
+            .Produces<PagedTitleListResponse>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
+        group.MapPut("/watchlist/{titleId:guid}", AddWatchlistTitleHandler.HandleAsync)
             .WithName("AddWatchlistTitle")
             .WithSummary("Add a catalog title to the watchlist.")
+            .WithApplicationProblems(Problems)
             .Produces<MutationResult>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/watchlist/{titleId:guid}", RemoveWatchlistTitle)
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapDelete("/watchlist/{titleId:guid}", RemoveWatchlistTitleHandler.HandleAsync)
             .WithName("RemoveWatchlistTitle")
             .WithSummary("Remove a title from the watchlist.")
+            .WithApplicationProblems(Problems)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
+            .ProducesProblems(StatusCodes.Status401Unauthorized);
 
-        group.MapGet("/lists", GetLists)
+        group.MapGet("/lists", GetCustomListsHandler.HandleAsync)
             .WithName("GetCustomLists")
             .WithSummary("Get the authenticated user's private lists.")
-            .Produces<PagedCustomLists>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPost("/lists", CreateList)
+            .WithApplicationProblems(Problems)
+            .Produces<PagedCustomListsResponse>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
+        group.MapPost("/lists", CreateCustomListHandler.HandleAsync)
             .WithName("CreateCustomList")
             .WithSummary("Create a private custom list.")
-            .Produces<CustomListSummary>(StatusCodes.Status201Created)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapGet("/lists/{listId:guid}", GetList)
+            .WithApplicationProblems(Problems)
+            .Produces<CustomListSummaryResponse>(StatusCodes.Status201Created)
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized);
+        group.MapGet("/lists/{listId:guid}", GetCustomListHandler.HandleAsync)
             .WithName("GetCustomList")
             .WithSummary("Get one of the authenticated user's private lists.")
-            .Produces<CustomListData>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapPut("/lists/{listId:guid}", UpdateList)
+            .WithApplicationProblems(Problems)
+            .Produces<CustomListDataResponse>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapPut("/lists/{listId:guid}", UpdateCustomListHandler.HandleAsync)
             .WithName("UpdateCustomList")
             .WithSummary("Update one of the authenticated user's private lists.")
-            .Produces<CustomListSummary>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/lists/{listId:guid}", DeleteList)
+            .WithApplicationProblems(Problems)
+            .Produces<CustomListSummaryResponse>()
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapDelete("/lists/{listId:guid}", DeleteCustomListHandler.HandleAsync)
             .WithName("DeleteCustomList")
             .WithSummary("Delete one of the authenticated user's private lists.")
+            .WithApplicationProblems(Problems)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPut("/lists/{listId:guid}/titles/{titleId:guid}", AddListTitle)
+            .ProducesProblems(StatusCodes.Status401Unauthorized);
+        group.MapPut("/lists/{listId:guid}/titles/{titleId:guid}", AddCustomListTitleHandler.HandleAsync)
             .WithName("AddCustomListTitle")
             .WithSummary("Add a catalog title to a private list.")
+            .WithApplicationProblems(Problems)
             .Produces<MutationResult>()
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/lists/{listId:guid}/titles/{titleId:guid}", RemoveListTitle)
+            .ProducesProblems(StatusCodes.Status400BadRequest, StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapDelete("/lists/{listId:guid}/titles/{titleId:guid}", RemoveCustomListTitleHandler.HandleAsync)
             .WithName("RemoveCustomListTitle")
             .WithSummary("Remove a title from a private list.")
+            .WithApplicationProblems(Problems)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapPut("/lists/{listId:guid}/titles/order", ReorderListTitles)
+            .ProducesProblems(StatusCodes.Status401Unauthorized, StatusCodes.Status404NotFound);
+        group.MapPut("/lists/{listId:guid}/titles/order", ReorderCustomListTitlesHandler.HandleAsync)
             .WithName("ReorderCustomListTitles")
             .WithSummary("Set the order of every title in a private list.")
+            .WithApplicationProblems(Problems)
             .Produces(StatusCodes.Status204NoContent)
-            .ProducesProblem(StatusCodes.Status400BadRequest)
-            .ProducesProblem(StatusCodes.Status401Unauthorized)
-            .ProducesProblem(StatusCodes.Status409Conflict)
-            .ProducesProblem(StatusCodes.Status404NotFound);
+            .ProducesProblems(
+                StatusCodes.Status400BadRequest,
+                StatusCodes.Status401Unauthorized,
+                StatusCodes.Status409Conflict,
+                StatusCodes.Status404NotFound);
 
         return group;
     }
 
-    private static async Task<IResult> GetFavorites(
-        HttpContext context,
-        UserListsService service,
-        int page = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default)
+    private static RouteHandlerBuilder ProducesProblems(this RouteHandlerBuilder builder, params int[] statusCodes)
     {
-        if (!TryGetUserId(context, out var userId))
+        foreach (var statusCode in statusCodes)
         {
-            return Results.Unauthorized();
+            builder.ProducesProblem(statusCode);
         }
 
-        return await ExecuteAsync(
-            async () => Results.Ok(await service.GetFavoritesAsync(
-                userId,
-                page,
-                pageSize,
-                cancellationToken)));
+        return builder;
     }
-
-    private static async Task<IResult> GetTitleStatuses(
-        HttpContext context,
-        UserListsService service,
-        TitleStatusRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () => Results.Ok(
-            await service.GetTitleStatusesAsync(userId, request.TitleIds, cancellationToken)));
-    }
-
-    private static async Task<IResult> AddFavorite(
-        HttpContext context,
-        UserListsService service,
-        Guid titleId,
-        TitleMutationRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () => Results.Ok(new MutationResult(
-            await service.AddFavoriteAsync(userId, titleId, request.ContentType, cancellationToken))));
-    }
-
-    private static async Task<IResult> RemoveFavorite(
-        HttpContext context,
-        UserListsService service,
-        Guid titleId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        await service.RemoveFavoriteAsync(userId, titleId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> GetWatchlist(
-        HttpContext context,
-        UserListsService service,
-        int page = 1,
-        int pageSize = 20,
-        bool oldestFirst = false,
-        CancellationToken cancellationToken = default)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () => Results.Ok(await service.GetWatchlistAsync(
-            userId,
-            page,
-            pageSize,
-            oldestFirst,
-            cancellationToken)));
-    }
-
-    private static async Task<IResult> AddWatchlistTitle(
-        HttpContext context,
-        UserListsService service,
-        Guid titleId,
-        TitleMutationRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () => Results.Ok(new MutationResult(
-            await service.AddWatchlistTitleAsync(userId, titleId, request.ContentType, cancellationToken))));
-    }
-
-    private static async Task<IResult> RemoveWatchlistTitle(
-        HttpContext context,
-        UserListsService service,
-        Guid titleId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        await service.RemoveWatchlistTitleAsync(userId, titleId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> GetLists(
-        HttpContext context,
-        UserListsService service,
-        int page = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () => Results.Ok(
-            await service.GetCustomListsAsync(userId, page, pageSize, cancellationToken)));
-    }
-
-    private static async Task<IResult> CreateList(
-        HttpContext context,
-        UserListsService service,
-        CreateCustomList request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () =>
-        {
-            var list = await service.CreateCustomListAsync(userId, request, cancellationToken);
-            return Results.Created($"/api/v1/lists/{list.Id}", list);
-        });
-    }
-
-    private static async Task<IResult> GetList(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        int page = 1,
-        int pageSize = 20,
-        CancellationToken cancellationToken = default)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () =>
-        {
-            var list = await service.GetCustomListAsync(
-                userId,
-                listId,
-                page,
-                pageSize,
-                cancellationToken);
-            return list is null ? MissingList() : Results.Ok(list);
-        });
-    }
-
-    private static async Task<IResult> UpdateList(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        UpdateCustomList request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () =>
-        {
-            var list = await service.UpdateCustomListAsync(userId, listId, request, cancellationToken);
-            return list is null ? MissingList() : Results.Ok(list);
-        });
-    }
-
-    private static async Task<IResult> DeleteList(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        await service.DeleteCustomListAsync(userId, listId, cancellationToken);
-        return Results.NoContent();
-    }
-
-    private static async Task<IResult> AddListTitle(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        Guid titleId,
-        TitleMutationRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () =>
-        {
-            var result = await service.AddCustomListTitleAsync(
-                userId,
-                listId,
-                titleId,
-                request.ContentType,
-                cancellationToken);
-            return result == ListItemAddResult.ListNotFound
-                ? MissingList()
-                : Results.Ok(new MutationResult(result == ListItemAddResult.Added));
-        });
-    }
-
-    private static async Task<IResult> RemoveListTitle(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        Guid titleId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        var listExists = await service.RemoveCustomListTitleAsync(
-            userId,
-            listId,
-            titleId,
-            cancellationToken);
-        return listExists ? Results.NoContent() : MissingList();
-    }
-
-    private static async Task<IResult> ReorderListTitles(
-        HttpContext context,
-        UserListsService service,
-        Guid listId,
-        ReorderTitlesRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return await ExecuteAsync(async () =>
-        {
-            var reordered = await service.ReorderCustomListTitlesAsync(
-                userId,
-                listId,
-                request.TitleIds,
-                cancellationToken);
-            return reordered switch
-            {
-                ListReorderResult.Updated => Results.NoContent(),
-                ListReorderResult.ListNotFound => MissingList(),
-                _ => Results.Problem(
-                    statusCode: StatusCodes.Status409Conflict,
-                    title: "A lista foi alterada.",
-                    detail: "Os títulos da lista mudaram desde a última consulta. Atualize os dados e tente novamente."),
-            };
-        });
-    }
-
-    private static async Task<IResult> ExecuteAsync(Func<Task<IResult>> action)
-    {
-        try
-        {
-            return await action();
-        }
-        catch (CatalogTitleNotFoundException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status404NotFound,
-                title: "Título não encontrado.",
-                detail: exception.Message);
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Dados da lista inválidos.",
-                detail: exception.ToUserMessage());
-        }
-    }
-
-    private static IResult MissingList() =>
-        Results.Problem(
-            statusCode: StatusCodes.Status404NotFound,
-            title: "Lista não encontrada.",
-            detail: "A lista não existe ou não está disponível para esta conta.");
-
-    private static bool TryGetUserId(HttpContext context, out Guid userId) =>
-        context.User.ReadSubjectId(out userId);
 }
-
-public sealed record TitleMutationRequest(CatalogContentType ContentType);
-
-public sealed record ReorderTitlesRequest(IReadOnlyList<Guid> TitleIds);
-
-public sealed record TitleStatusRequest(IReadOnlyList<Guid> TitleIds);
-
-public sealed record MutationResult(bool Added);

@@ -1,10 +1,11 @@
 using System.Globalization;
-using System.Net;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Reelix.Application.Catalog;
+using Reelix.Application.Errors;
 
+using static Reelix.Infrastructure.Catalog.OmdbMapping;
 namespace Reelix.Infrastructure.Catalog;
 
 public sealed class OmdbCatalogOptions
@@ -223,7 +224,7 @@ public sealed class OmdbCatalogProvider(
             throw new CatalogProviderException(
                 "catalog_provider_not_configured",
                 "O catálogo não está configurado no servidor.",
-                (int)HttpStatusCode.ServiceUnavailable);
+                ExternalDependencyFailure.Unavailable);
         }
 
         var query = new Dictionary<string, string>(parameters)
@@ -254,7 +255,7 @@ public sealed class OmdbCatalogProvider(
             throw new CatalogProviderException(
                 "catalog_provider_rate_limited",
                 "Muitas consultas ao catálogo em pouco tempo. Tente novamente mais tarde.",
-                (int)HttpStatusCode.TooManyRequests);
+                ExternalDependencyFailure.RateLimited);
         }
 
         if (normalizedError.Contains("invalid api key", StringComparison.OrdinalIgnoreCase))
@@ -263,7 +264,7 @@ public sealed class OmdbCatalogProvider(
             throw new CatalogProviderException(
                 "catalog_provider_configuration_error",
                 "O catálogo está indisponível por um problema de configuração do servidor.",
-                (int)HttpStatusCode.ServiceUnavailable);
+                ExternalDependencyFailure.Unavailable);
         }
 
         if (normalizedError.Contains("not found", StringComparison.OrdinalIgnoreCase))
@@ -276,145 +277,13 @@ public sealed class OmdbCatalogProvider(
             throw new CatalogProviderException(
                 "catalog_title_not_found",
                 "O título solicitado não foi encontrado.",
-                (int)HttpStatusCode.NotFound);
+                ExternalDependencyFailure.NotFound);
         }
 
         logger.LogWarning("Catalog provider {Provider} returned an unsuccessful API response.", Provider);
         throw new CatalogProviderException(
             "catalog_provider_bad_response",
             "O catálogo não conseguiu concluir a solicitação.",
-            (int)HttpStatusCode.BadGateway);
+            ExternalDependencyFailure.BadResponse);
     }
-
-    private static string ToOmdbType(CatalogContentType contentType) =>
-        contentType == CatalogContentType.Movie ? "movie" : "series";
-
-    private static bool TryParseOmdbType(string? value, out CatalogContentType type)
-    {
-        if (string.Equals(value, "movie", StringComparison.OrdinalIgnoreCase))
-        {
-            type = CatalogContentType.Movie;
-            return true;
-        }
-
-        if (string.Equals(value, "series", StringComparison.OrdinalIgnoreCase))
-        {
-            type = CatalogContentType.Series;
-            return true;
-        }
-
-        type = default;
-        return false;
-    }
-
-    private static IReadOnlyList<string> ParseGenres(string? value) =>
-        string.IsNullOrWhiteSpace(value)
-            ? []
-            : value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-                .Distinct(StringComparer.OrdinalIgnoreCase)
-                .ToArray();
-
-    private static string? ParseValue(string? value) =>
-        string.IsNullOrWhiteSpace(value) ||
-        string.Equals(value, "N/A", StringComparison.OrdinalIgnoreCase)
-            ? null
-            : value;
-
-    private static DateOnly? ParseDate(string? value) =>
-        DateOnly.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
-            ? date
-            : null;
-
-    private static int? ParseRuntime(string? value)
-    {
-        var minutes = value?.Split(' ', StringSplitOptions.TrimEntries)[0];
-        return int.TryParse(minutes, NumberStyles.None, CultureInfo.InvariantCulture, out var runtime) &&
-            runtime > 0
-                ? runtime
-                : null;
-    }
-
-    private static int ParsePositiveInt(string? value) =>
-        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
-        number > 0
-            ? number
-            : 0;
-
-    private static int? ParseNonNegativeInt(string? value) =>
-        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
-        number >= 0
-            ? number
-            : null;
-
-    private static int? ParseOptionalPositiveInt(string? value) =>
-        int.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var number) &&
-        number > 0
-            ? number
-            : null;
-
-    private static bool IsSuccessful(string? value) =>
-        string.Equals(value, "true", StringComparison.OrdinalIgnoreCase);
-}
-
-internal sealed class OmdbResponse
-{
-    public string? Response { get; set; }
-
-    public string? Error { get; set; }
-
-    public string? TotalResults { get; set; }
-
-    [JsonPropertyName("totalSeasons")]
-    public string? TotalSeasons { get; set; }
-
-    public List<OmdbSearchItem> Search { get; set; } = [];
-
-    [JsonPropertyName("imdbID")]
-    public string? ImdbId { get; set; }
-
-    public string? Type { get; set; }
-
-    public string? Title { get; set; }
-
-    public string? Year { get; set; }
-
-    public string? Released { get; set; }
-
-    public string? Genre { get; set; }
-
-    public string? Runtime { get; set; }
-
-    public string? Poster { get; set; }
-
-    public string? Plot { get; set; }
-
-    public string? Season { get; set; }
-
-    public List<OmdbEpisode> Episodes { get; set; } = [];
-}
-
-internal sealed class OmdbSearchItem
-{
-    [JsonPropertyName("imdbID")]
-    public string? ImdbId { get; set; }
-
-    public string? Type { get; set; }
-
-    public string? Title { get; set; }
-
-    public string? Year { get; set; }
-
-    public string? Poster { get; set; }
-}
-
-internal sealed class OmdbEpisode
-{
-    [JsonPropertyName("imdbID")]
-    public string? ImdbId { get; set; }
-
-    public string? Title { get; set; }
-
-    public string? Episode { get; set; }
-
-    public string? Released { get; set; }
 }

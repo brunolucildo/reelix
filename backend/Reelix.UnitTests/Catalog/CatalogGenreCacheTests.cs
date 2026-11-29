@@ -1,4 +1,5 @@
 using Reelix.Application.Catalog;
+using Reelix.Application.Errors;
 using Reelix.Infrastructure.Catalog;
 using Reelix.UnitTests.Common;
 
@@ -71,7 +72,7 @@ public sealed class CatalogGenreCacheTests
     public async Task GetGenres_DoesNotCacheAFailure()
     {
         var provider = new CountingGenreProvider { Failure = new CatalogProviderException(
-            "catalog_unavailable", "Indisponível.", 503) };
+            "catalog_unavailable", "Indisponível.", ExternalDependencyFailure.Unavailable) };
         var service = CreateService(provider, FixedTimeProvider.AtDefault());
 
         await Assert.ThrowsAsync<CatalogProviderException>(() => GetAsync(service));
@@ -81,12 +82,12 @@ public sealed class CatalogGenreCacheTests
         Assert.Equal(2, provider.Calls);
     }
 
-    private static CatalogGenreService CreateService(
+    private static CachedCatalogGenres CreateService(
         ICatalogGenreProvider provider,
         TimeProvider clock) =>
         new([provider], new InMemoryCatalogGenreCache(clock));
 
-    private static Task<IReadOnlyList<CatalogGenre>> GetAsync(CatalogGenreService service) =>
+    private static Task<IReadOnlyList<CatalogGenre>> GetAsync(CachedCatalogGenres service) =>
         service.GetGenresAsync(CatalogProvider.Tmdb, CatalogContentType.Movie, "pt-BR", default);
 
     private sealed class CountingGenreProvider : ICatalogGenreProvider

@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída
 - **Slug:** backend-catalog-tracking-lists-casos-de-uso
 - **Data:** 2026-11-19
-- **Atualizado em:** 2026-11-19
+- **Atualizado em:** 2026-11-29
 - **Owner:** Tech lead (a confirmar)
 - **Relacionados:** `.plans/arquitetura-design-testes-breakdown.md` (D1–D5, D10–D11); `.adrs/0001-*`, `.adrs/0005-*`, ADR `0012` (proposto, entregue pela `0013`); depende da `0013`; vizinhas `0014` (Gamification/Notifications) e `0016` (Ratings, Social, Users, Authentication e fronteiras finais); specs retroativas `0003`, `0004`, `0005`, `0008`; `.docs/ARCHITECTURE.md` §4.5, §4.7 e §6.1 (itens 2, 5, 7, 8 e 9).
 
@@ -141,9 +141,13 @@ Linha de base de 2026-11-19 (`audit-slices.mjs --scope backend`: Catalog 6 high 
 | Premissa: o port de existência é exposto pelo Catalog e implementado em `Persistence/Catalog`; Ratings e Users o adotam na `0016` | Estado transitório com 2 variantes | Não | Tech lead |
 | Premissa: `user_preferences` para favoritos é garantida por port estreito da Users (passo explícito de escrita); o dono de `user_favorite_titles` é decisão da `0016` | Fronteira Lists/Users | Não | Tech lead |
 | Premissa: o formato de erro de provedor da rota de Tracking (genérico, sem `type`/`code`) é preservado | Contrato de erro | Não | Tech lead |
+| Premissa (implementação, 2026-11-29): existência, id externo da série, temporadas conhecidas e dados de provedor do histórico vêm de ports do Catalog; as **páginas** de favoritos, watchlist e itens de lista mantêm o `join` com `catalog_external_references` no adaptador de Lists (uma consulta por página; mover exigiria consulta extra e mudaria a semântica da paginação) | Fronteira Lists/Catalog nas listagens | Não | Tech lead (revisitar na `0016`) |
+| Premissa (implementação, 2026-11-29): nas escritas de Tracking, a existência do título é verificada **antes** do `Ensure` da conta (antes a conta era criada mesmo quando a resposta era 404); status e JSON não mudam | Linhas de `user_accounts` em pedidos inválidos | Não | Tech lead |
+| Premissa (implementação, 2026-11-29): `ExternalDependencyError` ganha `Kind`; código desconhecido cai no status do `Kind` (os testes da `0013` usam códigos fora da tabela, como `catalog_rate_limited`) | Mapa código → status | Não | Tech lead |
 
 ## 12. Refinamento
 
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação em modo lote; linha de base do auditor e de `grep`; `TrackingService` medido em 10 métodos públicos (docs dizem 11) | Épico arquitetura-design-testes, spec 3 de 4 do backend |
+| 2026-11-29 | Implementada (`implement-me`, modo orquestrado); três premissas de implementação registradas em §11; G1–G10 no valor-meta | Execução da spec |

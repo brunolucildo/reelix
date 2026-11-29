@@ -1,0 +1,38 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+    "seriesId": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+    "provider": "tmdb",
+    "externalSeriesId": "1399",
+    "title": "Temporada 1",
+    "seasonNumber": 1,
+    "releaseDate": "2011-04-17",
+    "episodes": [
+      {
+        "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+        "externalId": "63056",
+        "episodeNumber": 1,
+        "title": "Winter Is Coming",
+        "overview": null,
+        "releaseDate": "2011-04-17",
+        "runtimeMinutes": 62,
+        "stillUrl": "https://image.tmdb.org/t/p/w500/s.jpg"
+      },
+      {
+        "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+        "externalId": "63057",
+        "episodeNumber": 2,
+        "title": "The Kingsroad",
+        "overview": null,
+        "releaseDate": null,
+        "runtimeMinutes": null,
+        "stillUrl": null
+      }
+    ]
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/tv/1399/season/1?language=pt-BR"
+  ]
+}

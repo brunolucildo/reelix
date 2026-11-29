@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.Logging;
 using Reelix.Application.Catalog;
+using Reelix.Application.Errors;
 
 namespace Reelix.Infrastructure.Catalog;
 
@@ -30,7 +31,7 @@ internal static class CatalogProviderHttp
             throw new CatalogProviderException(
                 "catalog_provider_timeout",
                 "O catálogo demorou demais para responder. Tente novamente.",
-                (int)HttpStatusCode.GatewayTimeout);
+                ExternalDependencyFailure.Timeout);
         }
         catch (HttpRequestException)
         {
@@ -38,7 +39,7 @@ internal static class CatalogProviderHttp
             throw new CatalogProviderException(
                 "catalog_provider_unavailable",
                 "O catálogo está temporariamente indisponível. Tente novamente em instantes.",
-                (int)HttpStatusCode.ServiceUnavailable);
+                ExternalDependencyFailure.Unavailable);
         }
     }
 
@@ -80,7 +81,7 @@ internal static class CatalogProviderHttp
             return new CatalogProviderException(
                 "catalog_provider_rate_limited",
                 "Muitas consultas ao catálogo em pouco tempo. Tente novamente mais tarde.",
-                (int)HttpStatusCode.TooManyRequests,
+                ExternalDependencyFailure.RateLimited,
                 retryAfter is { } delay && delay > TimeSpan.Zero ? delay : null);
         }
 
@@ -90,7 +91,7 @@ internal static class CatalogProviderHttp
             return new CatalogProviderException(
                 "catalog_provider_configuration_error",
                 "O catálogo está indisponível por um problema de configuração do servidor.",
-                (int)HttpStatusCode.ServiceUnavailable);
+                ExternalDependencyFailure.Unavailable);
         }
 
         logger.LogWarning(
@@ -105,8 +106,8 @@ internal static class CatalogProviderHttp
                 ? "O catálogo está temporariamente indisponível. Tente novamente em instantes."
                 : "O catálogo retornou uma resposta inesperada.",
             (int)status >= (int)HttpStatusCode.InternalServerError
-                ? (int)HttpStatusCode.ServiceUnavailable
-                : (int)HttpStatusCode.BadGateway);
+                ? ExternalDependencyFailure.Unavailable
+                : ExternalDependencyFailure.BadResponse);
     }
 
     public static CatalogProviderException InvalidResponse(
@@ -117,6 +118,21 @@ internal static class CatalogProviderHttp
         return new CatalogProviderException(
             "catalog_provider_invalid_response",
             "O catálogo retornou uma resposta inválida.",
-            (int)HttpStatusCode.BadGateway);
+            ExternalDependencyFailure.BadResponse);
+    }
+}
+
+internal static class HttpResponseMessageExtensions
+{
+    public static void EnsureSuccessStatusCodeOrThrow(
+        this HttpResponseMessage response,
+        CatalogProvider provider,
+        ILogger logger,
+        TimeProvider clock)
+    {
+        if (!response.IsSuccessStatusCode)
+        {
+            throw CatalogProviderHttp.GetHttpError(response, provider, logger, clock);
+        }
     }
 }

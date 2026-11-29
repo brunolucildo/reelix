@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "{movieRecord}",
+    "type": "movie",
+    "targetId": "{movie}",
+    "seriesId": null,
+    "watchedAt": "2030-06-03T10:00:00+00:00",
+    "provider": null,
+    "externalId": null,
+    "seriesExternalId": null
+  }
+}

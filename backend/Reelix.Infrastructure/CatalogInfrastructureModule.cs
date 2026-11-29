@@ -13,6 +13,11 @@ public static class CatalogInfrastructureModule
         IConfiguration configuration)
     {
         services.AddScoped<IExternalCatalogReferenceRepository, ExternalCatalogReferenceRepository>();
+        services.AddScoped<CatalogReferenceQueries>();
+        services.AddScoped<ICatalogTitleExistence>(provider =>
+            provider.GetRequiredService<CatalogReferenceQueries>());
+        services.AddScoped<ICatalogReferenceReader>(provider =>
+            provider.GetRequiredService<CatalogReferenceQueries>());
         services.AddSingleton<ICatalogGenreCache, InMemoryCatalogGenreCache>();
 
         // A missing credential is valid at startup (the catalog answers 503 at runtime); only a

@@ -62,6 +62,8 @@ A regra que a suíte segue: **código nosso roda de verdade**; só o que é de t
 
 Contagem (atualizada em 2026-11-24: 607 testes, 118 com Postgres, 489 sem Docker, após a spec `0014`): em 2026-11-19 eram 202 testes (10 com Postgres); em 2026-11-23, após a spec `0013`, são 339 (13 com Postgres: `PostgresAuthorizationIntegrationTests` 10 e `UserAccountRepositoryPostgresTests` 3); os 47 casos de `AuthenticationEndpointTests` vêm da leitura do código (11 `[Fact]` + 32 rotas + 4 cenários de JWT inválido). Os 145 restantes (202 menos 57) são domínio, serviço, adaptador e modelo/migration EF; a divisão entre eles não é publicada porque `[Theory]` expande casos.
 
+**Respostas douradas (spec `0015`, 2026-11-29: 744 testes):** as 31 rotas de Catalog, Tracking e Lists têm caracterização HTTP com status, `contentType`, `Retry-After`/`Location`, corpo JSON e, no Catalog, as chamadas feitas ao provedor, comparados com arquivos em `Characterization/Golden/0015/` (`GoldenResponse`). O Catalog roda in-memory com os adaptadores TMDB/OMDb reais sobre `FakeCatalogHttp`; Tracking e Lists rodam sobre PostgreSQL (`PostgresCharacterizationFixture`). Os arquivos foram gravados no código anterior ao refactor; para regravar de propósito, rode o teste com `REELIX_RECORD_GOLDEN=1` e revise o diff. Os testes dos casos de uso antigos usam composições de teste (`Common/UseCaseFlows.cs`) com a forma dos services removidos, sem mudar asserções.
+
 ## 2. Como o ambiente de teste é montado
 
 Não existe um interruptor global do tipo `NODE_ENV=test`. Cada classe de integração monta o seu host.

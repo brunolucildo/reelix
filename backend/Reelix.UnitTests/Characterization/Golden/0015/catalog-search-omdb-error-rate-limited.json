@@ -1,0 +1,13 @@
+{
+  "status": 429,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_rate_limited",
+    "title": "Muitas consultas ao catálogo em pouco tempo. Tente novamente mais tarde.",
+    "status": 429,
+    "code": "catalog_provider_rate_limited"
+  },
+  "providerCalls": [
+    "www.omdbapi.com/?s=matrix&page=1&apikey=test-omdb-key"
+  ]
+}

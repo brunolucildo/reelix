@@ -1,0 +1,13 @@
+{
+  "status": 502,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_bad_response",
+    "title": "O catálogo não conseguiu concluir a solicitação.",
+    "status": 502,
+    "code": "catalog_provider_bad_response"
+  },
+  "providerCalls": [
+    "www.omdbapi.com/?s=matrix&page=1&apikey=test-omdb-key"
+  ]
+}

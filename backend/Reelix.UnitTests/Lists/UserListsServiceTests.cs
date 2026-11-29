@@ -16,7 +16,7 @@ public sealed class UserListsServiceTests
         var accounts = new FakeAccounts(supabaseId);
         var repository = new FakeListsRepository { CatalogTitleExists = true };
         var preferences = new FakePreferences();
-        var service = new UserListsService(accounts, preferences, repository);
+        var service = new ListsFlows(accounts, preferences, repository);
 
         var inserted = await service.AddFavoriteAsync(
             supabaseId,
@@ -39,7 +39,7 @@ public sealed class UserListsServiceTests
             CatalogTitleExists = true,
             FavoriteAlreadyExists = true,
         };
-        var service = new UserListsService(
+        var service = new ListsFlows(
             new FakeAccounts(supabaseId),
             new FakePreferences(),
             repository);
@@ -59,7 +59,7 @@ public sealed class UserListsServiceTests
     {
         var supabaseId = Guid.NewGuid();
         var repository = new FakeListsRepository { CatalogTitleExists = false };
-        var service = new UserListsService(
+        var service = new ListsFlows(
             new FakeAccounts(supabaseId),
             new FakePreferences(),
             repository);
@@ -81,7 +81,7 @@ public sealed class UserListsServiceTests
         var accounts = new FakeAccounts(supabaseId);
         var listId = Guid.NewGuid();
         var repository = new FakeListsRepository { ListOwnerId = accounts.Account.Id };
-        var service = new UserListsService(accounts, new FakePreferences(), repository);
+        var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
         var result = await service.GetCustomListAsync(
             supabaseId,
@@ -101,7 +101,7 @@ public sealed class UserListsServiceTests
         var supabaseId = Guid.NewGuid();
         var accounts = new FakeAccounts(supabaseId);
         var repository = new FakeListsRepository { ListOwnerId = Guid.NewGuid() };
-        var service = new UserListsService(accounts, new FakePreferences(), repository);
+        var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
         var result = await service.GetCustomListAsync(
             supabaseId,
@@ -117,7 +117,7 @@ public sealed class UserListsServiceTests
     [Fact]
     public async Task GetFavorites_RejectsInvalidPagination()
     {
-        var service = new UserListsService(
+        var service = new ListsFlows(
             new FakeAccounts(Guid.NewGuid()),
             new FakePreferences(),
             new FakeListsRepository());
@@ -130,7 +130,7 @@ public sealed class UserListsServiceTests
     public async Task GetTitleStatuses_RejectsDuplicateIds()
     {
         var titleId = Guid.NewGuid();
-        var service = new UserListsService(
+        var service = new ListsFlows(
             new FakeAccounts(Guid.NewGuid()),
             new FakePreferences(),
             new FakeListsRepository());
@@ -148,7 +148,7 @@ public sealed class UserListsServiceTests
         var supabaseId = Guid.NewGuid();
         var accounts = new FakeAccounts(supabaseId);
         var repository = new FakeListsRepository();
-        var service = new UserListsService(accounts, new FakePreferences(), repository);
+        var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
         await service.GetTitleStatusesAsync(
             supabaseId,
@@ -173,37 +173,18 @@ public sealed class UserListsServiceTests
                 : throw new InvalidOperationException("Unexpected authenticated subject."));
     }
 
-    private sealed class FakePreferences : IUserPreferencesRepository
+    private sealed class FakePreferences : IUserPreferencesProvisioner
     {
         public Guid? AccountId { get; private set; }
 
-        public Task<OnboardingPreferences?> GetExistingAsync(
-            Guid accountId,
-            CancellationToken cancellationToken) =>
-            Task.FromResult<OnboardingPreferences?>(null);
-
-        public Task<OnboardingPreferences> GetOrCreateAsync(
-            Guid accountId,
-            CancellationToken cancellationToken)
+        public Task EnsureAsync(Guid accountId, CancellationToken cancellationToken)
         {
             AccountId = accountId;
-            return Task.FromResult(new OnboardingPreferences(false, OnboardingStep.Welcome, [], [], [], []));
+            return Task.CompletedTask;
         }
-
-        public Task SaveProgressAsync(
-            Guid accountId,
-            SaveOnboardingProgress progress,
-            CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public Task CompleteAsync(Guid accountId, CancellationToken cancellationToken) => Task.CompletedTask;
-
-        public Task<bool> CatalogTitlesExistAsync(
-            IReadOnlyCollection<Guid> titleIds,
-            CatalogContentType contentType,
-            CancellationToken cancellationToken) => Task.FromResult(true);
     }
 
-    private sealed class FakeListsRepository : IUserListsRepository
+    private sealed class FakeListsRepository : IListsTestStore
     {
         public bool CatalogTitleExists { get; init; }
 
@@ -223,7 +204,7 @@ public sealed class UserListsServiceTests
 
         public Guid? ListOwnerId { get; init; }
 
-        public Task<IReadOnlyList<TitleRelationStatus>> GetTitleStatusesAsync(
+        public Task<IReadOnlyList<TitleRelationStatus>> GetAsync(
             Guid accountId,
             IReadOnlyCollection<Guid> titleIds,
             CancellationToken cancellationToken)
@@ -233,20 +214,26 @@ public sealed class UserListsServiceTests
                 titleIds.Select(titleId => new TitleRelationStatus(titleId, false, false)).ToArray());
         }
 
-        public Task<bool> CatalogTitleExistsAsync(
-            Guid titleId,
-            string contentType,
+        public Task<bool> ExistsAsync(
+            Guid id,
+            CatalogReferenceType type,
             CancellationToken cancellationToken) =>
             Task.FromResult(CatalogTitleExists);
 
-        public Task<PagedTitleList> GetFavoritesAsync(
+        public Task<bool> AllExistAsync(
+            IReadOnlyCollection<Guid> ids,
+            CatalogReferenceType type,
+            CancellationToken cancellationToken) =>
+            Task.FromResult(CatalogTitleExists);
+
+        Task<PagedTitleList> IFavoriteTitles.GetPageAsync(
             Guid accountId,
             int page,
             int pageSize,
             CancellationToken cancellationToken) =>
             Task.FromResult(new PagedTitleList([], page, pageSize, 0));
 
-        public Task<bool> AddFavoriteAsync(
+        Task<bool> IFavoriteTitles.AddAsync(
             Guid accountId,
             Guid titleId,
             string contentType,
@@ -257,10 +244,10 @@ public sealed class UserListsServiceTests
             return Task.FromResult(!FavoriteAlreadyExists);
         }
 
-        public Task RemoveFavoriteAsync(Guid accountId, Guid titleId, CancellationToken cancellationToken) =>
+        Task IFavoriteTitles.RemoveAsync(Guid accountId, Guid titleId, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
-        public Task<PagedTitleList> GetWatchlistAsync(
+        Task<PagedTitleList> IWatchlistTitles.GetPageAsync(
             Guid accountId,
             int page,
             int pageSize,
@@ -268,7 +255,7 @@ public sealed class UserListsServiceTests
             CancellationToken cancellationToken) =>
             Task.FromResult(new PagedTitleList([], page, pageSize, 0));
 
-        public Task<bool> AddWatchlistTitleAsync(
+        Task<bool> IWatchlistTitles.AddAsync(
             Guid accountId,
             Guid titleId,
             string contentType,
@@ -279,17 +266,17 @@ public sealed class UserListsServiceTests
             return Task.FromResult(true);
         }
 
-        public Task RemoveWatchlistTitleAsync(Guid accountId, Guid titleId, CancellationToken cancellationToken) =>
+        Task IWatchlistTitles.RemoveAsync(Guid accountId, Guid titleId, CancellationToken cancellationToken) =>
             Task.CompletedTask;
 
-        public Task<PagedCustomLists> GetCustomListsAsync(
+        Task<PagedCustomLists> ICustomLists.GetPageAsync(
             Guid accountId,
             int page,
             int pageSize,
             CancellationToken cancellationToken) =>
             Task.FromResult(new PagedCustomLists([], page, pageSize, 0));
 
-        public Task<CustomListData?> GetCustomListAsync(
+        Task<CustomListData?> ICustomLists.GetAsync(
             Guid accountId,
             Guid listId,
             int page,
@@ -313,26 +300,26 @@ public sealed class UserListsServiceTests
                 new CustomListData(summary, new PagedTitleList([], page, pageSize, 0)));
         }
 
-        public Task<CustomListSummary> CreateCustomListAsync(
+        Task<CustomListSummary> ICustomLists.CreateAsync(
             Guid accountId,
-            CreateCustomList request,
+            CustomListDraft draft,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<CustomListSummary?> UpdateCustomListAsync(
-            Guid accountId,
-            Guid listId,
-            UpdateCustomList request,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<bool> DeleteCustomListAsync(
+        Task<CustomListSummary?> ICustomLists.UpdateAsync(
             Guid accountId,
             Guid listId,
+            CustomListDraft draft,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<ListItemAddResult> AddCustomListTitleAsync(
+        Task<bool> ICustomLists.DeleteAsync(
+            Guid accountId,
+            Guid listId,
+            CancellationToken cancellationToken) =>
+            throw new NotSupportedException();
+
+        Task<ListItemAddResult> ICustomListTitles.AddAsync(
             Guid accountId,
             Guid listId,
             Guid titleId,
@@ -340,14 +327,14 @@ public sealed class UserListsServiceTests
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<bool> RemoveCustomListTitleAsync(
+        Task<bool> ICustomListTitles.RemoveAsync(
             Guid accountId,
             Guid listId,
             Guid titleId,
             CancellationToken cancellationToken) =>
             throw new NotSupportedException();
 
-        public Task<ListReorderResult> ReorderCustomListTitlesAsync(
+        Task<ListReorderResult> ICustomListTitles.ReorderAsync(
             Guid accountId,
             Guid listId,
             IReadOnlyList<Guid> titleIds,

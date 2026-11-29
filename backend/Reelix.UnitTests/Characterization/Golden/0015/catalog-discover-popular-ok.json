@@ -1,0 +1,32 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+        "provider": "tmdb",
+        "externalId": "603",
+        "contentType": "movie",
+        "title": "Matrix",
+        "originalTitle": "The Matrix",
+        "overview": "Neo.",
+        "genres": [],
+        "releaseDate": "1999-03-31",
+        "originalLanguage": "en",
+        "runtimeMinutes": null,
+        "posterUrl": "https://image.tmdb.org/t/p/w500/p.jpg",
+        "backdropUrl": "https://image.tmdb.org/t/p/w1280/b.jpg"
+      }
+    ],
+    "page": 1,
+    "totalPages": 3,
+    "totalResults": 41,
+    "provider": "tmdb",
+    "contentType": "movie",
+    "category": "popular"
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/discover/movie?include_adult=false&language=es-ES&page=7&sort_by=popularity.desc&with_genres=12,28"
+  ]
+}
