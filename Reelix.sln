@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reelix.UnitTests", "backend
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reelix.TestSupport", "backend\Reelix.TestSupport\Reelix.TestSupport.csproj", "{912AB56D-9856-450E-828A-071D1727E58A}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Reelix.ArchitectureTests", "backend\Reelix.ArchitectureTests\Reelix.ArchitectureTests.csproj", "{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,18 @@ Global
 		{912AB56D-9856-450E-828A-071D1727E58A}.Release|x64.Build.0 = Release|Any CPU
 		{912AB56D-9856-450E-828A-071D1727E58A}.Release|x86.ActiveCfg = Release|Any CPU
 		{912AB56D-9856-450E-828A-071D1727E58A}.Release|x86.Build.0 = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|x64.Build.0 = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Debug|x86.Build.0 = Debug|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|Any CPU.Build.0 = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|x64.ActiveCfg = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|x64.Build.0 = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|x86.ActiveCfg = Release|Any CPU
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -110,5 +124,6 @@ Global
 		{394968E7-8DF5-4C38-AC44-9E832F34695C} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{C7843133-5559-4FB5-B46E-4A75F0805ABE} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 		{912AB56D-9856-450E-828A-071D1727E58A} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
+		{40F3DDFE-0E1D-43DB-998C-8D5C1AA50E54} = {1AE8ACA6-933B-BF2A-3671-3E2EAC007D16}
 	EndGlobalSection
 EndGlobal
