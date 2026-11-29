@@ -329,8 +329,11 @@ public sealed class WorkerLoopTests
 
         public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
         {
+            // Counted only once the timer is registered: a test that sees the count and advances the
+            // clock must never race ahead of the timer it is waiting for.
+            var timer = base.CreateTimer(callback, state, dueTime, period);
             Interlocked.Increment(ref _timers);
-            return base.CreateTimer(callback, state, dueTime, period);
+            return timer;
         }
     }
 
