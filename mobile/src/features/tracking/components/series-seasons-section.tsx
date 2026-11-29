@@ -1,15 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  ActivityIndicator,
   type LayoutChangeEvent,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button, FilmStripProgress, SectionHeader, Skeleton } from '@/components/ui';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { SeasonTabs } from '@/features/catalog/components/season-tabs';
 import { useCatalogSeason, useCatalogSeasons } from '@/features/catalog/hooks/use-catalog-seasons';
@@ -21,7 +19,7 @@ import {
   useRemoveWatchedEpisode,
   useSeasonProgress,
 } from '@/features/tracking/hooks/use-tracking';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   title: CatalogTitle;
@@ -53,10 +51,10 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
 
   return (
     <View style={styles.seasons} onLayout={onLayout}>
-      <Text accessibilityRole="header" style={styles.sectionTitle}>Temporadas e episódios</Text>
-      {seasons.isPending ? <ActivityIndicator color={colors.brand} /> : null}
+      <SectionHeader title="Temporadas e episódios" />
+      {seasons.isPending ? <Skeleton height={dimensions.controlHeight} radius="medium" /> : null}
       {seasons.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar carregar temporadas"
           variant="secondary"
           onPress={() => void seasons.refetch()}
@@ -69,13 +67,13 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
         <SeasonTabs seasons={availableSeasons} selected={seasonNumber} onSelect={select} />
       ) : null}
       {season.isPending && seasonNumber !== null ? (
-        <View style={styles.loadingSeason}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.secondaryText}>Carregando episódios...</Text>
+        <View accessible accessibilityLabel="Carregando episódios" accessibilityLiveRegion="polite" style={styles.loadingSeason}>
+          <Skeleton height={dimensions.stillHeight} />
+          <Skeleton height={dimensions.stillHeight} />
         </View>
       ) : null}
       {season.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar novamente"
           variant="secondary"
           onPress={() => void season.refetch()}
@@ -84,10 +82,12 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
       {season.data ? (
         <View style={styles.episodeList}>
           {season.data.title ? <Text style={styles.secondaryText}>{season.data.title}</Text> : null}
-          {progress.data ? (
-            <Text style={styles.secondaryText}>
-              {progress.data.watchedEpisodeCount} de {progress.data.availableEpisodeCount} episódios assistidos
-            </Text>
+          {progress.data && progress.data.availableEpisodeCount ? (
+            <FilmStripProgress
+              watched={progress.data.watchedEpisodeCount}
+              total={progress.data.availableEpisodeCount}
+              label={`Episódios vistos da temporada ${season.data.seasonNumber}`}
+            />
           ) : null}
           {feedback ? (
             <Text accessibilityLiveRegion="polite" style={styles.feedback}>{feedback}</Text>
@@ -95,7 +95,7 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
           {season.data.episodes.length === 0 ? (
             <Text style={styles.secondaryText}>Nenhum episódio disponível nesta temporada.</Text>
           ) : (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.episodeRail}>
+            <View>
               {season.data.episodes.map((episode) => {
                 const isPendingEpisode = pendingEpisodes.data?.some(
                   (pending) => pending.episodeId === episode.id,
@@ -140,7 +140,7 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
                   />
                 );
               })}
-            </ScrollView>
+            </View>
           )}
         </View>
       ) : null}
@@ -160,14 +160,8 @@ const styles = StyleSheet.create({
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
   },
-  loadingSeason: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.small,
-    paddingVertical: spacing.medium,
-  },
+  loadingSeason: { gap: spacing.small },
   episodeList: { gap: spacing.small, marginTop: spacing.small },
-  episodeRail: { gap: spacing.medium, alignItems: 'stretch', paddingBottom: spacing.extraLarge },
   feedback: {
     color: colors.success,
     fontSize: typography.bodySmall,

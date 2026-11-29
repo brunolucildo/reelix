@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "relationshipId": "{ana-bruno}",
+        "accountId": "{ana}",
+        "displayName": "Zana",
+        "createdAt": "2030-06-15T10:20:30+00:00"
+      }
+    ],
+    "nextCursor": null
+  }
+}

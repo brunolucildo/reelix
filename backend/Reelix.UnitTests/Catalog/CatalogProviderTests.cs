@@ -1,3 +1,4 @@
+using Reelix.Api.Errors;
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Caching.Memory;
@@ -289,7 +290,7 @@ public sealed class CatalogProviderTests
         var exception = await Assert.ThrowsAsync<CatalogProviderException>(() =>
             provider.SearchAsync("test", CatalogContentType.Movie, 1, "en-US", CancellationToken.None));
 
-        Assert.Equal((int)HttpStatusCode.TooManyRequests, exception.StatusCode);
+        Assert.Equal((int)HttpStatusCode.TooManyRequests, ExternalDependencyStatus.For(exception));
         Assert.Equal(TimeSpan.FromSeconds(7), exception.RetryAfter);
         Assert.DoesNotContain("sensitive", exception.Message);
     }
@@ -306,7 +307,7 @@ public sealed class CatalogProviderTests
         var exception = await Assert.ThrowsAsync<CatalogProviderException>(() =>
             provider.SearchAsync("test", CatalogContentType.Movie, 1, "en-US", CancellationToken.None));
 
-        Assert.Equal(503, exception.StatusCode);
+        Assert.Equal(503, ExternalDependencyStatus.For(exception));
         Assert.Equal("catalog_provider_unavailable", exception.Code);
         Assert.DoesNotContain("private network details", exception.Message);
     }

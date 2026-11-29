@@ -12,10 +12,10 @@ The identity follows the Reelix visual reference in [`.docs/design/visual_identi
 | Surface | `#1A1A1E` | Cards and contained surfaces |
 | Raised surface | `#2A2A2E` | Borders and elevated details |
 | Text | `#FFFFFF` | Primary content and monochrome-on-dark logo |
-| Neutral | `#E5E7EB` | Secondary icon and neutral artwork |
+| Neutral | `#E5E7EB` | Secondary icon and neutral artwork (`colors.neutral`) |
 | Muted text | `#B8B8BD` | Supporting copy |
 
-Sora is used for the wordmark and app typography. The app loads `Sora_700Bold` and `Sora_600SemiBold` for the SVG wordmarks; PNG exports are rendered with those same bundled font files.
+Sora is used for the wordmark and app typography. The app loads five Sora weights (400 to 800, see `fontFamily` in `tokens.ts`); the SVG wordmarks use `Sora_700Bold` and `Sora_600SemiBold`, and PNG exports are rendered with those same bundled font files. The table above is the brand palette; the full app palette (including `error`, `borderStrong`, `onBrand`) lives in `tokens.ts`.
 
 ## Asset catalog
 
@@ -41,15 +41,16 @@ Sora is used for the wordmark and app typography. The app loads `Sora_700Bold` a
 
 The app icon includes its own background. Adaptive foreground and monochrome images are transparent and centered within the Android safe area. Do not use the store icon as the adaptive foreground.
 
-Unused Expo starter icons, splash artwork, and duplicate tab PNGs under `assets/images/` were removed after confirming that no app code or configuration referenced them. The `brand/` assets above are now the canonical identity files.
+Unused Expo starter PNGs under `assets/images/` and the `assets/expo.icon/` folder were removed by spec `0019` after confirming that no app code or configuration referenced them. The `brand/` assets above are the canonical identity files.
 
 ### Functional and supporting artwork
 
 - `navigation-icons/`: 24 × 24 individually named navigation, playback, tracking, social, and utility icons. Their explicit red, pink, or neutral strokes are suitable for direct use as SVG components.
 - `genre-icons/`: 48 × 48 individual genre illustrations with a shared stroke weight and the two brand accents.
 - `badges/`: 96 × 108 individual achievement medallions with consistent borders, ribbons, and distinct center symbols.
-- `ui/empty-state.svg` and `ui/splash-screen.svg`: editable standalone UI illustration concepts, not app-screen replacements.
-- `docs/palette.svg` and `docs/design-tokens.json`: visual palette and machine-readable tokens.
+- `ui/empty-state.svg`: used by the app's `EmptyState` primitive (`illustration`). `ui/splash-screen.svg`: editable concept kept as a reserve (the splash uses `logos/logo-vertical.png`).
+- Navigation icons in use are registered in the app's `Icon` primitive; `calendar`, `filter`, `fire`, `pause`, `play` and `share` are kept as a reserve until a screen needs them. Genre icons are also kept as a reserve.
+- `docs/palette.svg`: visual palette. `docs/design-tokens.json`: machine-readable tokens **generated** from `mobile/src/theme/tokens.ts` with the same names (`brand`, `brandSecondary`, `surfaceElevated`, `textPrimary`, ...). Do not edit it by hand: from `mobile/`, run `npm run tokens:sync` after changing `tokens.ts`; `npm run tokens:check` fails when they diverge and also checks WCAG contrast of the app's color pairs.
 - `brand-preview.html`: gallery preview that loads the individual assets from this folder; it is not a sprite or replacement for the source files.
 
 SVGs use ordinary paths and shapes, avoid filters and embedded images, and can be imported as components through the Expo SVG transformer and `react-native-svg` already configured in this app. Use each SVG file individually; PNG exports are provided where a platform image asset is required or useful.

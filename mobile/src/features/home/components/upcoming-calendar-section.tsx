@@ -1,211 +1,107 @@
-import { Image } from 'expo-image';
-import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  type CalendarEpisode,
-  type CalendarFilter,
-  useUpcomingCalendar,
-} from '@/features/home/hooks/use-upcoming-calendar';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
-import { formatDateMedium, localDateKey } from '@/lib/format';
+import { SectionState } from '@/components/feedback/section-state';
+import { SectionHeader, SegmentedControl, Text } from '@/components/ui';
+import { type CalendarEpisode, type CalendarFilter, useUpcomingCalendar } from '@/features/home/hooks/use-upcoming-calendar';
+import { formatDayMonthShort, formatEpisodeCode, formatWeekdayShort, localDateKey } from '@/lib/format';
+import { borderWidths, colors, dimensions, spacing } from '@/theme/tokens';
 
+/** Upcoming episodes of the tracked series, one row per episode with its date first. */
 export function UpcomingCalendarSection() {
   const [filter, setFilter] = useState<CalendarFilter>('all');
   const { episodes, visibleEpisodes, titleBySeries, loading, failed, retry } = useUpcomingCalendar(filter);
 
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>Calendário</Text>
-      <View accessibilityRole="tablist" style={styles.filters}>
-        {([
-          ['all', 'Todos'],
-          ['premiere', 'Estreia'],
-          ['final', 'Final'],
-        ] as const).map(([value, label]) => {
-          const selected = filter === value;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => setFilter(value)}
-              style={[styles.filter, selected && styles.selectedFilter]}
-            >
-              <Text style={[styles.filterText, selected && styles.selectedFilterText]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {loading ? (
-        <View style={styles.status}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.statusText}>Buscando próximos episódios...</Text>
+      <SectionHeader title="Próximos episódios" />
+      <SegmentedControl
+        accessibilityLabel="Filtrar próximos episódios"
+        options={[
+          { value: 'all', label: 'Todos' },
+          { value: 'premiere', label: 'Estreias' },
+          { value: 'final', label: 'Finais' },
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
+      <SectionState
+        loading={loading}
+        skeleton="rows"
+        loadingLabel="Carregando próximos episódios"
+        error={failed ? { message: 'Não deu para carregar os próximos episódios. Tente de novo.', onRetry: retry } : null}
+        empty={visibleEpisodes.length === 0 ? {
+          title: episodes.length === 0 ? 'Nenhum episódio com data marcada' : 'Nenhum episódio neste filtro',
+          description: episodes.length === 0
+            ? 'Quando uma série que você acompanha anunciar a data do próximo episódio, ele aparece aqui.'
+            : 'Troque o filtro para ver os outros episódios.',
+        } : null}
+      >
+        <View>
+          {visibleEpisodes.map((episode) => (
+            <CalendarRow
+              key={episode.episodeId}
+              episode={episode}
+              title={titleBySeries.get(episode.series.seriesId)?.title ?? 'Série acompanhada'}
+            />
+          ))}
         </View>
-      ) : failed ? (
-        <View style={styles.status}>
-          <Text style={styles.statusText}>Não foi possível carregar o calendário.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={retry}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </Pressable>
-        </View>
-      ) : visibleEpisodes.length === 0 ? (
-        <Text style={styles.statusText}>
-          {episodes.length === 0
-            ? 'Não há próximos episódios com data confirmada nas suas séries.'
-            : 'Não há episódios para este filtro.'}
-        </Text>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
-          {visibleEpisodes.map((episode) => {
-            const title = titleBySeries.get(episode.series.seriesId);
-            return (
-              <CalendarEpisodeCard
-                key={episode.episodeId}
-                episode={episode}
-                imageUrl={title?.backdropUrl ?? title?.posterUrl ?? null}
-                title={title?.title ?? 'Série acompanhada'}
-              />
-            );
-          })}
-        </ScrollView>
-      )}
+      </SectionState>
     </View>
   );
 }
 
-function CalendarEpisodeCard({
-  episode,
-  imageUrl,
-  title,
-}: {
-  episode: CalendarEpisode;
-  imageUrl: string | null;
-  title: string;
-}) {
+function CalendarRow({ episode, title }: { episode: CalendarEpisode; title: string }) {
   const router = useRouter();
   const date = new Date(`${episode.releaseDate}T12:00:00`);
-  const formattedDate = formatDateMedium(date);
-  const daysUntil = Math.max(0, Math.ceil(
-    (new Date(`${episode.releaseDate}T00:00:00`).getTime() -
-      new Date(`${localDateKey(new Date())}T00:00:00`).getTime()) / 86_400_000,
-  ));
-  const releaseLabel = daysUntil === 0 ? 'Hoje' : daysUntil === 1 ? 'Amanhã' : `Em ${daysUntil} dias`;
-  const episodeStatus = episode.episodeNumber === 1
-    ? 'Estreia'
-    : episode.episodeNumber === episode.lastEpisodeNumber
-      ? 'Final'
-      : null;
+  const today = localDateKey(new Date()) === episode.releaseDate;
+  const kind = episode.episodeNumber === 1 ? 'Estreia' : episode.episodeNumber === episode.lastEpisodeNumber ? 'Final' : null;
+  const code = formatEpisodeCode(episode.seasonNumber, episode.episodeNumber);
+  const when = today ? 'Hoje' : `${formatWeekdayShort(date)} ${formatDayMonthShort(date)}`;
 
   return (
     <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={`Abrir ${title}, temporada ${episode.seasonNumber}, episódio ${episode.episodeNumber ?? ''}`}
+      accessibilityRole="link"
+      accessibilityLabel={`${when}: ${title}, ${code}${kind ? `, ${kind.toLowerCase()} da temporada` : ''}`}
       onPress={() => {
         if (episode.series.provider && episode.series.externalId) {
           router.push(`/title/${episode.series.provider}/series/${encodeURIComponent(episode.series.externalId)}`);
         }
       }}
-      style={({ pressed }) => [styles.episodeCard, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
     >
-      {imageUrl ? <Image contentFit="cover" source={{ uri: imageUrl }} style={styles.episodeImage} /> : null}
-      <View style={styles.episodeCopy}>
-        <Text numberOfLines={1} style={styles.episodeSeries}>{title}</Text>
-        {episodeStatus ? <Text style={styles.episodeStatus}>{episodeStatus}</Text> : null}
-        <Text numberOfLines={1} style={styles.statusText}>
-          T{episode.seasonNumber} · E{episode.episodeNumber ?? '?'} · {episode.episodeTitle}
+      <View style={styles.date}>
+        <Text variant="caption" tone={today ? 'brand' : 'secondary'} weight="semiBold" numeric>
+          {today ? 'Hoje' : formatWeekdayShort(date)}
         </Text>
-        <Text style={styles.releaseDate}>{formattedDate} · {releaseLabel}</Text>
+        <Text variant="bodySmall" weight="semiBold" numeric>
+          {formatDayMonthShort(date)}
+        </Text>
+      </View>
+      <View style={styles.copy}>
+        <Text variant="body" weight="semiBold" numberOfLines={1}>
+          {title}
+        </Text>
+        <Text variant="caption" tone="secondary" numeric numberOfLines={1}>
+          {kind ? `${code}, ${kind.toLowerCase()} da temporada` : `${code}, ${episode.episodeTitle}`}
+        </Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.medium },
-  heading: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  filters: { flexDirection: 'row', gap: spacing.small },
-  filter: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.surfaceElevated,
-    borderRadius: radii.pill,
-  },
-  selectedFilter: { backgroundColor: colors.brand, borderColor: colors.brand },
-  filterText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  selectedFilterText: { color: colors.background },
-  cards: { gap: spacing.medium, paddingEnd: spacing.medium },
-  episodeCard: {
-    width: dimensions.posterWidth * 1.65,
-    overflow: 'hidden',
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-  },
-  episodeImage: {
-    width: '100%',
-    height: dimensions.posterHeight * 0.6,
-    backgroundColor: colors.surfaceElevated,
-  },
-  episodeCopy: { gap: spacing.extraSmall, padding: spacing.small },
-  episodeSeries: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.bold,
-  },
-  releaseDate: {
-    color: colors.brandSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.semiBold,
-  },
-  episodeStatus: {
-    alignSelf: 'flex-start',
-    paddingHorizontal: spacing.small,
-    paddingVertical: spacing.extraSmall,
-    overflow: 'hidden',
-    borderRadius: radii.pill,
-    backgroundColor: colors.brandSurface,
-    color: colors.brandSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.semiBold,
-  },
-  status: {
-    minHeight: dimensions.posterHeight * 0.6,
+  section: { gap: spacing.small },
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.small,
-    padding: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
+    gap: spacing.medium,
+    minHeight: dimensions.comfortableTouchTarget + spacing.medium,
+    borderBottomWidth: borderWidths.thin,
+    borderBottomColor: colors.border,
   },
-  statusText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  retry: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  retryText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  pressed: { opacity: 0.75 },
+  date: { width: dimensions.rowPosterWidth },
+  copy: { flex: 1, gap: spacing.extraSmall / 2 },
+  pressed: { backgroundColor: colors.surface },
 });

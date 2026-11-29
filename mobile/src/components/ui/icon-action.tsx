@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, focusRing, fontFamily, opacities, radii, spacing, typography, zIndices } from '@/theme/tokens';
 
 type Props = {
   label: string;
@@ -38,11 +38,11 @@ export function IconAction({ label, onPress, children, selected, disabled = fals
 }
 
 const styles = StyleSheet.create({
-  container: { position: 'relative', zIndex: 1 },
-  button: { width: dimensions.minimumTouchTarget, height: dimensions.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radii.small, borderWidth: 2, borderColor: colors.surface, backgroundColor: colors.surface },
+  container: { position: 'relative', zIndex: zIndices.raised },
+  button: { width: dimensions.minimumTouchTarget, height: dimensions.minimumTouchTarget, alignItems: 'center', justifyContent: 'center', borderRadius: radii.small, borderWidth: borderWidths.thick, borderColor: colors.surface, backgroundColor: colors.surface },
   selected: { borderColor: colors.brand, backgroundColor: colors.brandSurface },
-  focused: { borderColor: colors.brandSecondary },
-  dimmed: { opacity: 0.65 },
-  tooltip: { position: 'absolute', top: dimensions.minimumTouchTarget + spacing.extraSmall, left: 0, width: dimensions.posterWidth + spacing.large, padding: spacing.small, borderRadius: radii.small, backgroundColor: colors.surfaceElevated, zIndex: 1 },
+  focused: { borderColor: focusRing.color },
+  dimmed: { opacity: opacities.disabled },
+  tooltip: { position: 'absolute', top: dimensions.minimumTouchTarget + spacing.extraSmall, left: 0, width: dimensions.posterWidth + spacing.large, padding: spacing.small, borderRadius: radii.small, backgroundColor: colors.surfaceElevated, zIndex: zIndices.raised },
   hint: { color: colors.textPrimary, fontFamily: fontFamily.medium, fontSize: typography.caption },
 });

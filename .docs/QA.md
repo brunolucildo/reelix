@@ -14,7 +14,7 @@
 | Formatação mobile | Ausente (sem Prettier nem equivalente em `devDependencies`) |
 | Tipos | Backend: C# com `Nullable` habilitado. Mobile: `tsc --noEmit` com `strict: true`; passa (último registro: 2026-11-04) |
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
-| Testes backend | xUnit 2.9.3 em `backend/Reelix.UnitTests`: **607 testes, 607 aprovados** (2026-11-24, após as specs `0013` e `0014`; eram 339 em 2026-11-23 e 202 em 2026-11-19). 118 deles exigem Docker (testes de integração com Postgres via Testcontainers, `postgres:17-alpine`; 489 rodam sem Docker); o restante roda sem Docker |
+| Testes backend | xUnit 2.9.3 em `backend/Reelix.UnitTests`: **821 testes, 821 aprovados** (2026-11-29, após as specs `0013` a `0016`; eram 744 após a `0015`, 607 em 2026-11-24, 339 em 2026-11-23 e 202 em 2026-11-19). 165 deles exigem Docker (testes de integração com Postgres via Testcontainers, `postgres:17-alpine`; 656 rodam sem Docker); o restante roda sem Docker |
 | Testes mobile | **Ausentes.** Não há runner (nem jest, jest-expo, Testing Library, Playwright, Detox ou Vitest) nem script de teste em `mobile/package.json` |
 | Testes E2E | **Ausentes** |
 | Testes de arquitetura | **Ausentes** (ver `TESTING.md` §7) |
@@ -30,7 +30,7 @@ Backend, na raiz do repositório, com Docker em execução (daemon ativo, versã
 
 | Gate | Comando | Resultado | Observação |
 | --- | --- | --- | --- |
-| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 607 testes, 607 aprovados, 0 falhos, 0 ignorados; ~11 s de teste (2026-11-24; em 2026-11-23: 339; em 2026-11-19: 202) |
+| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 821 testes, 821 aprovados, 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29; 744 após a `0015`; em 2026-11-24: 607; em 2026-11-19: 202) |
 
 Ambiente da máquina nessa data: SDKs .NET `10.0.404` e `11.0.100` (não há `global.json`, então o `dotnet` usa por padrão o SDK mais recente instalado; a CI fixa `10.0.x`; confirme com `dotnet --version` e registre), Node 24.20, npm 12.2.1, Docker 29.9.3. Playwright não está instalado. Aviso `NU1900` local por um feed privado do Azure DevOps na configuração NuGet da máquina; não afeta a CI, que restaura só de `nuget.org`.
 
@@ -105,6 +105,8 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 5 | `npm run lint` (em `mobile/`) | `expo lint` (ESLint com `eslint-config-expo` flat) | Zero erro |
 | 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
+| 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
+| 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 
@@ -120,6 +122,9 @@ Outros comandos úteis (todos existem hoje):
 | `dotnet package list --project Reelix.sln --no-restore --vulnerable --include-transitive --source https://api.nuget.org/v3/index.json` | Audit NuGet (informativo: **não falha** o job) |
 | `npm run web` / `npm start` / `npm run android` / `npm run ios` (em `mobile/`) | Sobe o Expo (`expo start`, com a plataforma indicada) |
 | `npm run brand:generate` (em `mobile/`) | Regenera os PNGs de plataforma a partir dos SVGs da marca |
+| `npm run design:capture -- --label depois --widths 375,768 --states populated,loading,empty,error [--only inicio,busca]` (em `mobile/`) | Captura as telas no Expo web com sessão e API simuladas (`scripts/screens/`), sem rede nem conta real |
+
+**Capturas de tela (spec `0020`).** Suba o Metro web com as variáveis de captura, sem `CI=1` (que desliga o watch): `EXPO_PUBLIC_API_URL=http://localhost:5035 EXPO_PUBLIC_SUPABASE_URL=https://capture.supabase.co EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_capture npx expo start --web --port 8081`. A API, o Supabase e os pôsteres são respondidos pelo Playwright a partir de `scripts/screens/fixtures.mjs`. O Metro de desenvolvimento cresce ~200 MB por carregamento de página; para capturar as 20 telas com os 4 estados, capture em lotes (`--only`) e reinicie o Metro entre eles, abrindo uma página antes do lote para não gravar a tela "Bundling".
 
 ### 3.1 Gates previstos (ainda não existem)
 
@@ -288,7 +293,7 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | --- | --- | --- |
 | 1 | **Sem testes automatizados do app mobile** (nenhum runner; REELIX-003) | Auth, navegação, mutações, privacidade e estados de erro podem regredir sem aviso; a verificação é só manual |
 | 2 | **Sem E2E** (Playwright não instalado) | A jornada app + API + banco só é exercitada à mão |
-| 3 | **Cobertura não medida** (`coverlet.collector` referenciado e sem uso) | Não há número nem piso; 607 testes não dizem quanto código é exercitado |
+| 3 | **Cobertura não medida** (`coverlet.collector` referenciado e sem uso) | Não há número nem piso; 821 testes não dizem quanto código é exercitado |
 | 4 | **Sem testes de arquitetura** nem de contrato OpenAPI | Regra de dependência entre camadas e contrato HTTP não são verificados por máquina |
 | 5 | **Workers sem teste** (`CommentModerationWorker`, `SocialNotificationWorker`, `NotificationDeliveryWorker`) | Moderação, notificações sociais e entrega push só por verificação manual |
 | 6 | 21 advisories npm moderados/baixos (3 low, 18 moderate) sem correção compatível (REELIX-019, bloqueado) | O gate `--audit-level=high` passa, mas o risco moderado segue aberto; não forçar downgrade |

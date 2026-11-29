@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { AuthInput } from '@/features/auth/components/auth-input';
 import { AuthLink } from '@/features/auth/components/auth-link';
 import { FormMessage } from '@/features/auth/components/form-message';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { useToast } from '@/providers/toast-provider';
 import { emailSchema, type EmailValues } from '@/features/auth/schemas';
 import { getAuthFailureMessage } from '@/services/auth-errors';
@@ -46,9 +46,9 @@ export function ForgotPasswordForm() {
 
   return (
     <View style={{ gap: spacing.medium }}>
-      <AuthInput control={form.control} label="E-mail" name="email" placeholder="voce@exemplo.com" autoComplete="email" keyboardType="email-address" returnKeyType="done" />
+      <AuthInput control={form.control} label="E-mail" name="email" placeholder="voce@exemplo.com" autoComplete="email" autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" returnKeyType="done" />
       {successMessage ? <FormMessage message={successMessage} tone="success" /> : null}
-      <PrimaryButton label="Enviar instruções" loading={form.formState.isSubmitting} onPress={() => void submit()} />
+      <Button label="Enviar instruções" loading={form.formState.isSubmitting} onPress={() => void submit()} />
       <AuthLink href="/" label="Voltar para entrar" />
     </View>
   );

@@ -1,0 +1,22 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{ana-movie-rating}",
+        "targetId": "{movie}",
+        "targetType": "movie",
+        "score": 3.0,
+        "audience": "public",
+        "updatedAt": "2030-06-15T10:21:30+00:00",
+        "provider": "tmdb",
+        "externalId": "960001",
+        "seriesExternalId": null
+      }
+    ],
+    "page": 2,
+    "pageSize": 1,
+    "totalCount": 2
+  }
+}

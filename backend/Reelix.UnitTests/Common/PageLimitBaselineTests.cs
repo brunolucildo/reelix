@@ -161,15 +161,14 @@ public sealed class PageLimitBaselineTests
         Assert.Equal("A página deve estar entre 1 e 100. (Parameter 'page')", exception.Message);
     }
 
-    private static UserListsService ListsService() => new(new ReachedAccounts(), null!, null!);
+    private static ListsFlows ListsService() => new(new ReachedAccounts(), null!, null!);
 
-    private static RatingsCommentsService RatingsService() =>
-        new(new ReachedAccounts(), null!, null!, null!, FixedTimeProvider.AtDefault());
+    private static RatingsFlows RatingsService() => new(new ReachedAccounts());
 
-    private static TrackingService TrackingService() =>
+    private static TrackingFlows TrackingService() =>
         new(new ReachedAccounts(), null!, null!, FixedTimeProvider.AtDefault());
 
-    private static CatalogService CatalogService() => new([], null!);
+    private static CatalogFlows CatalogService() => new([], null!);
 
     private static async Task AssertAcceptedAsync(Func<Task> call) =>
         await Assert.ThrowsAsync<ValidationPassedException>(call);

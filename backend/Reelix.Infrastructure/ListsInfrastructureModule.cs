@@ -8,7 +8,12 @@ public static class ListsInfrastructureModule
 {
     public static IServiceCollection AddListsInfrastructure(this IServiceCollection services)
     {
-        services.AddScoped<IUserListsRepository, UserListsRepository>();
+        services.AddScoped<IFavoriteTitles, FavoriteTitlesRepository>();
+        services.AddScoped<IWatchlistTitles, WatchlistTitlesRepository>();
+        services.AddScoped<ITitleRelationStatuses, TitleRelationStatusReader>();
+        services.AddScoped<ICustomLists, CustomListsRepository>();
+        services.AddScoped<ICustomListTitles, CustomListTitlesRepository>();
+        services.AddScoped<ISharedFavoritesReader, SharedFavoritesReader>();
         return services;
     }
 }

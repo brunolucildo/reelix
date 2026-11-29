@@ -1,15 +1,14 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { SectionState } from '@/components/feedback/section-state';
+import { Button, ConfirmDialog, SectionHeader } from '@/components/ui';
 import type { CommentItem, ReviewTargetType } from '@/features/ratings/api/ratings-api';
 import { CommentCard } from '@/features/ratings/components/comment-card';
 import { CommentForm } from '@/features/ratings/components/comment-form';
 import { RatingCard } from '@/features/ratings/components/rating-card';
-import { reviewsStyles as shared } from '@/features/ratings/components/reviews-styles';
 import { useReviewComments } from '@/features/ratings/hooks/use-review-comments';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 type Props = {
   targetId: string;
@@ -36,7 +35,7 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
 
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>Avaliações e comentários</Text>
+      <SectionHeader title="Notas e comentários" />
 
       {allowRating ? <RatingCard target={target} /> : null}
 
@@ -55,27 +54,19 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
         onFinish={() => setEditing(null)}
       />
 
-      <View style={styles.commentsHeader}>
-        <Text style={shared.subheading}>Comentários</Text>
-        {comments.isFetching && !comments.isPending ? (
-          <ActivityIndicator color={colors.brand} size="small" />
-        ) : null}
-      </View>
-      {comments.isPending ? (
-        <ActivityIndicator color={colors.brand} />
-      ) : comments.isError ? (
-        <View style={shared.statusBlock}>
-          <Text style={shared.secondaryText}>Não foi possível carregar os comentários.</Text>
-          <PrimaryButton
-            label="Tentar novamente"
-            variant="secondary"
-            onPress={() => void comments.refetch()}
-          />
-        </View>
-      ) : items.length === 0 ? (
-        <Text style={shared.secondaryText}>Seja a primeira pessoa a comentar.</Text>
-      ) : (
-        <>
+      <SectionHeader title="Comentários" />
+      <SectionState
+        loading={comments.isPending}
+        skeleton="rows"
+        loadingLabel="Carregando comentários"
+        error={comments.isError ? {
+          message: 'Não deu para carregar os comentários. Tente de novo.',
+          onRetry: () => void comments.refetch(),
+          retrying: comments.isRefetching,
+        } : null}
+        empty={items.length === 0 ? { title: 'Nenhum comentário ainda', description: 'Conte o que achou: o primeiro comentário aparece aqui.' } : null}
+      >
+        <View style={styles.comments}>
           {items.map((comment) => (
             <CommentCard
               key={comment.id}
@@ -89,20 +80,21 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
             />
           ))}
           {comments.hasNextPage ? (
-            <PrimaryButton
+            <Button
               label="Carregar mais comentários"
               variant="secondary"
               loading={comments.isFetchingNextPage}
               onPress={() => void comments.fetchNextPage()}
             />
           ) : null}
-        </>
-      )}
+        </View>
+      </SectionState>
       <ConfirmDialog
         visible={commentToDelete !== null}
         title="Excluir comentário?"
-        message="Esta ação não pode ser desfeita."
-        confirmLabel="Excluir"
+        description="O comentário sai da página deste título. Não dá para desfazer."
+        confirmLabel="Excluir comentário"
+        destructive
         onCancel={() => setCommentToDelete(null)}
         onConfirm={() => {
           if (commentToDelete) remove.mutate(commentToDelete.id);
@@ -114,17 +106,6 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: spacing.medium,
-  },
-  heading: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  commentsHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
+  section: { gap: spacing.medium },
+  comments: { gap: spacing.medium },
 });

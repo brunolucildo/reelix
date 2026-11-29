@@ -2,7 +2,7 @@ namespace Reelix.Api.Errors;
 
 /// <summary>
 /// Endpoint filter that turns an expected application failure into a problem response. It is a
-/// filter and not an <c>IExceptionHandler</c> on purpose (ADR XXXX-0013): the host exception
+/// filter and not an <c>IExceptionHandler</c> on purpose (ADR 0012): the host exception
 /// middleware logs every exception that reaches it at Error level, which would turn each 400 or
 /// 404 into noise, while the filter only catches the typed failures and logs nothing.
 /// </summary>

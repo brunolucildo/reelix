@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "seasonNumber": 1,
+      "title": null,
+      "releaseDate": null
+    },
+    {
+      "seasonNumber": 2,
+      "title": null,
+      "releaseDate": null
+    },
+    {
+      "seasonNumber": 3,
+      "title": null,
+      "releaseDate": null
+    }
+  ],
+  "providerCalls": [
+    "www.omdbapi.com/?i=tt0944947&plot=short&apikey=test-omdb-key"
+  ]
+}

@@ -1,6 +1,6 @@
 import { type Control, Controller } from 'react-hook-form';
 
-import { ToggleRow } from '@/components/ui/toggle-row';
+import { Switch } from '@/components/ui/switch';
 import type { ProfileFormValues } from '@/features/profile/schemas';
 
 type ToggleField = Exclude<keyof ProfileFormValues, 'displayName' | 'biography' | 'avatarKey'>;
@@ -31,11 +31,9 @@ export function PrivacyToggles({ control, onChange }: Props) {
           control={control}
           name={name}
           render={({ field }) => (
-            <ToggleRow
-              variant="privacy"
+            <Switch
               label={label}
               description={description}
-              accessibilityHint={description}
               value={field.value}
               onValueChange={(value) => {
                 field.onChange(value);

@@ -1,115 +1,62 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Text } from '@/components/ui';
 import type { NotificationInboxItem } from '@/features/notifications/api/notifications-api';
-import { formatDateTime } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { formatDayHeading, formatTimeShort, localDateKey } from '@/lib/format';
+import { borderWidths, colors, dimensions, opacities, radii, spacing } from '@/theme/tokens';
 
-type Props = {
-  items: NotificationInboxItem[];
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  onLoadMore: () => void;
-  /** Called when an unread notification is opened. */
-  onRead: (notificationId: string) => void;
-};
+export type NotificationDay = { key: string; title: string; data: NotificationInboxItem[] };
 
-/** Inbox list: opening an item marks it as read and goes to its related screen. */
-export function NotificationInbox({ items, hasNextPage, isFetchingNextPage, onLoadMore, onRead }: Props) {
+/** Groups the inbox by local day, keeping the API order (newest first). */
+export function groupNotificationsByDay(items: NotificationInboxItem[]): NotificationDay[] {
+  const days: NotificationDay[] = [];
+  for (const item of items) {
+    const key = localDateKey(new Date(item.createdAt));
+    const last = days[days.length - 1];
+    if (last?.key === key) last.data.push(item);
+    else days.push({ key, title: formatDayHeading(item.createdAt), data: [item] });
+  }
+  return days;
+}
+
+/** One inbox item: opening it marks it as read and goes to the related screen. Unread says so in text. */
+export function NotificationRow({ item, onRead }: { item: NotificationInboxItem; onRead: (id: string) => void }) {
   const router = useRouter();
-
+  const unread = !item.readAt;
   return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>Caixa de entrada</Text>
-      {items.length === 0 ? (
-        <Text style={styles.emptyText}>Você ainda não tem notificações.</Text>
-      ) : items.map((item) => (
-        <Pressable
-          key={item.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${item.title}. ${item.body}. ${item.readAt ? 'Lida' : 'Não lida'}.`}
-          accessibilityHint="Abre a área relacionada à notificação."
-          onPress={() => {
-            if (!item.readAt) {
-              onRead(item.id);
-            }
-            router.push(item.deepLink);
-          }}
-          style={[styles.notification, !item.readAt && styles.unreadNotification]}
-        >
-          <View style={styles.notificationCopy}>
-            <Text style={styles.notificationTitle}>{item.title}</Text>
-            <Text style={styles.description}>{item.body}</Text>
-            <Text style={styles.timestamp}>{formatDateTime(item.createdAt)}</Text>
-          </View>
-          {!item.readAt ? <View accessibilityLabel="Não lida" style={styles.unreadDot} /> : null}
-        </Pressable>
-      ))}
-      {hasNextPage ? (
-        <PrimaryButton
-          label="Carregar mais"
-          loading={isFetchingNextPage}
-          onPress={onLoadMore}
-          variant="secondary"
-        />
-      ) : null}
-    </View>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`${unread ? 'Nova. ' : ''}${item.title}. ${item.body}. ${formatTimeShort(item.createdAt)}.`}
+      onPress={() => {
+        if (unread) onRead(item.id);
+        router.push(item.deepLink);
+      }}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+    >
+      <View style={styles.marker}>{unread ? <View style={styles.dot} /> : null}</View>
+      <View style={styles.copy}>
+        <Text variant="body" weight={unread ? 'bold' : 'semiBold'}>{item.title}</Text>
+        <Text variant="bodySmall" tone="secondary">{item.body}</Text>
+        <Text variant="caption" tone="secondary" numeric>
+          {unread ? `Nova, ${formatTimeShort(item.createdAt)}` : formatTimeShort(item.createdAt)}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: spacing.medium,
-    padding: spacing.medium,
-    borderRadius: radii.large,
-    backgroundColor: colors.surface,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  description: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  notification: {
+  row: {
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.medium,
-    padding: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surfaceElevated,
+    gap: spacing.small,
+    paddingVertical: spacing.medium,
+    minHeight: dimensions.minimumTouchTarget,
+    borderBottomWidth: borderWidths.thin,
+    borderBottomColor: colors.border,
   },
-  unreadNotification: {
-    borderColor: colors.brand,
-    borderWidth: 1,
-  },
-  notificationCopy: {
-    flex: 1,
-    gap: spacing.extraSmall,
-  },
-  notificationTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.bold,
-  },
-  timestamp: {
-    color: colors.textSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.regular,
-  },
-  unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: colors.brand,
-  },
-  emptyText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
+  pressed: { opacity: opacities.pressed },
+  marker: { width: dimensions.dotSize, paddingTop: spacing.small },
+  dot: { width: dimensions.dotSize, height: dimensions.dotSize, borderRadius: radii.pill, backgroundColor: colors.brand },
+  copy: { flex: 1, gap: spacing.extraSmall },
 });

@@ -12,7 +12,7 @@ internal static class GetAuthenticatedAccountHandler
 {
     public static async Task<IResult> HandleAsync(
         ICurrentUser currentUser,
-        GetAuthenticatedAccount useCase,
+        GetAuthenticatedAccountUseCase useCase,
         CancellationToken cancellationToken)
     {
         if (currentUser.SubjectId is not { } subjectId)
@@ -21,8 +21,7 @@ internal static class GetAuthenticatedAccountHandler
         }
 
         var account = await useCase.ExecuteAsync(
-            subjectId,
-            currentUser.Email,
+            new GetAuthenticatedAccountQuery(subjectId, currentUser.Email),
             cancellationToken);
 
         return Results.Ok(AuthenticatedAccountResponse.From(account));

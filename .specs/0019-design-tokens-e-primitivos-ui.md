@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-29; ver relatório da execução e o ADR `0016`)
 - **Slug:** design-tokens-e-primitivos-ui
 - **Data:** 2026-11-19
-- **Atualizado em:** 2026-11-19
+- **Atualizado em:** 2026-11-29
 - **Owner:** Produto/Design (a confirmar)
 - **Relacionados:** mapa `.plans/arquitetura-design-testes-breakdown.md` (decisões D6, D7, D8, D10, D11); depende da `0018` (telas finas, `features/*`) e, por ela, da `0017`; habilita a `0020` (refatoração visual) e a `0022` (testes de primitivos); `.docs/DESIGN.md`, `.docs/DESIGN_SYSTEM.md`, ADR 0002; skills `frontend-design` e `web-design-guidelines`.
 
@@ -162,9 +162,14 @@ Como validar que a spec foi atendida (comandos em `mobile/`; baseline medida em 
 | P5: sem SVG novo; seta de voltar = `arrow-down` girado; `RatingStars`, `ProgressBar` e `SectionHeader` ficam para a `0020` | Escopo do kit | Não | Produto/Design |
 | P6: JSON do kit adota os nomes de `tokens.ts` (ninguém no código consome o JSON; só README, wireframe e docs o citam) | Quebra de quem lê o JSON fora do repo | Não | Tech lead |
 | P7: Q4 (navegação) é da `0020`; esta spec não presume abas nem drawer (o `UserDrawer` só recebe a migração de animação) | Reuso do drawer | Não | Usuário |
+| P8 (execução): o primitivo se chama `Switch` (R10), então `grep -rn "<Switch" src --exclude-dir=ui` conta os 3 consumidores do primitivo; a ausência do `Switch` cru é garantida pelo lint (`no-restricted-imports`) e por `grep -rn "Switch.*from 'react-native'" src --exclude-dir=ui` = 0 | Critério de aceite de R10 | Não | Tech lead |
+| P9 (execução): medidas próximas foram unificadas num token (52 → `controlHeight` 54; 560 → `contentMaxWidth` 620; miniatura 42×62 → 52×76; trilhas de progresso 4/7 → `progressBarHeight` 6; faixa de marca 3 → 4) e o `Switch` tem uma aparência só (as variantes `divided`/`plain`/`privacy` do `ToggleRow` sumiram) | Pequenas diferenças visuais | Não | Produto/Design (revisão no PR) |
+| P10 (execução): grupos de token cujo nome singular colide com a propriedade de estilo ficam no plural (`borderWidths`, `opacities`, `letterSpacings`, `zIndices`) | Nomes de R3 | Não | Tech lead |
+| P11 (execução): os dois `Alert.alert` e o `ConfirmDialog` já tinham sido tratados pela `0018`; aqui o `ConfirmDialog` ganhou `description`, `cancelLabel`, `destructive` e foco inicial no cancelar, e os rótulos viraram "Excluir comentário" e "Desmarcar como assistido" | R14 | Não | — |
 
 ## 12. Refinamento
 
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação em modo lote (`breakdown-specs`), com linha de base medida por grep e contraste calculado | Fundação visual da fase Design (mapa `.plans/arquitetura-design-testes-breakdown.md`) |
+| 2026-11-29 | Implementada (`implement-me`, modo orquestrado). Linha de base refeita pós-`0018` no plano `.plans/design-tokens-e-primitivos-ui-plan.md`; premissas P8–P11 registradas; todas as contagens de §10 a zero, exceto `<Switch` (P8) | Execução da spec |

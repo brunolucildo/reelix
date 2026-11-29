@@ -1,0 +1,45 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+        "provider": "tmdb",
+        "externalId": "1399",
+        "contentType": "series",
+        "title": "Game of Thrones",
+        "originalTitle": "Game of Thrones",
+        "overview": null,
+        "genres": [],
+        "releaseDate": "2011-04-17",
+        "originalLanguage": null,
+        "runtimeMinutes": null,
+        "posterUrl": null,
+        "backdropUrl": null
+      },
+      {
+        "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+        "provider": "tmdb",
+        "externalId": "603",
+        "contentType": "movie",
+        "title": "Matrix",
+        "originalTitle": null,
+        "overview": null,
+        "genres": [],
+        "releaseDate": null,
+        "originalLanguage": null,
+        "runtimeMinutes": null,
+        "posterUrl": null,
+        "backdropUrl": null
+      }
+    ],
+    "page": 2,
+    "totalPages": 1,
+    "totalResults": 0,
+    "provider": "tmdb"
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/search/multi?query=got&include_adult=false&page=2&language=pt-BR"
+  ]
+}

@@ -1,181 +1,123 @@
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { RefreshControl, SectionList, StyleSheet, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { BackButton } from '@/components/navigation/back-button';
-import { ToggleRow } from '@/components/ui/toggle-row';
-import { NotificationInbox } from '@/features/notifications/components/notification-inbox';
+import { SectionState } from '@/components/feedback/section-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Button, EmptyState, Screen, SectionHeader, Switch, Text } from '@/components/ui';
+import {
+  groupNotificationsByDay,
+  NotificationRow,
+} from '@/features/notifications/components/notification-inbox';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 export default function NotificationsScreen() {
+  const router = useRouter();
   const {
     preferences, inbox, items, savePreferences, markRead, enablePush, feedback, clearFeedback,
   } = useNotifications();
 
-  if (preferences.isPending || inbox.isPending) {
+  const loading = preferences.isPending || inbox.isPending;
+  const failed = preferences.isError || inbox.isError;
+  const retry = () => {
+    void preferences.refetch();
+    void inbox.refetch();
+  };
+
+  if (loading || failed) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={styles.secondaryText}>Carregando notificações...</Text>
-      </View>
+      <Screen gap="large">
+        <ScreenHeader title="Notificações" back />
+        <SectionState
+          loading={loading}
+          loadingLabel="Carregando notificações"
+          skeleton="rows"
+          error={failed ? { message: 'Não foi possível carregar as notificações.', onRetry: retry, retrying: inbox.isFetching || preferences.isFetching } : null}
+        />
+      </Screen>
     );
   }
 
-  if (preferences.isError || inbox.isError) {
-    return (
-      <View style={styles.centered}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Não foi possível carregar as notificações.
+  const settings = (
+    <View style={styles.settings}>
+      <SectionHeader title="Avisos" />
+      <Switch
+        label="Atividades sociais"
+        description="Solicitações de amizade e confirmações."
+        value={preferences.data.socialEnabled}
+        disabled={savePreferences.isPending}
+        onValueChange={(socialEnabled) => {
+          clearFeedback();
+          savePreferences.mutate({ ...preferences.data, socialEnabled });
+        }}
+      />
+      <View style={styles.block}>
+        <Text variant="body" weight="semiBold">Episódios e estreias</Text>
+        <Text variant="bodySmall" tone="secondary">
+          Ainda indisponível: os avisos de catálogo chegam quando a fonte de atualizações estiver pronta.
         </Text>
-        <PrimaryButton
-          label="Tentar novamente"
+      </View>
+      <View style={styles.block}>
+        <Text variant="body" weight="semiBold">Avisos fora do app</Text>
+        <Text variant="bodySmall" tone="secondary">
+          Funciona no app instalado. Sem isso, os avisos continuam nesta tela.
+        </Text>
+        <Button
+          label="Ativar notificações neste aparelho"
+          loading={enablePush.isPending}
           onPress={() => {
-            void preferences.refetch();
-            void inbox.refetch();
+            clearFeedback();
+            enablePush.mutate();
           }}
+          variant="secondary"
         />
       </View>
-    );
-  }
+      {feedback ? <Text accessibilityLiveRegion="polite" variant="bodySmall" weight="semiBold" tone="success">{feedback}</Text> : null}
+    </View>
+  );
 
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.container}>
-        <View style={styles.topBar}>
-          <BackButton />
-          <Text style={styles.eyebrow}>CENTRAL DE AVISOS</Text>
-        </View>
-
-        <View style={styles.heading}>
-          <Text accessibilityRole="header" style={styles.title}>Notificações</Text>
-          <Text style={styles.secondaryText}>Gerencie seus avisos e veja as atividades recentes.</Text>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Preferências</Text>
-          <ToggleRow
-            variant="plain"
-            label="Atividades sociais"
-            description="Solicitações de amizade e confirmações."
-            value={preferences.data.socialEnabled}
-            disabled={savePreferences.isPending}
-            onValueChange={(socialEnabled) => {
-              clearFeedback();
-              savePreferences.mutate({ ...preferences.data, socialEnabled });
-            }}
-          />
-          <View style={styles.unavailable}>
-            <Text style={styles.preferenceTitle}>Episódios e estreias</Text>
-            <Text style={styles.preferenceDescription}>
-              Avisos de catálogo ficarão disponíveis quando a fonte de atualização estiver configurada.
-            </Text>
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Neste dispositivo</Text>
-          <Text style={styles.preferenceDescription}>
-            Push exige um build nativo, projectId EAS e credenciais Expo/APNs/FCM configurados.
-            Sem isso, sua caixa de entrada continua disponível no app.
+    <Screen scroll="none" contentStyle={styles.frame}>
+      <SectionList
+        sections={groupNotificationsByDay(items)}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <NotificationRow item={item} onRead={(id) => markRead.mutate(id)} />}
+        renderSectionHeader={({ section }) => (
+          <Text accessibilityRole="header" variant="label" weight="semiBold" tone="secondary" style={styles.day}>
+            {section.title}
           </Text>
-          <PrimaryButton
-            label="Ativar notificações push"
-            loading={enablePush.isPending}
-            onPress={() => {
-              clearFeedback();
-              enablePush.mutate();
-            }}
-            variant="secondary"
+        )}
+        stickySectionHeadersEnabled={false}
+        contentContainerStyle={styles.content}
+        refreshControl={<RefreshControl refreshing={inbox.isRefetching && !inbox.isFetchingNextPage} onRefresh={retry} tintColor={colors.brand} />}
+        onEndReached={() => { if (inbox.hasNextPage && !inbox.isFetching) void inbox.fetchNextPage(); }}
+        onEndReachedThreshold={0.4}
+        ListHeaderComponent={<ScreenHeader title="Notificações" back />}
+        ListEmptyComponent={(
+          <EmptyState
+            title="Nenhum aviso por aqui"
+            description="Pedidos de amizade e confirmações aparecem nesta tela."
+            action={{ label: 'Ver amigos', onPress: () => router.push('/social') }}
           />
-        </View>
-
-        <NotificationInbox
-          items={items}
-          hasNextPage={Boolean(inbox.hasNextPage)}
-          isFetchingNextPage={inbox.isFetchingNextPage}
-          onLoadMore={() => void inbox.fetchNextPage()}
-          onRead={(id) => markRead.mutate(id)}
-        />
-
-        {feedback ? <Text accessibilityLiveRegion="polite" style={styles.successText}>{feedback}</Text> : null}
-      </View>
-    </ScrollView>
+        )}
+        ListFooterComponent={(
+          <View style={styles.footer}>
+            {inbox.hasNextPage ? (
+              <Button label="Carregar mais" loading={inbox.isFetchingNextPage} onPress={() => void inbox.fetchNextPage()} variant="secondary" />
+            ) : null}
+            {settings}
+          </View>
+        )}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.large,
-    paddingVertical: spacing.extraLarge,
-  },
-  container: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    gap: spacing.large,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.medium,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  eyebrow: {
-    color: colors.brandSecondary,
-    fontSize: typography.eyebrow,
-    fontFamily: fontFamily.extraBold,
-    letterSpacing: 1,
-  },
-  heading: {
-    gap: spacing.small,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    fontFamily: fontFamily.bold,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  section: {
-    gap: spacing.medium,
-    padding: spacing.medium,
-    borderRadius: radii.large,
-    backgroundColor: colors.surface,
-  },
-  secondaryText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  preferenceTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.semiBold,
-  },
-  preferenceDescription: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  unavailable: {
-    gap: spacing.extraSmall,
-    paddingTop: spacing.small,
-  },
-  successText: {
-    color: colors.success,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
+  frame: { flex: 1 },
+  content: { flexGrow: 1, gap: spacing.small, paddingBottom: spacing.large },
+  day: { paddingTop: spacing.large },
+  footer: { gap: spacing.large, paddingTop: spacing.large },
+  settings: { gap: spacing.medium },
+  block: { gap: spacing.small },
 });

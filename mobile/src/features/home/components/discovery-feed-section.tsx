@@ -1,9 +1,11 @@
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { SectionState } from '@/components/feedback/section-state';
+import { Button, Carousel, SectionHeader, Skeleton } from '@/components/ui';
 import type { CatalogDiscoveryCategory } from '@/features/catalog/api/catalog-api';
-import { useDiscoveryFeed } from '@/features/home/hooks/use-discovery-feed';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
+import { useDiscoveryFeed } from '@/features/home/hooks/use-discovery-feed';
+import { dimensions, spacing } from '@/theme/tokens';
 
 type Props = {
   title: string;
@@ -12,107 +14,53 @@ type Props = {
   genreIds?: number[];
 };
 
+/** A discovery carousel from the catalog, loading more as it scrolls. */
 export function DiscoveryFeedSection({ title, type, category, genreIds = [] }: Props) {
   const { feed, items } = useDiscoveryFeed(title, type, category, genreIds);
 
   return (
     <View style={styles.section}>
-      <Text accessibilityRole="header" style={styles.heading}>{title}</Text>
-      {feed.isPending ? (
-        <View style={styles.status}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.statusText}>Carregando títulos...</Text>
-        </View>
-      ) : feed.isError && items.length === 0 ? (
-        <View style={styles.status}>
-          <Text style={styles.statusText}>Esta seção não está disponível agora.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void feed.refetch()}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </Pressable>
-        </View>
-      ) : items.length === 0 ? (
-        <Text style={styles.statusText}>Nenhum título disponível nesta seção.</Text>
-      ) : (
-        <FlatList
+      <SectionHeader title={title} />
+      <SectionState
+        loading={feed.isPending}
+        loadingLabel={`Carregando ${title}`}
+        error={feed.isError && items.length === 0 ? {
+          message: `Não deu para carregar ${title}. Verifique a conexão e tente de novo.`,
+          onRetry: () => void feed.refetch(),
+          retrying: feed.isRefetching,
+        } : null}
+        empty={items.length === 0 ? { title: 'Nada por aqui agora', description: 'O catálogo não trouxe títulos para esta seção. Volte mais tarde.' } : null}
+      >
+        <Carousel
           data={items}
           keyExtractor={(item) => item.id}
           renderItem={({ item }) => <TitlePosterCard title={item} />}
-          contentContainerStyle={styles.cards}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          onEndReachedThreshold={0.5}
+          accessibilityLabel={title}
           onEndReached={() => {
             if (feed.hasNextPage && !feed.isFetching && !feed.isFetchNextPageError) {
               void feed.fetchNextPage({ cancelRefetch: false });
             }
           }}
-          ListFooterComponent={
-            feed.isFetchingNextPage ? (
-              <View style={styles.moreLoading}>
-                <ActivityIndicator color={colors.brand} />
-              </View>
-            ) : feed.isFetchNextPageError ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`Tentar carregar mais títulos de ${title}`}
+          footer={feed.isFetchingNextPage ? (
+            <Skeleton width={dimensions.posterWidth} height={dimensions.posterHeight} />
+          ) : feed.isFetchNextPageError ? (
+            <View style={styles.footer}>
+              <Button
+                label="Carregar mais"
+                variant="secondary"
+                size="sm"
+                accessibilityLabel={`Carregar mais títulos de ${title}`}
                 onPress={() => void feed.fetchNextPage({ cancelRefetch: false })}
-                style={styles.retry}
-              >
-                <Text style={styles.retryText}>Tentar novamente</Text>
-              </Pressable>
-            ) : undefined
-          }
+              />
+            </View>
+          ) : null}
         />
-      )}
+      </SectionState>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    gap: spacing.medium,
-  },
-  heading: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  cards: {
-    gap: spacing.medium,
-    paddingEnd: spacing.medium,
-  },
-  status: {
-    minHeight: dimensions.posterHeight,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.small,
-    padding: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-  },
-  statusText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  retry: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.medium,
-  },
-  retryText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  moreLoading: {
-    width: dimensions.posterWidth,
-    height: dimensions.posterHeight,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  section: { gap: spacing.small },
+  footer: { width: dimensions.posterWidth, height: dimensions.posterHeight, justifyContent: 'center' },
 });

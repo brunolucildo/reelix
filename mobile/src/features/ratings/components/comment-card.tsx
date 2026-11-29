@@ -1,13 +1,10 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { UserAvatar } from '@/components/ui/user-avatar';
-import GlobeIcon from '@/assets/brand/navigation-icons/globe.svg';
-import LockIcon from '@/assets/brand/navigation-icons/lock.svg';
+import { Button, Icon, Text, UserAvatar } from '@/components/ui';
 import type { CommentItem } from '@/features/ratings/api/ratings-api';
 import { reviewsStyles as shared } from '@/features/ratings/components/reviews-styles';
 import { formatDateMedium } from '@/lib/format';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 type Props = {
   comment: CommentItem;
@@ -19,66 +16,50 @@ type Props = {
   onDelete: () => void;
 };
 
-export function CommentCard({
-  comment,
-  revealedContent,
-  isRevealing,
-  isDeleting,
-  onReveal,
-  onEdit,
-  onDelete,
-}: Props) {
+/** One comment: author, audience and date; spoilers stay hidden until "Mostrar spoiler". */
+export function CommentCard({ comment, revealedContent, isRevealing, isDeleting, onReveal, onEdit, onDelete }: Props) {
   const visibleContent = revealedContent ?? comment.content;
-  const canReveal = comment.moderationStatus === 'published' &&
-    (comment.containsSpoiler || comment.possibleSpoiler);
+  const hidden = visibleContent === null || visibleContent === undefined;
+  const canReveal = comment.moderationStatus === 'published' && (comment.containsSpoiler || comment.possibleSpoiler);
+  const audience = comment.audience === 'private' ? 'Só você vê' : 'Público';
 
   return (
     <View style={shared.card}>
       <View style={styles.meta}>
         <UserAvatar name={comment.authorName} avatarKey={comment.authorAvatarKey} />
-        <Text style={styles.author}>{comment.authorName}</Text>
-        <View accessible accessibilityRole="image" accessibilityLabel={comment.audience === 'private' ? 'Comentário privado' : 'Comentário público'}>
-          {comment.audience === 'private' ? <LockIcon width={dimensions.iconSize} height={dimensions.iconSize} /> : <GlobeIcon width={dimensions.iconSize} height={dimensions.iconSize} />}
+        <View style={styles.author}>
+          <Text variant="label">{comment.authorName}</Text>
+          <View style={styles.details}>
+            <Icon name={comment.audience === 'private' ? 'lock' : 'globe'} size="small" />
+            <Text variant="caption" tone="secondary">
+              {audience}, {formatDateMedium(new Date(comment.createdAt))}
+            </Text>
+          </View>
         </View>
-        <Text style={styles.date}>{formatDateMedium(new Date(comment.createdAt))}</Text>
       </View>
       {comment.moderationStatus === 'pending' ? (
-        <Text style={styles.warning}>Aguardando análise solicitada pelo autor.</Text>
+        <Text variant="caption" tone="secondary">Em análise de spoiler. Só você vê até a análise terminar.</Text>
       ) : comment.moderationStatus === 'blocked' ? (
-        <Text style={styles.warning}>Este comentário não está publicado.</Text>
+        <Text variant="caption" tone="error">Este comentário não foi publicado.</Text>
       ) : null}
-      {visibleContent !== null && visibleContent !== undefined ? (
-        <Text style={styles.text}>{visibleContent}</Text>
+      {!hidden ? (
+        <Text variant="body">{visibleContent}</Text>
       ) : canReveal ? (
-        <PrimaryButton
-          label={isRevealing ? 'Revelando...' : 'Revelar spoiler'}
-          variant="secondary"
-          loading={isRevealing}
-          onPress={onReveal}
-        />
+        <View style={styles.spoiler}>
+          <Text variant="bodySmall" tone="secondary">
+            {comment.containsSpoiler ? 'O autor marcou que este comentário tem spoiler.' : 'Este comentário pode ter spoiler.'}
+          </Text>
+          <Button label="Mostrar spoiler" variant="secondary" size="sm" icon="eye" loading={isRevealing} onPress={onReveal} />
+        </View>
       ) : (
-        <Text style={shared.secondaryText}>O conteúdo está indisponível.</Text>
+        <Text variant="bodySmall" tone="secondary">O texto deste comentário não está disponível.</Text>
       )}
       {comment.isOwn ? (
         <View style={styles.actions}>
           {comment.moderationStatus !== 'blocked' ? (
-            <Pressable
-              accessibilityRole="button"
-              disabled={visibleContent === null || visibleContent === undefined}
-              onPress={onEdit}
-              style={styles.textAction}
-            >
-              <Text style={styles.actionLabel}>Editar</Text>
-            </Pressable>
+            <Button label="Editar comentário" variant="quiet" size="sm" disabled={hidden} onPress={onEdit} />
           ) : null}
-          <Pressable
-            accessibilityRole="button"
-            disabled={isDeleting}
-            onPress={onDelete}
-            style={styles.textAction}
-          >
-            <Text style={styles.actionLabel}>{isDeleting ? 'Excluindo...' : 'Excluir'}</Text>
-          </Pressable>
+          <Button label="Excluir comentário" variant="quiet" size="sm" loading={isDeleting} onPress={onDelete} />
         </View>
       ) : null}
     </View>
@@ -86,47 +67,9 @@ export function CommentCard({
 }
 
 const styles = StyleSheet.create({
-  meta: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: spacing.small,
-  },
-  author: {
-    flex: 1,
-    minWidth: 0,
-    color: colors.textPrimary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  date: {
-    color: colors.textSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.regular,
-  },
-  text: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-    lineHeight: 22,
-  },
-  warning: {
-    color: colors.warning,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.semiBold,
-  },
-  actions: {
-    flexDirection: 'row',
-    gap: spacing.medium,
-  },
-  textAction: {
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  actionLabel: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
+  meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  author: { flex: 1, gap: spacing.extraSmall / 2 },
+  details: { flexDirection: 'row', alignItems: 'center', gap: spacing.extraSmall },
+  spoiler: { gap: spacing.small, alignItems: 'flex-start' },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
 });

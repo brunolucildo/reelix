@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   selected: boolean;
@@ -27,17 +27,17 @@ export function SpoilerToggle({ selected, label, onPress }: Props) {
 
 const styles = StyleSheet.create({
   toggle: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.small,
   },
   checkbox: {
-    width: 22,
-    height: 22,
+    width: dimensions.checkboxSize,
+    height: dimensions.checkboxSize,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.textSecondary,
     borderRadius: radii.extraSmall,
   },

@@ -1,8 +1,7 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
-import { avatarOptions, UserAvatar } from '@/components/ui/user-avatar';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { Icon, Text, UserAvatar, avatarOptions } from '@/components/ui';
+import { borderWidths, colors, dimensions, opacities, radii, spacing } from '@/theme/tokens';
 
 type Props = {
   /** Name shown on the "initials" option and in the avatar labels. */
@@ -14,28 +13,50 @@ type Props = {
 
 const options = [{ key: 'initials', label: 'Iniciais', category: 'Seu nome' }, ...avatarOptions];
 
-/** Horizontal radio list of the brand avatars plus the "initials" option. */
+/** Radio grid of the brand avatars plus the "initials" option; the chosen one says so with a check. */
 export function AvatarPicker({ name, selectedKey, disabled, onSelect }: Props) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} accessibilityRole="radiogroup" contentContainerStyle={styles.choices}>
-      {options.map((option) => <Pressable key={option.key} accessibilityRole="radio" accessibilityLabel={`${option.label}, ${option.category}`} accessibilityState={{ selected: selectedKey === option.key }} disabled={disabled} onPress={() => onSelect(option.key)} style={[styles.choice, selectedKey === option.key && styles.choiceSelected]}>
-        <UserAvatar name={name} avatarKey={option.key} size={dimensions.avatarSize} />
-        <View style={styles.choiceText}>
-          <Text numberOfLines={2} style={styles.choiceLabel}>{option.label}</Text>
-          <Text numberOfLines={2} style={styles.choiceCategory}>{option.category}</Text>
-        </View>
-        <View style={styles.choiceIndicator}>{selectedKey === option.key ? <CheckIcon width={dimensions.iconSize} height={dimensions.iconSize} /> : null}</View>
-      </Pressable>)}
-    </ScrollView>
+    <View accessibilityRole="radiogroup" accessibilityLabel="Avatar" style={styles.grid}>
+      {options.map((option) => {
+        const selected = selectedKey === option.key;
+        return (
+          <Pressable
+            key={option.key}
+            accessibilityRole="radio"
+            accessibilityLabel={`${option.label}, ${option.category}`}
+            accessibilityState={{ selected, disabled }}
+            disabled={disabled}
+            onPress={() => onSelect(option.key)}
+            style={({ pressed }) => [styles.choice, selected && styles.selected, pressed && styles.pressed]}
+          >
+            <UserAvatar name={name} avatarKey={option.key} size={dimensions.avatarSize} />
+            <Text variant="caption" weight={selected ? 'semiBold' : 'regular'} tone={selected ? 'primary' : 'secondary'} align="center" numberOfLines={2}>
+              {option.label}
+            </Text>
+            {selected ? (
+              <View style={styles.check}>
+                <Icon name="check" size="small" />
+              </View>
+            ) : null}
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  choices: { flexDirection: 'row', gap: spacing.small, paddingBottom: spacing.small },
-  choice: { width: dimensions.posterWidth, height: dimensions.posterHeight, gap: spacing.small, padding: spacing.small, borderWidth: 2, borderColor: colors.border, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center' },
-  choiceSelected: { borderColor: colors.brand, backgroundColor: colors.brandSurface },
-  choiceText: { width: '100%', gap: spacing.extraSmall },
-  choiceIndicator: { position: 'absolute', top: spacing.extraSmall, right: spacing.extraSmall, width: dimensions.iconSize, height: dimensions.iconSize },
-  choiceLabel: { color: colors.textPrimary, fontFamily: fontFamily.medium, fontSize: typography.bodySmall, lineHeight: typography.bodySmall + spacing.extraSmall, minHeight: (typography.bodySmall + spacing.extraSmall) * 2, textAlign: 'center' },
-  choiceCategory: { color: colors.textSecondary, fontFamily: fontFamily.regular, fontSize: typography.caption, lineHeight: typography.caption + spacing.extraSmall, minHeight: (typography.caption + spacing.extraSmall) * 2, textAlign: 'center' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
+  choice: {
+    width: dimensions.avatarSize + spacing.large * 2,
+    alignItems: 'center',
+    gap: spacing.extraSmall,
+    paddingVertical: spacing.small,
+    borderWidth: borderWidths.thick,
+    borderColor: 'transparent',
+    borderRadius: radii.medium,
+  },
+  selected: { borderColor: colors.brand, backgroundColor: colors.brandSurface },
+  pressed: { opacity: opacities.pressed },
+  check: { position: 'absolute', top: spacing.extraSmall, right: spacing.extraSmall },
 });

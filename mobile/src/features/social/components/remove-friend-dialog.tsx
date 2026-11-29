@@ -1,8 +1,4 @@
-import { StyleSheet, Text } from 'react-native';
-
-import { ModalDialog } from '@/components/ui/modal-dialog';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 type Props = {
   friend: { id: string; name: string } | null;
@@ -14,19 +10,15 @@ type Props = {
 /** Confirmation before ending a friendship; keeps the shared history. */
 export function RemoveFriendDialog({ friend, isRemoving, onConfirm, onClose }: Props) {
   return (
-    <ModalDialog visible={friend !== null} title="Remover amizade?" onClose={onClose} busy={isRemoving}>
-      <Text style={styles.text}>Você deixará de compartilhar atividades com {friend?.name}. O histórico de vocês não será apagado.</Text>
-      <PrimaryButton label="Remover amizade" loading={isRemoving} onPress={() => { if (friend) onConfirm(friend.id); }} />
-      <PrimaryButton label="Cancelar" variant="secondary" disabled={isRemoving} onPress={onClose} />
-    </ModalDialog>
+    <ConfirmDialog
+      visible={friend !== null}
+      title="Remover amizade?"
+      description={`Você deixará de compartilhar atividades com ${friend?.name ?? 'esta pessoa'}. O histórico de vocês não será apagado.`}
+      confirmLabel="Remover amizade"
+      destructive
+      busy={isRemoving}
+      onConfirm={() => { if (friend) onConfirm(friend.id); }}
+      onCancel={onClose}
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  text: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    lineHeight: typography.bodySmall + spacing.small,
-    fontFamily: fontFamily.regular,
-  },
-});

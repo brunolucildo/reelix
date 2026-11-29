@@ -7,8 +7,11 @@ using Reelix.Domain.Users;
 namespace Reelix.Infrastructure.Persistence.Users;
 
 public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimeProvider clock)
-    : IUserPreferencesRepository
+    : IUserPreferencesRepository, IUserPreferencesProvisioner
 {
+    public async Task EnsureAsync(Guid accountId, CancellationToken cancellationToken) =>
+        await GetOrCreateAsync(accountId, cancellationToken);
+
     public async Task<OnboardingPreferences?> GetExistingAsync(
         Guid accountId,
         CancellationToken cancellationToken)
@@ -43,7 +46,7 @@ public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimePro
 
     public async Task SaveProgressAsync(
         Guid accountId,
-        SaveOnboardingProgress progress,
+        OnboardingProgress progress,
         CancellationToken cancellationToken)
     {
         await GetOrCreateAsync(accountId, cancellationToken);
@@ -71,26 +74,6 @@ public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimePro
 
         preferences.Complete(clock.GetUtcNow());
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task<bool> CatalogTitlesExistAsync(
-        IReadOnlyCollection<Guid> titleIds,
-        CatalogContentType contentType,
-        CancellationToken cancellationToken)
-    {
-        var uniqueIds = titleIds.Distinct().ToArray();
-        if (uniqueIds.Length == 0)
-        {
-            return true;
-        }
-
-        var expectedType = contentType.ToString().ToLowerInvariant();
-        var count = await dbContext.ExternalCatalogReferences
-            .Where(reference => uniqueIds.Contains(reference.Id) && reference.ContentType == expectedType)
-            .Select(reference => reference.Id)
-            .Distinct()
-            .CountAsync(cancellationToken);
-        return count == uniqueIds.Length;
     }
 
     private Task<UserPreferences?> FindAsync(Guid accountId, CancellationToken cancellationToken) =>

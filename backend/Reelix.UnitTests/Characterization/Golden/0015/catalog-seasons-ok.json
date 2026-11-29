@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "seasonNumber": 0,
+      "title": "Especiais",
+      "releaseDate": null
+    },
+    {
+      "seasonNumber": 1,
+      "title": null,
+      "releaseDate": "2011-04-17"
+    },
+    {
+      "seasonNumber": 2,
+      "title": "Temporada 2",
+      "releaseDate": "2012-04-01"
+    }
+  ],
+  "providerCalls": [
+    "api.themoviedb.org/3/tv/1399?language=pt-BR"
+  ]
+}

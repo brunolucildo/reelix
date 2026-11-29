@@ -13,7 +13,12 @@ public static class RatingsInfrastructureModule
         this IServiceCollection services,
         IConfiguration configuration)
     {
-        services.AddScoped<IRatingsCommentsRepository, RatingsCommentsRepository>();
+        services.AddScoped<IRatingStore, RatingStore>();
+        services.AddScoped<CommentStore>();
+        services.AddScoped<ICommentStore>(provider => provider.GetRequiredService<CommentStore>());
+        services.AddScoped<ICommentReader>(provider => provider.GetRequiredService<CommentStore>());
+        services.AddScoped<ICommentModerationQueue, CommentModerationQueue>();
+        services.AddScoped<IRatingActivityReader, RatingActivityReader>();
         services.AddOptions<OpenAiSpoilerOptions>()
             .Bind(configuration.GetSection(OpenAiSpoilerOptions.SectionName))
             .Validate(

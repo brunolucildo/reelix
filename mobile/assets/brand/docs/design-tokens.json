@@ -1,7 +1,183 @@
 {
   "brand": "Reelix",
-  "colors": {"primary": "#FF2D55", "secondary": "#FF6688", "background": "#080B0F", "surface": "#1A1A1E", "surfaceRaised": "#2A2A2E", "text": "#FFFFFF", "textMuted": "#B8B8BD", "neutral": "#E5E7EB"},
-  "typography": {"family": "Sora", "fallback": "Arial, sans-serif", "titleWeight": 700, "bodyWeight": 400},
-  "radius": {"small": 8, "medium": 14, "large": 24, "pill": 999},
-  "spacing": {"xs": 4, "sm": 8, "md": 16, "lg": 24, "xl": 32}
+  "generatedFrom": "mobile/src/theme/tokens.ts (npm run tokens:sync); do not edit by hand",
+  "borderWidths": {
+    "thin": 1,
+    "thick": 2
+  },
+  "colors": {
+    "brand": "#FF2D55",
+    "brandSecondary": "#FF6688",
+    "brandSurface": "#35131D",
+    "background": "#080B0F",
+    "backgroundTransparent": "#080B0F00",
+    "surface": "#1A1A1E",
+    "surfaceElevated": "#2A2A2E",
+    "border": "#2A2A2E",
+    "borderStrong": "#707078",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#B8B8BD",
+    "onBrand": "#080B0F",
+    "neutral": "#E5E7EB",
+    "error": "#FF7A59",
+    "success": "#9ADDAA",
+    "warning": "#FBBF24",
+    "info": "#38BDF8",
+    "white": "#FFFFFF",
+    "shadow": "#000000",
+    "overlayScrim": "#080B0FB8",
+    "notificationLight": "#27D17F"
+  },
+  "dimensions": {
+    "minimumTouchTarget": 44,
+    "comfortableTouchTarget": 48,
+    "controlHeight": 54,
+    "compactControlHeight": 44,
+    "textAreaMinHeight": 104,
+    "toggleRowMinHeight": 72,
+    "statCardMinHeight": 92,
+    "inlineActionMinWidth": 76,
+    "posterWidth": 120,
+    "posterHeight": 180,
+    "rowPosterWidth": 64,
+    "rowPosterHeight": 96,
+    "thumbnailPosterWidth": 52,
+    "thumbnailPosterHeight": 76,
+    "avatarSize": 56,
+    "drawerWidth": 320,
+    "logoWidth": 120,
+    "logoHeight": 36,
+    "heroLogoMaxWidth": 280,
+    "heroLogoHeight": 88,
+    "attributionLogoWidth": 150,
+    "attributionLogoHeight": 38,
+    "formMaxWidth": 440,
+    "toastMaxWidth": 480,
+    "contentMaxWidth": 620,
+    "dialogMaxWidth": 640,
+    "illustrationWidth": 200,
+    "illustrationHeight": 150,
+    "badgeSize": 18,
+    "checkboxSize": 22,
+    "dotSize": 8,
+    "accentBarWidth": 40,
+    "accentBarHeight": 4,
+    "progressBarHeight": 6,
+    "indicatorWidth": 4,
+    "iconSize": 24,
+    "tabBarHeight": 64,
+    "tabIndicatorWidth": 56,
+    "tabIndicatorHeight": 32,
+    "filmStripFrameHeight": 12,
+    "filmStripMaxFrames": 12,
+    "stillWidth": 160,
+    "stillHeight": 90,
+    "heroHeight": 260
+  },
+  "elevation": {
+    "raised": {
+      "shadowColor": "#000000",
+      "shadowOpacity": 0.24,
+      "shadowRadius": 8,
+      "shadowOffset": {
+        "width": 0,
+        "height": 4
+      },
+      "elevation": 4
+    },
+    "overlay": {
+      "shadowColor": "#000000",
+      "shadowOpacity": 0.4,
+      "shadowRadius": 18,
+      "shadowOffset": {
+        "width": 0,
+        "height": 10
+      },
+      "elevation": 12
+    }
+  },
+  "focusRing": {
+    "color": "#FF6688",
+    "width": 2
+  },
+  "fontFamily": {
+    "regular": "Sora_400Regular",
+    "medium": "Sora_500Medium",
+    "semiBold": "Sora_600SemiBold",
+    "bold": "Sora_700Bold",
+    "extraBold": "Sora_800ExtraBold"
+  },
+  "iconSizes": {
+    "small": 16,
+    "medium": 24,
+    "large": 32
+  },
+  "letterSpacings": {
+    "tight": -0.8,
+    "normal": 0,
+    "wide": 1
+  },
+  "lineHeights": {
+    "display": 40,
+    "title": 36,
+    "section": 24,
+    "body": 22,
+    "bodySmall": 20,
+    "caption": 18,
+    "eyebrow": 16
+  },
+  "motion": {
+    "duration": {
+      "fast": 150,
+      "base": 180,
+      "exit": 200,
+      "entrance": 220,
+      "pulse": 900
+    },
+    "easing": {
+      "standard": [
+        0.42,
+        0,
+        0.58,
+        1
+      ]
+    }
+  },
+  "opacities": {
+    "pressed": 0.75,
+    "disabled": 0.55,
+    "muted": 0.35
+  },
+  "radii": {
+    "extraSmall": 4,
+    "small": 8,
+    "medium": 14,
+    "large": 24,
+    "pill": 999
+  },
+  "spacing": {
+    "extraSmall": 4,
+    "small": 8,
+    "medium": 16,
+    "large": 24,
+    "extraLarge": 32
+  },
+  "textScale": {
+    "maxFontSizeMultiplier": 1.5
+  },
+  "typography": {
+    "display": 32,
+    "title": 28,
+    "section": 18,
+    "body": 15,
+    "bodySmall": 14,
+    "caption": 12,
+    "eyebrow": 11
+  },
+  "zIndices": {
+    "base": 0,
+    "raised": 1,
+    "overlay": 2,
+    "toast": 1000
+  }
 }

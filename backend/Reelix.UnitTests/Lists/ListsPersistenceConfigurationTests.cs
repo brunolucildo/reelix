@@ -12,7 +12,7 @@ public sealed class ListsPersistenceConfigurationTests
     public void Apply_ProtectsWatchlistAndCustomListTitleUniqueness()
     {
         var modelBuilder = new ModelBuilder();
-        ListsPersistenceConfiguration.Apply(modelBuilder);
+        ApplyLists(modelBuilder);
 
         AssertCompositePrimaryKey<UserWatchlistTitle>(modelBuilder, nameof(UserWatchlistTitle.AccountId), nameof(UserWatchlistTitle.TitleId));
         AssertCompositePrimaryKey<UserCustomListTitle>(modelBuilder, nameof(UserCustomListTitle.ListId), nameof(UserCustomListTitle.TitleId));
@@ -22,7 +22,7 @@ public sealed class ListsPersistenceConfigurationTests
     public void Apply_CascadesOwnedListItemsButPreservesCatalogReferences()
     {
         var modelBuilder = new ModelBuilder();
-        ListsPersistenceConfiguration.Apply(modelBuilder);
+        ApplyLists(modelBuilder);
 
         var listItem = modelBuilder.Model.FindEntityType(typeof(UserCustomListTitle))!;
         var listForeignKey = listItem.GetForeignKeys()
@@ -32,6 +32,14 @@ public sealed class ListsPersistenceConfigurationTests
 
         Assert.Equal(DeleteBehavior.Cascade, listForeignKey.DeleteBehavior);
         Assert.Equal(DeleteBehavior.Restrict, catalogForeignKey.DeleteBehavior);
+    }
+
+    /// <summary>The three mappings owned by Lists, as the context loads them.</summary>
+    private static void ApplyLists(ModelBuilder modelBuilder)
+    {
+        modelBuilder.ApplyConfiguration(new UserWatchlistTitleConfiguration());
+        modelBuilder.ApplyConfiguration(new UserCustomListConfiguration());
+        modelBuilder.ApplyConfiguration(new UserCustomListTitleConfiguration());
     }
 
     private static void AssertCompositePrimaryKey<TEntity>(ModelBuilder modelBuilder, params string[] properties)

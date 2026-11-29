@@ -1,366 +1,90 @@
-using Microsoft.AspNetCore.RateLimiting;
-using Reelix.Api.Authentication;
-using Reelix.Application.Social;
-using Reelix.Domain.Social;
+using Reelix.Api.Errors;
+using Reelix.Api.Social.Contracts;
+using Reelix.Api.Social.Handlers;
 
 namespace Reelix.Api.Social;
 
-public sealed record CreateFriendRequest(Guid AccountId);
-
-public sealed record SocialActionResult(Guid RelationshipId, FriendRelationshipStatus Status);
-
+/// <summary>Routes of Social. Each route words its 400 and 409 titles as before the refactoring.</summary>
 public static class SocialEndpoints
 {
+    private static readonly ApplicationProblemOptions Search = new() { ValidationTitle = "Busca inválida." };
+    private static readonly ApplicationProblemOptions Send = new() { ConflictTitle = "A solicitação não pode ser enviada." };
+    private static readonly ApplicationProblemOptions Answer = new() { ConflictTitle = "A solicitação não pode ser respondida." };
+    private static readonly ApplicationProblemOptions Cancel = new() { ConflictTitle = "A solicitação não pode ser cancelada." };
+    private static readonly ApplicationProblemOptions Remove = new() { ConflictTitle = "A amizade não pode ser removida." };
+    private static readonly ApplicationProblemOptions Paging = new() { ValidationTitle = "Paginação inválida." };
+    private static readonly ApplicationProblemOptions Cursor = new() { ValidationTitle = "Cursor inválido." };
+
     public static RouteGroupBuilder MapSocialEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/social")
             .WithTags("Social")
             .RequireAuthorization();
 
-        group.MapGet("/users", SearchUsers)
+        group.MapGet("/users", SearchSocialUsersHandler.HandleAsync)
             .WithName("SearchSocialUsers")
             .RequireRateLimiting("social-search")
-            .Produces<IReadOnlyList<SocialUser>>()
+            .WithApplicationProblems(Search)
+            .Produces<IReadOnlyList<SocialUserResponse>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
-        group.MapPost("/friend-requests", SendFriendRequest)
+        group.MapPost("/friend-requests", SendFriendRequestHandler.HandleAsync)
             .WithName("SendFriendRequest")
             .RequireRateLimiting("social-write")
+            .WithApplicationProblems(Send)
             .Produces<SocialActionResult>(StatusCodes.Status201Created)
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound)
             .ProducesProblem(StatusCodes.Status409Conflict)
             .ProducesProblem(StatusCodes.Status429TooManyRequests);
-        group.MapGet("/friend-requests", GetRequests)
+        group.MapGet("/friend-requests", GetFriendRequestsHandler.HandleAsync)
             .WithName("GetFriendRequests")
-            .Produces<SocialPage<FriendRequest>>()
+            .WithApplicationProblems(Paging)
+            .Produces<SocialPageResponse<FriendRequestResponse>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPut("/friend-requests/{relationshipId:guid}/accept", (HttpContext context, SocialService service, Guid relationshipId, CancellationToken token) =>
-                Respond(context, service, relationshipId, true, token))
+        group.MapPut("/friend-requests/{relationshipId:guid}/accept", AcceptFriendRequestHandler.HandleAsync)
             .WithName("AcceptFriendRequest")
-            .RequireRateLimiting("social-write");
-        group.MapPut("/friend-requests/{relationshipId:guid}/decline", (HttpContext context, SocialService service, Guid relationshipId, CancellationToken token) =>
-                Respond(context, service, relationshipId, false, token))
+            .RequireRateLimiting("social-write")
+            .WithApplicationProblems(Answer);
+        group.MapPut("/friend-requests/{relationshipId:guid}/decline", DeclineFriendRequestHandler.HandleAsync)
             .WithName("DeclineFriendRequest")
-            .RequireRateLimiting("social-write");
-        group.MapDelete("/friend-requests/{relationshipId:guid}", CancelFriendRequest)
+            .RequireRateLimiting("social-write")
+            .WithApplicationProblems(Answer);
+        group.MapDelete("/friend-requests/{relationshipId:guid}", CancelFriendRequestHandler.HandleAsync)
             .WithName("CancelFriendRequest")
-            .RequireRateLimiting("social-write");
-        group.MapGet("/friends", GetFriends)
+            .RequireRateLimiting("social-write")
+            .WithApplicationProblems(Cancel);
+        group.MapGet("/friends", GetFriendsHandler.HandleAsync)
             .WithName("GetFriends")
-            .Produces<SocialPage<FriendItem>>()
+            .WithApplicationProblems(Paging)
+            .Produces<SocialPageResponse<FriendItemResponse>>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapGet("/friends/{accountId:guid}/profile", GetFriendProfile)
+        group.MapGet("/friends/{accountId:guid}/profile", GetFriendProfileHandler.HandleAsync)
             .WithName("GetFriendProfile")
-            .Produces<FriendProfile>()
+            .Produces<FriendProfileResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status404NotFound);
-        group.MapDelete("/friends/{relationshipId:guid}", RemoveFriend)
+        group.MapDelete("/friends/{relationshipId:guid}", RemoveFriendHandler.HandleAsync)
             .WithName("RemoveFriend")
-            .RequireRateLimiting("social-write");
-        group.MapGet("/friends/{accountId:guid}/activities", GetFriendActivities)
+            .RequireRateLimiting("social-write")
+            .WithApplicationProblems(Remove);
+        group.MapGet("/friends/{accountId:guid}/activities", GetFriendActivitiesHandler.HandleAsync)
             .WithName("GetFriendActivities")
-            .Produces<SocialActivityPage>()
+            .WithApplicationProblems(Cursor)
+            .Produces<SocialActivityPageResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapGet("/feed", GetFeed)
+        group.MapGet("/feed", GetSocialFeedHandler.HandleAsync)
             .WithName("GetSocialFeed")
-            .Produces<SocialActivityPage>()
+            .WithApplicationProblems(Cursor)
+            .Produces<SocialActivityPageResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return group;
     }
-
-    private static async Task<IResult> SearchUsers(
-        HttpContext context,
-        SocialService service,
-        string query,
-        int? limit,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            return Results.Ok(await service.SearchUsersAsync(
-                userId,
-                query,
-                limit ?? 20,
-                cancellationToken));
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Busca inválida.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> SendFriendRequest(
-        HttpContext context,
-        SocialService service,
-        CreateFriendRequest request,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            var relationship = await service.RequestFriendshipAsync(
-                userId,
-                request.AccountId,
-                cancellationToken);
-            return Results.Created(
-                "/api/v1/social/friend-requests",
-                new SocialActionResult(relationship.Id, relationship.Status));
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Solicitação inválida.",
-                detail: exception.Message);
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "A solicitação não pode ser enviada.",
-                detail: exception.Message);
-        }
-        catch (KeyNotFoundException)
-        {
-            return Results.NotFound();
-        }
-    }
-
-    private static async Task<IResult> Respond(
-        HttpContext context,
-        SocialService service,
-        Guid relationshipId,
-        bool accept,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            var relationship = await service.RespondToRequestAsync(
-                userId,
-                relationshipId,
-                accept,
-                cancellationToken);
-            return relationship is null
-                ? Results.NotFound()
-                : Results.Ok(new SocialActionResult(relationship.Id, relationship.Status));
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "A solicitação não pode ser respondida.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> CancelFriendRequest(
-        HttpContext context,
-        SocialService service,
-        Guid relationshipId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            var relationship = await service.CancelRequestAsync(userId, relationshipId, cancellationToken);
-            return relationship is null
-                ? Results.NotFound()
-                : Results.Ok(new SocialActionResult(relationship.Id, relationship.Status));
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "A solicitação não pode ser cancelada.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> RemoveFriend(
-        HttpContext context,
-        SocialService service,
-        Guid relationshipId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            var relationship = await service.RemoveFriendAsync(userId, relationshipId, cancellationToken);
-            return relationship is null
-                ? Results.NotFound()
-                : Results.Ok(new SocialActionResult(relationship.Id, relationship.Status));
-        }
-        catch (InvalidOperationException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status409Conflict,
-                title: "A amizade não pode ser removida.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> GetFriends(
-        HttpContext context,
-        SocialService service,
-        string? cursor,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            return Results.Ok(await service.GetFriendsAsync(
-                userId,
-                cursor,
-                cancellationToken));
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Paginação inválida.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> GetFriendProfile(
-        HttpContext context,
-        SocialService service,
-        Guid accountId,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        var profile = await service.GetFriendProfileAsync(userId, accountId, cancellationToken);
-        return profile is null ? Results.NotFound() : Results.Ok(profile);
-    }
-
-    private static async Task<IResult> GetRequests(
-        HttpContext context,
-        SocialService service,
-        string? direction,
-        string? cursor,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        if (direction is not (null or "incoming" or "outgoing"))
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Direção inválida.",
-                detail: "Use incoming ou outgoing.");
-        }
-
-        try
-        {
-            var requests = await service.GetRequestsAsync(
-                userId,
-                incoming: direction != "outgoing",
-                cursor,
-                cancellationToken);
-            return Results.Ok(requests);
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Paginação inválida.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> GetFeed(
-        HttpContext context,
-        SocialService service,
-        string? cursor,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            return Results.Ok(await service.GetActivityFeedAsync(userId, cursor, cancellationToken));
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Cursor inválido.",
-                detail: exception.Message);
-        }
-    }
-
-    private static async Task<IResult> GetFriendActivities(
-        HttpContext context,
-        SocialService service,
-        Guid accountId,
-        string? cursor,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            return Results.Ok(await service.GetActivityFeedAsync(userId, cursor, cancellationToken, accountId));
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Cursor inválido.",
-                detail: exception.Message);
-        }
-    }
-
-    private static bool TryGetUserId(HttpContext context, out Guid userId) =>
-        context.User.ReadSubjectId(out userId);
 }

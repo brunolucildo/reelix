@@ -8,6 +8,7 @@ import FriendMedal from '@/assets/brand/badges/friend.svg';
 import LegendMedal from '@/assets/brand/badges/legend.svg';
 import MarathonMedal from '@/assets/brand/badges/marathon.svg';
 import SeriesFanMedal from '@/assets/brand/badges/series-fan.svg';
+import { opacities } from '@/theme/tokens';
 
 type Props = {
   code: string;
@@ -19,7 +20,8 @@ type Props = {
 export function AchievementMedal({ code, title, earned, size = 64 }: Props) {
   const graphic = medalGraphic(code, size);
   if (!graphic) {
-    return null;
+    // Unknown code (newer server): keep the slot so rows stay aligned.
+    return <View accessibilityLabel={`Medalha ${title}, ${earned ? 'conquistada' : 'bloqueada'}`} style={{ width: size, height: size }} />;
   }
 
   return (
@@ -62,6 +64,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   locked: {
-    opacity: 0.35,
+    opacity: opacities.muted,
   },
 });

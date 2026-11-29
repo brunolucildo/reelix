@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "accountId": "{ana}",
+    "displayName": "Ana",
+    "biography": "Bio de Ana.",
+    "favorites": [],
+    "relationshipStatus": null,
+    "relationshipId": null,
+    "requestSentByMe": false,
+    "isSelf": false,
+    "favoritesShared": false,
+    "watchHistoryShared": false,
+    "ratingsShared": false,
+    "avatarKey": "noir"
+  }
+}

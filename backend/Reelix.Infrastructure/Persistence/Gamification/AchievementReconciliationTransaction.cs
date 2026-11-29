@@ -1,15 +1,17 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Reelix.Application.Authentication;
 using Reelix.Application.Gamification;
 
 namespace Reelix.Infrastructure.Persistence.Gamification;
 
 /// <summary>
 /// Opens the repeatable-read transaction of a reconciliation and locks the account row, so two
-/// reconciliations of the same account never run together.
+/// reconciliations of the same account never run together. The lock is the port of Authentication,
+/// the owner of <c>user_accounts</c>.
 /// </summary>
-public sealed class AchievementReconciliationTransaction(ReelixDbContext dbContext)
+public sealed class AchievementReconciliationTransaction(ReelixDbContext dbContext, IAccountLock accountLock)
     : IAchievementReconciliationTransaction
 {
     public async Task<IReconciliationScope?> BeginAsync(
@@ -21,11 +23,7 @@ public sealed class AchievementReconciliationTransaction(ReelixDbContext dbConte
             cancellationToken);
         try
         {
-            var account = await dbContext.UserAccounts
-                .FromSqlInterpolated(
-                    $"SELECT * FROM public.user_accounts WHERE id = {accountId} FOR UPDATE")
-                .ToArrayAsync(cancellationToken);
-            if (account.Length == 0)
+            if (!await accountLock.TryLockAsync(accountId, cancellationToken))
             {
                 await transaction.DisposeAsync();
                 return null;

@@ -1,0 +1,16 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "displayName": "Ana",
+    "biography": null,
+    "avatarUrl": null,
+    "favoriteMovieIds": [
+      "{movie}"
+    ],
+    "favoriteSeriesIds": [
+      "{series}"
+    ],
+    "avatarKey": null
+  }
+}

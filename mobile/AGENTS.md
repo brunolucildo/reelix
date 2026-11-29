@@ -40,8 +40,8 @@ Before creating or changing any screen, read `../.docs/DESIGN.md` and `../.docs/
 
 - API, network, loading, and save errors use the toast in `src/providers/toast-provider.tsx` (`useToast().showError` or `useErrorToast`). Never render them inline.
 - Field validation, selection limits, and success messages stay inline.
-- Use only tokens from `src/theme/tokens.ts`. Do not hard-code colors, sizes, or spacing.
-- Password inputs use `AuthInput`, which includes the Mostrar/Ocultar toggle.
+- Use only tokens from `src/theme/tokens.ts`. Do not hard-code colors, sizes, or spacing (`npm run lint` enforces it; `npm run tokens:check` validates the tokens).
+- Build screens from the primitives in `src/components/ui` (`Text`, `Screen`, `Button`, `Input`, `Card`, `Switch`, `SegmentedControl`, `ConfirmDialog`...). Text fields use `Input` (password fields pass `secureTextEntry` for the Mostrar/Ocultar toggle); auth forms use the `AuthInput` adapter over it.
 - Touch targets must be at least 44 px and need accessibility labels. User-facing copy is pt-BR.
 - Do not use fake data or simulate modules that are not implemented.
 - Update `../.docs/design/wireframes/reelix-visual-wireframes.html` whenever a screen changes.

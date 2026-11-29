@@ -1,13 +1,12 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm } from 'react-hook-form';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { searchInputStyle } from '@/features/tracking/components/search-field';
-import { trackingStyles } from '@/features/tracking/components/tracking-styles';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { watchedAtFormSchema, type WatchedAtFormValues } from '@/features/tracking/schemas';
 import { parseLocalDateTimeInput, toLocalDateTimeInput } from '@/lib/format';
-import { colors, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 type Props = {
   /** Current ISO timestamp of the entry; shown as the initial local text. */
@@ -34,29 +33,26 @@ export function WatchedAtEditor({ watchedAt, disabled, onSubmit, onCancel }: Pro
 
   return (
     <View style={styles.container}>
-      <Text style={trackingStyles.description}>Nova data e hora (horário local)</Text>
       <Controller
         control={form.control}
         name="watchedAt"
         render={({ field }) => (
-          <TextInput
-            accessibilityLabel="Nova data e hora da visualização"
+          <Input
+            label="Nova data e hora (horário local)"
             value={field.value}
             onBlur={field.onBlur}
             onChangeText={(value) => {
               field.onChange(value);
               form.clearErrors('watchedAt');
             }}
+            error={error}
             placeholder="DD/MM/AAAA HH:mm"
-            placeholderTextColor={colors.textSecondary}
             keyboardType="numbers-and-punctuation"
-            style={searchInputStyle}
           />
         )}
       />
-      {error ? <Text accessibilityRole="alert" style={trackingStyles.validation}>{error}</Text> : null}
-      <PrimaryButton label="Salvar nova data" disabled={disabled} onPress={() => void submit()} />
-      <PrimaryButton
+      <Button label="Salvar nova data" disabled={disabled} onPress={() => void submit()} />
+      <Button
         label="Cancelar alteração"
         variant="secondary"
         disabled={disabled}

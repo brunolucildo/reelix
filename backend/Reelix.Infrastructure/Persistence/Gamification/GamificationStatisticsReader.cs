@@ -1,17 +1,24 @@
 using Microsoft.EntityFrameworkCore;
+using Reelix.Application.Catalog;
 using Reelix.Application.Gamification;
-using Reelix.Domain.Tracking;
+using Reelix.Application.Tracking;
 
 namespace Reelix.Infrastructure.Persistence.Gamification;
 
 /// <summary>
-/// Reads the watching statistics from the tracking records and the catalog references. The tracking
-/// and catalog tables belong to other modules; this read keeps going to them directly until the
-/// owning modules expose a port (spec 0016).
+/// The watching statistics, composed from the ports of the owners: what was watched (Tracking) and
+/// the genres and runtime of those titles (Catalog). A period is read in one repeatable-read
+/// snapshot; both ports share this scope's context, so they read inside the same transaction.
 /// </summary>
-public sealed class GamificationStatisticsReader(ReelixDbContext dbContext, TimeProvider clock)
+public sealed class GamificationStatisticsReader(
+    ReelixDbContext dbContext,
+    IWatchedTitlesReader watched,
+    ICatalogTitleFacts catalog,
+    TimeProvider clock)
     : IGamificationStatisticsReader
 {
+    private const int MaxRuntimeMinutes = 1440;
+
     public Task<GamificationStatistics> GetLifetimeAsync(
         Guid accountId,
         CancellationToken cancellationToken) =>
@@ -37,76 +44,37 @@ public sealed class GamificationStatisticsReader(ReelixDbContext dbContext, Time
         DateTimeOffset? periodEnd,
         CancellationToken cancellationToken)
     {
-        IQueryable<TrackingRecord> records = dbContext.TrackingRecords
-            .Where(record => record.AccountId == accountId);
-        if (periodStart.HasValue && periodEnd.HasValue)
-        {
-            records = records.Where(record =>
-                record.WatchedAt >= periodStart.Value &&
-                record.WatchedAt < periodEnd.Value);
-        }
-
-        var moviesWatched = await records
-            .CountAsync(record => record.ItemType == TrackingItemType.Movie, cancellationToken);
-        var episodesWatched = await records
-            .CountAsync(record => record.ItemType == TrackingItemType.Episode, cancellationToken);
-        var seriesExplored = await records
-            .Where(record => record.ItemType == TrackingItemType.Episode && record.SeriesId != null)
-            .Select(record => record.SeriesId)
+        var titles = await watched.GetWatchedAsync(accountId, periodStart, periodEnd, cancellationToken);
+        var facts = await catalog.GetFactsAsync(titles.Select(title => title.TargetId).ToArray(), cancellationToken);
+        var movies = titles.Where(title => title.IsMovie).ToArray();
+        var moviesWatched = movies.Length;
+        var episodesWatched = titles.Count - moviesWatched;
+        var seriesExplored = titles
+            .Where(title => !title.IsMovie && title.SeriesId != null)
+            .Select(title => title.SeriesId)
             .Distinct()
-            .CountAsync(cancellationToken);
-        var genresExplored = await (
-                from record in records
-                join genre in dbContext.CatalogReferenceGenres
-                    on record.TargetId equals genre.CatalogReferenceId
-                join reference in dbContext.ExternalCatalogReferences
-                    on genre.CatalogReferenceId equals reference.Id
-                where record.ItemType == TrackingItemType.Movie
-                select new { reference.Provider, genre.GenreId })
+            .Count();
+        var genresExplored = movies
+            .Where(title => facts.ContainsKey(title.TargetId))
+            .SelectMany(title => facts[title.TargetId].GenreIds.Select(genre => (facts[title.TargetId].Provider, genre)))
             .Distinct()
-            .CountAsync(cancellationToken);
-        var moviesMissingGenreMetadata = await records
-            .Where(record =>
-                record.ItemType == TrackingItemType.Movie &&
-                !dbContext.CatalogReferenceGenres.Any(genre =>
-                    genre.CatalogReferenceId == record.TargetId))
-            .CountAsync(cancellationToken);
-        var knownRuntime = from record in records
-                           join reference in dbContext.ExternalCatalogReferences
-                               on record.TargetId equals reference.Id
-                           where (record.ItemType == TrackingItemType.Movie ||
-                                  record.ItemType == TrackingItemType.Episode) &&
-                                 reference.RuntimeMinutes.HasValue &&
-                                 reference.RuntimeMinutes.Value > 0 &&
-                                 reference.RuntimeMinutes.Value <= 1440
-                           select new
-                           {
-                               reference.RuntimeMinutes,
-                               reference.Provider,
-                               reference.MetadataVersion,
-                               reference.MetadataUpdatedAt,
-                           };
-        var runtimeSummary = await knownRuntime
-            .GroupBy(_ => 1)
-            .Select(group => new
-            {
-                ItemsWithRuntime = group.Count(),
-                EstimatedMinutes = group.Sum(item => item.RuntimeMinutes),
-                MetadataVersion = group.Max(item => item.MetadataVersion),
-                MetadataUpdatedAt = group.Max(item => item.MetadataUpdatedAt),
-            })
-            .SingleOrDefaultAsync(cancellationToken);
-        var sources = await knownRuntime
-            .Select(item => item.Provider)
+            .Count();
+        var moviesMissingGenreMetadata = movies.Count(title =>
+            !facts.TryGetValue(title.TargetId, out var fact) || fact.GenreIds.Count == 0);
+        var knownRuntime = titles
+            .Select(title => facts.GetValueOrDefault(title.TargetId))
+            .Where(fact => fact?.RuntimeMinutes is > 0 and <= MaxRuntimeMinutes)
+            .Select(fact => fact!)
+            .ToArray();
+        var itemsWithRuntime = knownRuntime.Length;
+        int? estimatedMinutes = itemsWithRuntime == 0 ? null : knownRuntime.Sum(fact => fact.RuntimeMinutes!.Value);
+        int? metadataVersion = itemsWithRuntime == 0 ? null : knownRuntime.Max(fact => fact.MetadataVersion);
+        var metadataUpdatedAt = itemsWithRuntime == 0 ? null : knownRuntime.Max(fact => fact.MetadataUpdatedAt);
+        var sources = knownRuntime
+            .Select(fact => fact.Provider)
             .Distinct()
-            .OrderBy(provider => provider)
-            .ToArrayAsync(cancellationToken);
-        var itemsWithRuntime = runtimeSummary?.ItemsWithRuntime ?? 0;
-        int? estimatedMinutes = runtimeSummary is null
-            ? null
-            : runtimeSummary.EstimatedMinutes;
-        int? metadataVersion = runtimeSummary?.MetadataVersion;
-        var metadataUpdatedAt = runtimeSummary?.MetadataUpdatedAt;
+            .Order(StringComparer.Ordinal)
+            .ToArray();
 
         return new GamificationStatistics(
             periodStart ?? DateTimeOffset.MinValue,

@@ -1,0 +1,33 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{ana-episode-rating}",
+        "targetId": "{episode}",
+        "targetType": "episode",
+        "score": 4.0,
+        "audience": "private",
+        "updatedAt": "2030-06-15T10:22:30+00:00",
+        "provider": "tmdb",
+        "externalId": "960003",
+        "seriesExternalId": "960002"
+      },
+      {
+        "id": "{ana-movie-rating}",
+        "targetId": "{movie}",
+        "targetType": "movie",
+        "score": 3.0,
+        "audience": "public",
+        "updatedAt": "2030-06-15T10:21:30+00:00",
+        "provider": "tmdb",
+        "externalId": "960001",
+        "seriesExternalId": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 2
+  }
+}

@@ -1,0 +1,129 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "relationshipId": "{request-20}",
+        "accountId": "{requester-20}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:51+00:00"
+      },
+      {
+        "relationshipId": "{request-19}",
+        "accountId": "{requester-19}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:50+00:00"
+      },
+      {
+        "relationshipId": "{request-18}",
+        "accountId": "{requester-18}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:49+00:00"
+      },
+      {
+        "relationshipId": "{request-17}",
+        "accountId": "{requester-17}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:48+00:00"
+      },
+      {
+        "relationshipId": "{request-16}",
+        "accountId": "{requester-16}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:47+00:00"
+      },
+      {
+        "relationshipId": "{request-15}",
+        "accountId": "{requester-15}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:46+00:00"
+      },
+      {
+        "relationshipId": "{request-14}",
+        "accountId": "{requester-14}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:45+00:00"
+      },
+      {
+        "relationshipId": "{request-13}",
+        "accountId": "{requester-13}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:44+00:00"
+      },
+      {
+        "relationshipId": "{request-12}",
+        "accountId": "{requester-12}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:43+00:00"
+      },
+      {
+        "relationshipId": "{request-11}",
+        "accountId": "{requester-11}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:42+00:00"
+      },
+      {
+        "relationshipId": "{request-10}",
+        "accountId": "{requester-10}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:41+00:00"
+      },
+      {
+        "relationshipId": "{request-09}",
+        "accountId": "{requester-09}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:40+00:00"
+      },
+      {
+        "relationshipId": "{request-08}",
+        "accountId": "{requester-08}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:39+00:00"
+      },
+      {
+        "relationshipId": "{request-07}",
+        "accountId": "{requester-07}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:38+00:00"
+      },
+      {
+        "relationshipId": "{request-06}",
+        "accountId": "{requester-06}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:37+00:00"
+      },
+      {
+        "relationshipId": "{request-05}",
+        "accountId": "{requester-05}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:36+00:00"
+      },
+      {
+        "relationshipId": "{request-04}",
+        "accountId": "{requester-04}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:35+00:00"
+      },
+      {
+        "relationshipId": "{request-03}",
+        "accountId": "{requester-03}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:34+00:00"
+      },
+      {
+        "relationshipId": "{request-02}",
+        "accountId": "{requester-02}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:33+00:00"
+      },
+      {
+        "relationshipId": "{request-01}",
+        "accountId": "{requester-01}",
+        "displayName": "Usuário Reelix",
+        "createdAt": "2030-06-15T10:20:32+00:00"
+      }
+    ],
+    "nextCursor": "decoded:{\"OccurredAt\":\"2030-06-15T10:20:32+00:00\",\"Id\":\"{request-01}\"}"
+  }
+}

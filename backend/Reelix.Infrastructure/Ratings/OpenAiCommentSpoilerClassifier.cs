@@ -3,10 +3,17 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.Options;
+using Reelix.Application.Errors;
 using Reelix.Application.Ratings;
 
 namespace Reelix.Infrastructure.Ratings;
 
+/// <summary>
+/// Classifies a comment with the OpenAI structured output. Provider failures leave the adapter as
+/// <see cref="CommentClassificationFailedException"/>: transport or HTTP error → unavailable,
+/// malformed answer → bad response, timeout → timeout. A disabled classifier is a defect of the
+/// caller (it must not be called) and stays an <see cref="InvalidOperationException"/>.
+/// </summary>
 public sealed class OpenAiCommentSpoilerClassifier(
     HttpClient httpClient,
     IOptions<OpenAiSpoilerOptions> options) : ICommentSpoilerClassifier
@@ -15,6 +22,28 @@ public sealed class OpenAiCommentSpoilerClassifier(
         new(JsonSerializerDefaults.Web);
 
     public async Task<SpoilerClassification> ClassifyAsync(
+        string content,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            return await RequestAsync(content, cancellationToken);
+        }
+        catch (HttpRequestException exception)
+        {
+            throw new CommentClassificationFailedException(ExternalDependencyFailure.Unavailable, exception);
+        }
+        catch (JsonException exception)
+        {
+            throw new CommentClassificationFailedException(ExternalDependencyFailure.BadResponse, exception);
+        }
+        catch (TimeoutException exception)
+        {
+            throw new CommentClassificationFailedException(ExternalDependencyFailure.Timeout, exception);
+        }
+    }
+
+    private async Task<SpoilerClassification> RequestAsync(
         string content,
         CancellationToken cancellationToken)
     {

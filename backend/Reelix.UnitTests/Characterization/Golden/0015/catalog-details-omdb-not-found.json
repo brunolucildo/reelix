@@ -1,0 +1,13 @@
+{
+  "status": 404,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_title_not_found",
+    "title": "O título solicitado não foi encontrado.",
+    "status": 404,
+    "code": "catalog_title_not_found"
+  },
+  "providerCalls": [
+    "www.omdbapi.com/?i=tt0000000&plot=full&apikey=test-omdb-key"
+  ]
+}

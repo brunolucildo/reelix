@@ -1,17 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { usePreventRemove, useRouter } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import TmdbLogo from '@/assets/brand/logos/tmdb-logo-blue.svg';
-import { BackButton } from '@/components/navigation/back-button';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { UserAvatar } from '@/components/ui/user-avatar';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Button, ConfirmDialog, ListRow, Screen, SectionHeader, Text, UserAvatar } from '@/components/ui';
 import type { ProfileData } from '@/features/profile/api/profile-api';
 import { AvatarPicker } from '@/features/profile/components/avatar-picker';
 import { PrivacyToggles } from '@/features/profile/components/privacy-toggles';
-import { ProfileAchievementsSection } from '@/features/profile/components/profile-achievements-section';
 import { ProfileInfoFields } from '@/features/profile/components/profile-info-fields';
 import { useSaveProfile } from '@/features/profile/hooks/use-save-profile';
 import {
@@ -20,13 +17,19 @@ import {
   type ProfileFormValues,
 } from '@/features/profile/schemas';
 import { getInitials } from '@/lib/format';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { dimensions, spacing } from '@/theme/tokens';
 
-/** Profile form: avatar, achievements, name and bio, privacy switches, preferences and credits. */
+/**
+ * Profile form: avatar, name and bio, privacy switches and a link to the catalog preferences.
+ * Leaving with unsaved changes asks first.
+ */
 export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData }) {
   const router = useRouter();
   const save = useSaveProfile();
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
+  const repeatLeave = useRef<(() => void) | null>(null);
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileFormSchema),
     defaultValues: toProfileFormValues(initialProfile),
@@ -35,7 +38,20 @@ export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData 
   const avatarKey = useWatch({ control: form.control, name: 'avatarKey' });
   const avatarName = displayName || getInitials(displayName, 'R');
   const clearFeedback = () => setFeedback(null);
-  const { errors } = form.formState;
+  const { errors, isDirty } = form.formState;
+
+  usePreventRemove(isDirty && !discarding && !save.isPending, ({ repeat }) => {
+    repeatLeave.current = repeat;
+    setLeaving(true);
+  });
+
+  useEffect(() => {
+    if (discarding && repeatLeave.current) {
+      const repeat = repeatLeave.current;
+      repeatLeave.current = null;
+      repeat();
+    }
+  }, [discarding]);
 
   const submit = form.handleSubmit((values) => {
     setFeedback(null);
@@ -46,193 +62,85 @@ export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData 
     }, {
       onSuccess: (saved) => {
         form.reset(toProfileFormValues(saved));
-        setFeedback('Perfil atualizado.');
+        setFeedback('Perfil salvo.');
       },
     });
   });
 
   return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <View style={styles.container}>
-        <View style={styles.topBar}>
-          <BackButton />
-          <Text style={styles.eyebrow}>CONTA REELIX</Text>
-        </View>
+    <Screen gap="large">
+      <ScreenHeader title="Editar perfil" back />
 
-        <View style={styles.heading}>
-          <UserAvatar name={avatarName} avatarKey={avatarKey} size={dimensions.avatarSize} />
-          <View style={styles.headingText}>
-            <Text accessibilityRole="header" style={styles.title}>Seu perfil</Text>
-            <Text style={styles.secondaryText}>Sua identidade no Reelix.</Text>
-          </View>
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Seu avatar</Text>
-          <AvatarPicker
-            name={avatarName}
-            selectedKey={avatarKey}
-            disabled={save.isPending}
-            onSelect={(key) => {
-              form.setValue('avatarKey', key);
-              clearFeedback();
-            }}
-          />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Conquistas</Text>
-          <ProfileAchievementsSection />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Informações</Text>
-          <ProfileInfoFields
-            control={form.control}
-            onChange={clearFeedback}
-            error={errors.displayName?.message ?? errors.biography?.message}
-          />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Privacidade</Text>
-          <PrivacyToggles control={form.control} onChange={clearFeedback} />
-        </View>
-
-        <View style={styles.formSection}>
-          <Text style={styles.sectionTitle}>Preferências</Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityHint="Abre a edição de gêneros, filmes e séries favoritos"
-            onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })}
-            style={styles.preferenceButton}
-          >
-            <Text style={styles.preferenceLabel}>Gêneros e títulos favoritos</Text>
-            <Text style={styles.preferenceAction}>Editar</Text>
-          </Pressable>
-        </View>
-
-        <View style={styles.creditsSection}>
-          <Text style={styles.sectionTitle}>Créditos</Text>
-          <Link href="https://www.themoviedb.org" asChild>
-            <Pressable accessibilityRole="link" style={styles.tmdbLink}>
-              <TmdbLogo accessibilityLabel="The Movie Database (TMDB)" width={150} height={38} />
-            </Pressable>
-          </Link>
-          <Text style={styles.creditNotice}>
-            This product uses the TMDB API but is not endorsed or certified by TMDB.
-          </Text>
-        </View>
-
-        {feedback ? (
-          <Text accessibilityLiveRegion="polite" style={styles.successText}>
-            {feedback}
-          </Text>
-        ) : null}
-        <PrimaryButton label="Salvar alterações" loading={save.isPending} onPress={() => void submit()} />
+      <View style={styles.identity}>
+        <UserAvatar name={avatarName} avatarKey={avatarKey} size={dimensions.avatarSize} />
+        <Text variant="bodySmall" tone="secondary" style={styles.grow}>
+          Seu nome e avatar aparecem para seus amigos.
+        </Text>
       </View>
-    </ScrollView>
+
+      <View style={styles.section}>
+        <SectionHeader title="Avatar" />
+        <AvatarPicker
+          name={avatarName}
+          selectedKey={avatarKey}
+          disabled={save.isPending}
+          onSelect={(key) => {
+            form.setValue('avatarKey', key, { shouldDirty: true });
+            clearFeedback();
+          }}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Nome e bio" />
+        <ProfileInfoFields
+          control={form.control}
+          onChange={clearFeedback}
+          error={errors.displayName?.message ?? errors.biography?.message}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Privacidade" />
+        <PrivacyToggles control={form.control} onChange={clearFeedback} />
+      </View>
+
+      <View>
+        <ListRow
+          label="Gêneros e títulos favoritos"
+          onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })}
+        />
+      </View>
+
+      {feedback ? (
+        <Text accessibilityLiveRegion="polite" variant="bodySmall" weight="semiBold" tone="success">
+          {feedback}
+        </Text>
+      ) : null}
+      <Button label="Salvar perfil" loading={save.isPending} onPress={() => void submit()} />
+
+      <ConfirmDialog
+        visible={leaving}
+        title="Sair sem salvar?"
+        description="As mudanças no seu perfil serão perdidas."
+        confirmLabel="Sair sem salvar"
+        cancelLabel="Continuar editando"
+        destructive
+        onConfirm={() => {
+          setLeaving(false);
+          setDiscarding(true);
+        }}
+        onCancel={() => {
+          repeatLeave.current = null;
+          setLeaving(false);
+        }}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.large,
-    paddingVertical: spacing.extraLarge,
-  },
-  container: {
-    width: '100%',
-    maxWidth: 560,
-    alignSelf: 'center',
-    gap: spacing.large,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  eyebrow: {
-    color: colors.brandSecondary,
-    fontSize: typography.eyebrow,
-    fontFamily: fontFamily.extraBold,
-    letterSpacing: 1,
-  },
-  heading: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.medium,
-    paddingVertical: 8,
-  },
-  headingText: {
-    flex: 1,
-    gap: spacing.extraSmall,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    lineHeight: 36,
-    fontFamily: fontFamily.extraBold,
-  },
-  secondaryText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    lineHeight: 21,
-    fontFamily: fontFamily.regular,
-  },
-  formSection: {
-    gap: spacing.medium,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  creditsSection: {
-    gap: spacing.small,
-    paddingTop: 16,
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-  },
-  tmdbLink: {
-    alignSelf: 'flex-start',
-    minHeight: 44,
-    justifyContent: 'center',
-  },
-  creditNotice: {
-    color: colors.textSecondary,
-    fontSize: typography.eyebrow,
-    lineHeight: 16,
-    fontFamily: fontFamily.regular,
-  },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
-  preferenceButton: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.small,
-    backgroundColor: colors.surface,
-  },
-  preferenceLabel: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.medium,
-  },
-  preferenceAction: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  successText: {
-    color: colors.success,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.medium,
-  },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.medium },
+  grow: { flex: 1 },
+  section: { gap: spacing.medium },
 });

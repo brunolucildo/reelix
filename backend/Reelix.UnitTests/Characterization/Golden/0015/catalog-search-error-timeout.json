@@ -1,0 +1,13 @@
+{
+  "status": 504,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_timeout",
+    "title": "O catálogo demorou demais para responder. Tente novamente.",
+    "status": 504,
+    "code": "catalog_provider_timeout"
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/search/movie?query=matrix&include_adult=false&page=1&language=pt-BR"
+  ]
+}

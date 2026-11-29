@@ -415,6 +415,7 @@ public class AuthenticationApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IUserAccountRepository>();
             services.RemoveAll<IUserProfileRepository>();
             services.RemoveAll<IUserPreferencesRepository>();
+            services.RemoveAll<ICatalogTitleExistence>();
             services.AddSingleton<ICatalogProvider, CatalogEndpointTestServices.TmdbProvider>();
             services.AddSingleton<ICatalogGenreProvider, CatalogEndpointTestServices.TmdbGenreProvider>();
             services.AddSingleton<IExternalCatalogReferenceRepository,
@@ -422,6 +423,7 @@ public class AuthenticationApiFactory : WebApplicationFactory<Program>
             services.AddSingleton<IUserAccountRepository, TestUserAccountRepository>();
             services.AddSingleton<IUserProfileRepository, TestUserProfileRepository>();
             services.AddSingleton<IUserPreferencesRepository, TestUserPreferencesRepository>();
+            services.AddSingleton<ICatalogTitleExistence, CatalogEndpointTestServices.TitleExistence>();
             services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,
                 options =>
@@ -571,6 +573,12 @@ internal sealed class TestUserProfileRepository : IUserProfileRepository
 {
     private readonly ConcurrentDictionary<Guid, UserProfile> profiles = new();
 
+    public Task<UserProfile?> FindAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        profiles.TryGetValue(accountId, out var profile);
+        return Task.FromResult(profile);
+    }
+
     public Task<UserProfile> GetOrCreateAsync(Guid accountId, CancellationToken cancellationToken) =>
         Task.FromResult(profiles.GetOrAdd(accountId, UserProfile.Create));
 
@@ -606,7 +614,7 @@ internal sealed class TestUserPreferencesRepository : IUserPreferencesRepository
 
     public Task SaveProgressAsync(
         Guid accountId,
-        SaveOnboardingProgress progress,
+        OnboardingProgress progress,
         CancellationToken cancellationToken)
     {
         preferences[accountId] = new OnboardingPreferences(
@@ -630,12 +638,6 @@ internal sealed class TestUserPreferencesRepository : IUserPreferencesRepository
         return Task.CompletedTask;
     }
 
-    public Task<bool> CatalogTitlesExistAsync(
-        IReadOnlyCollection<Guid> titleIds,
-        CatalogContentType contentType,
-        CancellationToken cancellationToken) =>
-        Task.FromResult(titleIds.All(titleId => titleId == CatalogEndpointTestServices.TitleId));
-
     private static OnboardingPreferences EmptyPreferences() => new(
         false,
         OnboardingStep.Welcome,
@@ -648,6 +650,19 @@ internal sealed class TestUserPreferencesRepository : IUserPreferencesRepository
 internal static class CatalogEndpointTestServices
 {
     public static readonly Guid TitleId = Guid.Parse("972f0e2f-ae08-4514-9c46-9e45ea4be8b6");
+
+    /// <summary>Only <see cref="TitleId"/> exists in this catalog (any type).</summary>
+    public sealed class TitleExistence : ICatalogTitleExistence
+    {
+        public Task<bool> ExistsAsync(Guid id, CatalogReferenceType type, CancellationToken cancellationToken) =>
+            Task.FromResult(id == TitleId);
+
+        public Task<bool> AllExistAsync(IReadOnlyCollection<Guid> ids, CatalogReferenceType type, CancellationToken cancellationToken) =>
+            Task.FromResult(ids.All(titleId => titleId == TitleId));
+
+        public Task<bool> EpisodeBelongsToSeriesAsync(Guid episodeId, Guid seriesId, CancellationToken cancellationToken) =>
+            Task.FromResult(false);
+    }
 
     public sealed class TmdbProvider : ICatalogProvider
     {

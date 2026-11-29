@@ -1,0 +1,11 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "targetId": "{movie}",
+    "targetType": "movie",
+    "averageScore": 3.0000000000000000,
+    "publicCount": 1,
+    "myRating": null
+  }
+}

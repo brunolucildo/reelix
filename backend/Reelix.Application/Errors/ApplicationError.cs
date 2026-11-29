@@ -1,7 +1,7 @@
 namespace Reelix.Application.Errors;
 
 /// <summary>
-/// Base of the typed application errors (ADR XXXX-0013). A flow signals an expected failure by
+/// Base of the typed application errors (ADR 0012). A flow signals an expected failure by
 /// throwing one of them; the Api maps it to an HTTP problem in a single place. The exception
 /// <see cref="Exception.Message"/> is the user-facing detail (pt-BR); <see cref="Title"/> is the
 /// optional user-facing summary when the error itself decides it.
@@ -39,24 +39,45 @@ public class UnauthenticatedError(string message = "Autenticação necessária."
     : ApplicationError(message, null, innerException);
 
 /// <summary>
-/// An external dependency (a catalog provider, for example) failed. Carries a stable
-/// <see cref="Code"/>, the status the failure is reported with and an optional
-/// <see cref="RetryAfter"/> hint.
+/// What went wrong with an external dependency, independent of any transport. The Api turns it
+/// (and the stable <see cref="ExternalDependencyError.Code"/>) into an HTTP status in one place.
 /// </summary>
-/// <remarks>
-/// <see cref="StatusCode"/> is a transitional plain integer: the catalog adapters already report
-/// it this way and spec 0015 moves the translation to the adapter.
-/// </remarks>
+public enum ExternalDependencyFailure
+{
+    /// <summary>The request to the dependency was invalid (an unsupported provider or identifier).</summary>
+    InvalidRequest,
+
+    /// <summary>The dependency says the requested item does not exist.</summary>
+    NotFound,
+
+    /// <summary>The dependency limited the calls; <see cref="ExternalDependencyError.RetryAfter"/> may carry a hint.</summary>
+    RateLimited,
+
+    /// <summary>The dependency is down, unreachable or not configured on the server.</summary>
+    Unavailable,
+
+    /// <summary>The dependency took too long to answer.</summary>
+    Timeout,
+
+    /// <summary>The dependency answered with something unexpected or invalid.</summary>
+    BadResponse,
+}
+
+/// <summary>
+/// An external dependency (a catalog provider, for example) failed. Carries a stable
+/// <see cref="Code"/>, the <see cref="Kind"/> of failure and an optional <see cref="RetryAfter"/>
+/// hint. It knows nothing about HTTP: the adapters create it and the Api decides the status.
+/// </summary>
 public class ExternalDependencyError(
     string code,
     string message,
-    int statusCode,
+    ExternalDependencyFailure kind,
     TimeSpan? retryAfter = null,
     Exception? innerException = null) : ApplicationError(message, null, innerException)
 {
     public string Code { get; } = code;
 
-    public int StatusCode { get; } = statusCode;
+    public ExternalDependencyFailure Kind { get; } = kind;
 
     public TimeSpan? RetryAfter { get; } = retryAfter;
 }

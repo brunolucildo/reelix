@@ -77,12 +77,13 @@ public sealed class GamificationReadFlowsCharacterizationTests(PostgresCharacter
     }
 
     [Fact]
-    public async Task Ranking_OfAViewerWhoOptedIn_FailsWithAServerErrorToday_KnownDefect()
+    public async Task Ranking_OfAViewerWhoOptedIn_ListsTheParticipantsByMoviesWatched()
     {
         // FINDING of spec 0014 (Batch 0): the ordering of the ranking page query over the
-        // RankingCandidate projection cannot be translated by EF Core, so every ranking request of
-        // a viewer with the ranking enabled answers 500. The spec orders to preserve the behavior
-        // (no fix here). When the defect is fixed this assertion flips on purpose.
+        // RankingCandidate projection could not be translated by EF Core, so every ranking request
+        // of a viewer with the ranking enabled answered 500. Spec 0016 (R5) reads friends, counts
+        // and names through the owners' ports and orders the candidates in memory, so the defect
+        // is gone and this assertion flipped on purpose (deliberate change, see the 0016 report).
         var viewer = await Fixture.CreateAccountAsync();
         var friend = await Fixture.CreateAccountAsync();
         await Fixture.MakeFriendsAsync(viewer.AccountId, friend.AccountId);
@@ -99,9 +100,19 @@ public sealed class GamificationReadFlowsCharacterizationTests(PostgresCharacter
 
         var response = await GetAsync(viewer.Subject, "/api/v1/gamification/friends/ranking?year=2030&month=6");
 
-        Assert.Equal(HttpStatusCode.InternalServerError, response.Status);
-        Assert.Equal("application/problem+json", response.ContentType);
-        Assert.Equal(500, response.Json().GetProperty("status").GetInt32());
+        Assert.Equal(HttpStatusCode.OK, response.Status);
+        var ranking = response.Json();
+        Assert.True(ranking.GetProperty("isEnabled").GetBoolean());
+        Assert.Equal(2, ranking.GetProperty("totalParticipants").GetInt32());
+        var items = ranking.GetProperty("items").EnumerateArray().ToArray();
+        Assert.Equal(
+            [(1, viewer.AccountId, 3), (2, friend.AccountId, 2)],
+            items.Select(item => (
+                item.GetProperty("position").GetInt32(),
+                item.GetProperty("accountId").GetGuid(),
+                item.GetProperty("moviesWatched").GetInt32())));
+        Assert.All(items, item => Assert.Equal("Usuário Reelix", item.GetProperty("displayName").GetString()));
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, ranking.GetProperty("nextCursor").ValueKind);
     }
 
     [Fact]

@@ -1,223 +1,126 @@
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 
-import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
-import { BackButton } from '@/components/navigation/back-button';
+import { SectionState } from '@/components/feedback/section-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Button, EmptyState, Input, Screen, SegmentedControl, Text } from '@/components/ui';
+import { MediaTitleRow } from '@/features/catalog/components/media-title-row';
 import { useCatalogSearch } from '@/features/catalog/hooks/use-catalog-search';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 type ContentType = 'movie' | 'series';
 
-export function CatalogSearchView() {
-  const [type, setType] = useState<ContentType>('movie');
-  const [searchText, setSearchText] = useState('');
-  const [submittedQuery, setSubmittedQuery] = useState('');
-  const [validationMessage, setValidationMessage] = useState<string | null>(null);
+const MAX_QUERY = 200;
 
+/**
+ * Buscar: the term and the type live in the route (`/search?query=…&type=…`), so going back to
+ * the tab keeps the search; results are a virtualized list of title rows.
+ */
+export function CatalogSearchView() {
+  const router = useRouter();
+  const params = useLocalSearchParams<{ query?: string; type?: string }>();
+  const type: ContentType = params.type === 'series' ? 'series' : 'movie';
+  const submittedQuery = (params.query ?? '').trim();
+  const [searchText, setSearchText] = useState(submittedQuery);
+  const [validationMessage, setValidationMessage] = useState<string | null>(null);
   const results = useCatalogSearch(type, submittedQuery);
 
-  const submitSearch = () => {
+  const submit = () => {
     const query = searchText.trim();
-    if (query.length === 0 || query.length > 200) {
-      setValidationMessage('Digite um termo de até 200 caracteres.');
+    if (query.length === 0 || query.length > MAX_QUERY) {
+      setValidationMessage(`Digite de 1 a ${MAX_QUERY} caracteres para buscar.`);
       return;
     }
-
     setValidationMessage(null);
-    setSubmittedQuery(query);
+    router.setParams({ query, type });
   };
 
-  return (
-    <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-      <BackButton />
-      <Text accessibilityRole="header" style={styles.heading}>Pesquisar catálogo</Text>
-
-      <View accessibilityRole="tablist" style={styles.tabs}>
-        {(['movie', 'series'] as const).map((contentType) => {
-          const selected = type === contentType;
-          return (
-            <Pressable
-              key={contentType}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => {
-                setType(contentType);
-                setSubmittedQuery('');
-              }}
-              style={[styles.tab, selected && styles.selectedTab]}
-            >
-              <Text style={[styles.tabText, selected && styles.selectedTabText]}>
-                {contentType === 'movie' ? 'Filmes' : 'Séries'}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
-
+  const header = (
+    <View style={styles.header}>
+      <ScreenHeader title="Buscar" />
+      <SegmentedControl
+        accessibilityLabel="Tipo de título"
+        options={[
+          { value: 'movie', label: 'Filmes' },
+          { value: 'series', label: 'Séries' },
+        ]}
+        value={type}
+        onChange={(next) => router.setParams({ type: next, query: submittedQuery || undefined })}
+      />
       <View style={styles.searchRow}>
-        <TextInput
-          accessibilityLabel="Nome do filme ou série"
-          onChangeText={setSearchText}
-          onSubmitEditing={submitSearch}
-          placeholder="Título para pesquisar"
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={styles.input}
-          value={searchText}
-        />
-        <Pressable
-          accessibilityRole="button"
-          onPress={submitSearch}
-          style={styles.submitButton}
-        >
-          <Text style={styles.submitText}>Buscar</Text>
-        </Pressable>
+        <View style={styles.input}>
+          <Input
+            hideLabel
+            label={type === 'movie' ? 'Nome do filme' : 'Nome da série'}
+            value={searchText}
+            onChangeText={(value) => {
+              setSearchText(value);
+              if (validationMessage) setValidationMessage(null);
+            }}
+            onSubmitEditing={submit}
+            error={validationMessage}
+            placeholder={type === 'movie' ? 'Nome do filme' : 'Nome da série'}
+            inputMode="search"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            maxLength={MAX_QUERY}
+          />
+        </View>
+        <Button label="Buscar" fullWidth={false} onPress={submit} />
       </View>
-      {validationMessage ? <Text style={styles.validation}>{validationMessage}</Text> : null}
-
       {submittedQuery.length === 0 ? (
-        <Text style={styles.status}>Pesquise filmes ou séries do catálogo.</Text>
-      ) : results.isPending ? (
-        <View style={styles.statusRow}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.status}>Buscando títulos...</Text>
-        </View>
-      ) : results.isError ? (
-        <View style={styles.statusRow}>
-          <Text style={styles.status}>A pesquisa não está disponível agora.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void results.refetch()}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </Pressable>
-        </View>
-      ) : results.data.length === 0 ? (
-        <Text style={styles.status}>Nenhum título encontrado para essa pesquisa.</Text>
+        <EmptyState
+          title="Busque pelo nome"
+          description={type === 'movie'
+            ? 'Digite o título em português ou o original. Ex.: Duna, Oppenheimer.'
+            : 'Digite o título em português ou o original. Ex.: Ruptura, The Bear.'}
+        />
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.results}
-          horizontal
-          showsHorizontalScrollIndicator={false}
-        >
-          {results.data.map((title) => <TitlePosterCard key={title.id} title={title} />)}
-        </ScrollView>
+        <SectionState
+          loading={results.isPending}
+          skeleton="rows"
+          loadingLabel={`Buscando "${submittedQuery}"`}
+          error={results.isError ? {
+            message: 'A busca não respondeu. Verifique a conexão e tente de novo.',
+            onRetry: () => void results.refetch(),
+            retrying: results.isRefetching,
+          } : null}
+          empty={results.data?.length === 0 ? {
+            title: `Nenhum título para "${submittedQuery}"`,
+            description: `Confira a grafia, busque pelo título original ou troque para ${type === 'movie' ? 'Séries' : 'Filmes'}.`,
+          } : null}
+        />
       )}
-    </ScrollView>
+    </View>
+  );
+
+  const items = submittedQuery.length > 0 && results.data ? results.data : [];
+
+  return (
+    <Screen scroll="none">
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => <MediaTitleRow title={item} />}
+        ListHeaderComponent={header}
+        ListFooterComponent={items.length > 0 ? (
+          <Text variant="caption" tone="secondary" style={styles.footer} accessibilityLiveRegion="polite">
+            {items.length === 1 ? '1 título encontrado.' : `${items.length} títulos encontrados.`}
+          </Text>
+        ) : undefined}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    gap: spacing.medium,
-    padding: spacing.medium,
-    paddingTop: spacing.large,
-    backgroundColor: colors.background,
-  },
-  backButton: {
-    minHeight: dimensions.minimumTouchTarget,
-    alignSelf: 'flex-start',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  backText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  heading: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    fontFamily: fontFamily.bold,
-  },
-  tabs: {
-    flexDirection: 'row',
-    gap: spacing.small,
-  },
-  tab: {
-    minHeight: dimensions.minimumTouchTarget,
-    minWidth: dimensions.posterWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-  },
-  selectedTab: {
-    backgroundColor: colors.brand,
-  },
-  tabText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  selectedTabText: {
-    color: colors.background,
-  },
-  searchRow: {
-    flexDirection: 'row',
-    gap: spacing.small,
-  },
-  input: {
-    flex: 1,
-    minHeight: dimensions.minimumTouchTarget,
-    paddingHorizontal: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  submitButton: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.brand,
-  },
-  submitText: {
-    color: colors.background,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  validation: {
-    color: colors.error,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.medium,
-  },
-  statusRow: {
-    alignItems: 'flex-start',
-    gap: spacing.small,
-  },
-  status: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.regular,
-  },
-  retry: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  retryText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  results: {
-    gap: spacing.medium,
-    paddingEnd: spacing.medium,
-    paddingTop: spacing.small,
-  },
+  header: { gap: spacing.medium, paddingBottom: spacing.medium },
+  searchRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.small },
+  input: { flex: 1 },
+  list: { gap: spacing.medium },
+  footer: { paddingVertical: spacing.medium },
 });

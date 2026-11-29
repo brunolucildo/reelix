@@ -4,9 +4,9 @@ import { Controller, useForm } from 'react-hook-form';
 import { StyleSheet, Text } from 'react-native';
 
 import { ModalDialog } from '@/components/ui/modal-dialog';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { CustomListSummary } from '@/features/lists/api/lists-api';
-import { ListInput } from '@/features/lists/components/list-input';
+import { Input } from '@/components/ui/input';
 import { listsStyles } from '@/features/lists/components/lists-styles';
 import type { ListDialogController } from '@/features/lists/hooks/use-list-dialog';
 import type { ListMutations } from '@/features/lists/hooks/use-list-mutations';
@@ -65,8 +65,8 @@ export function ListDialog({ dialog, mutations, onListSaved, onListDeleted }: Pr
         />
       ) : state.kind === 'menu' ? (
         <>
-          <PrimaryButton label="Editar lista" variant="secondary" onPress={() => dialog.openForm(state.list)} />
-          <PrimaryButton label="Excluir lista" variant="secondary" onPress={() => dialog.openDelete(state.list)} />
+          <Button label="Editar lista" variant="secondary" onPress={() => dialog.openForm(state.list)} />
+          <Button label="Excluir lista" variant="secondary" onPress={() => dialog.openDelete(state.list)} />
         </>
       ) : state.kind === 'delete' ? (
         <>
@@ -74,8 +74,8 @@ export function ListDialog({ dialog, mutations, onListSaved, onListDeleted }: Pr
           <Text style={listsStyles.muted}>
             Apenas a lista e seus vínculos serão removidos. Filmes e séries do catálogo, Favoritos e Watchlist não serão alterados.
           </Text>
-          <PrimaryButton label="Confirmar exclusão" loading={busy} onPress={() => void confirmDelete(state.list)} />
-          <PrimaryButton label="Cancelar" disabled={busy} variant="secondary" onPress={dialog.close} />
+          <Button label="Confirmar exclusão" loading={busy} onPress={() => void confirmDelete(state.list)} />
+          <Button label="Cancelar" disabled={busy} variant="secondary" onPress={dialog.close} />
         </>
       ) : null}
     </ModalDialog>
@@ -103,8 +103,9 @@ function ListForm({ editing, busy, onSubmit, onCancel }: FormProps) {
         control={form.control}
         name="name"
         render={({ field }) => (
-          <ListInput
-            accessibilityLabel="Nome da lista"
+          <Input
+            hideLabel
+            label="Nome da lista"
             editable={!busy}
             onBlur={field.onBlur}
             onChangeText={field.onChange}
@@ -117,8 +118,9 @@ function ListForm({ editing, busy, onSubmit, onCancel }: FormProps) {
         control={form.control}
         name="description"
         render={({ field }) => (
-          <ListInput
-            accessibilityLabel="Descrição da lista"
+          <Input
+            hideLabel
+            label="Descrição da lista"
             editable={!busy}
             multiline
             onBlur={field.onBlur}
@@ -129,12 +131,12 @@ function ListForm({ editing, busy, onSubmit, onCancel }: FormProps) {
         )}
       />
       {message ? <Text accessibilityRole="alert" style={styles.validation}>{message}</Text> : null}
-      <PrimaryButton
+      <Button
         label={editing ? 'Salvar alterações' : 'Criar lista'}
         loading={busy}
         onPress={() => void form.handleSubmit(onSubmit)()}
       />
-      <PrimaryButton label="Cancelar" disabled={busy} variant="secondary" onPress={onCancel} />
+      <Button label="Cancelar" disabled={busy} variant="secondary" onPress={onCancel} />
     </>
   );
 }

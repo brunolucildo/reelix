@@ -83,52 +83,58 @@ public sealed class SocialPersistenceModelTests
         Assert.Contains("ILIKE", discoveryQuery.ToQueryString(), StringComparison.Ordinal);
     }
 
-    [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task ActivityQueries_RequireFriendshipConsentAndPublicRatings(bool filterAuthor)
+    /// <summary>
+    /// The feed reads each source from per-account consent windows joined in SQL (spec 0016): the
+    /// consent itself is decided by <c>SharingWindow</c> (tested without a database) and the
+    /// friendship by the friend directory; ratings stay limited to public ones.
+    /// </summary>
+    [Fact]
+    public async Task ActivityQueries_JoinTheConsentWindowsAndKeepOnlyPublicRatings()
     {
         var commands = new CaptureCommandsInterceptor();
         using var context = new ReelixDbContext(new DbContextOptionsBuilder<ReelixDbContext>()
             .UseNpgsql("Host=localhost;Database=reelix_test;Username=test;Password=test")
             .AddInterceptors(new SuppressConnectionInterceptor(), commands)
             .Options);
-        var repository = new SocialRepository(context, FixedTimeProvider.AtDefault());
+        Reelix.Application.Common.ActivityWindow[] windows = [new(Guid.NewGuid(), FixedTimeProvider.DefaultNow)];
 
-        var result = await repository.GetActivityPageAsync(
-            Guid.NewGuid(), null, 20, CancellationToken.None, filterAuthor ? Guid.NewGuid() : null);
+        Assert.Empty(await new FriendDirectory(context).GetAcceptedFriendIdsAsync(Guid.NewGuid(), CancellationToken.None));
+        Assert.Empty(await new Reelix.Infrastructure.Persistence.Tracking.TrackingActivityReader(context)
+            .GetActivitiesAsync(windows, null, 21, CancellationToken.None));
+        Assert.Empty(await new Reelix.Infrastructure.Persistence.Ratings.RatingActivityReader(context)
+            .GetActivitiesAsync(windows, null, 21, CancellationToken.None));
 
-        Assert.Empty(result);
-        var query = commands.Commands[0];
-        Assert.Contains("'Accepted'", query);
-        Assert.Contains("watch_history_shared_with_friends", query);
-        Assert.Contains("ratings_shared_with_friends", query);
-        Assert.Contains("ratings_shared_with_friends_since", query);
-        Assert.Contains("audience = 'public'", query);
-        if (filterAuthor) Assert.Contains("actorAccountId", query);
+        Assert.Contains("'Accepted'", commands.Commands[0]);
+        Assert.Contains("unnest", commands.Commands[1]);
+        Assert.Contains("record.created_at >= shared.since", commands.Commands[1]);
+        Assert.Contains("unnest", commands.Commands[2]);
+        Assert.Contains("rating.updated_at >= shared.since", commands.Commands[2]);
+        Assert.Contains("audience = 'public'", commands.Commands[2]);
     }
 
+    /// <summary>
+    /// Who may see a profile is decided by <c>ProfileDiscovery</c> (spec 0016); the queries behind it
+    /// read the discovery flags and the relationship of the pair in either order.
+    /// </summary>
     [Fact]
-    public async Task ProfileQueries_RequirePublicDiscoveryOrAnActiveRelationship()
+    public async Task ProfileQueries_ReadDiscoveryAndThePairInEitherOrder()
     {
         var commands = new CaptureCommandsInterceptor();
         using var context = new ReelixDbContext(new DbContextOptionsBuilder<ReelixDbContext>()
             .UseNpgsql("Host=localhost;Database=reelix_test;Username=test;Password=test")
             .AddInterceptors(new SuppressConnectionInterceptor(), commands)
             .Options);
-        var repository = new SocialRepository(context, FixedTimeProvider.AtDefault());
 
-        var result = await repository.GetFriendProfileAsync(Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+        Assert.Empty(await new Reelix.Infrastructure.Persistence.Users.UserProfileDirectory(context)
+            .SearchDiscoverableAsync(Guid.NewGuid(), "na", 5, CancellationToken.None));
+        Assert.Empty(await new FriendRelationshipStore(context)
+            .GetWithAsync(Guid.NewGuid(), [Guid.NewGuid()], CancellationToken.None));
 
-        Assert.Null(result);
-        Assert.Equal(2, commands.Commands.Count);
-        var query = commands.Commands[1];
-        Assert.Contains("profile_is_public", query);
-        Assert.Contains("is_discoverable", query);
-        Assert.Contains("'Accepted'", query);
-        Assert.Contains("'Pending'", query);
-        Assert.Contains("first_account_id", query);
-        Assert.Contains("second_account_id", query);
+        Assert.Contains("profile_is_public", commands.Commands[0]);
+        Assert.Contains("is_discoverable", commands.Commands[0]);
+        Assert.Contains("ILIKE", commands.Commands[0]);
+        Assert.Contains("first_account_id", commands.Commands[1]);
+        Assert.Contains("second_account_id", commands.Commands[1]);
     }
 
     [Fact]

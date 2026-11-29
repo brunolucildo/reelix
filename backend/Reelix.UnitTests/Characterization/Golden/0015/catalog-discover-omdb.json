@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_discovery_not_supported",
+    "title": "A descoberta não está disponível para este provedor de catálogo.",
+    "status": 400,
+    "code": "catalog_discovery_not_supported"
+  },
+  "providerCalls": []
+}

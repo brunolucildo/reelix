@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{movieRecord}",
+        "type": "movie",
+        "targetId": "{movie}",
+        "seriesId": null,
+        "watchedAt": "2030-06-15T10:20:30+00:00",
+        "provider": "tmdb",
+        "externalId": "930001",
+        "seriesExternalId": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 1,
+    "totalCount": 1
+  }
+}

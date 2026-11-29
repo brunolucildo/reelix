@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { AuthScreen } from '@/features/auth/components/auth-screen';
-import { BackButton } from '@/components/navigation/back-button';
-import { LoadingState } from '@/components/ui/loading-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { LoadingState, Screen } from '@/components/ui';
 import { EpisodeRegistrationSection } from '@/features/tracking/components/episode-registration-section';
 import { MovieRegistrationSection } from '@/features/tracking/components/movie-registration-section';
 import { TrackedSeriesListSection } from '@/features/tracking/components/tracked-series-list-section';
@@ -28,11 +27,8 @@ export default function TrackingScreen() {
   };
 
   return (
-    <AuthScreen
-      title="Seu acompanhamento"
-      subtitle="Veja seu histórico de visualização e os episódios que você já assistiu."
-    >
-      <BackButton />
+    <Screen gap="large">
+      <ScreenHeader title="Registrar e histórico" subtitle="Marque o que você viu e corrija datas do histórico." back />
       <MovieRegistrationSection actions={actions} onStart={clearConfirmation} onSaved={movieSaved} />
       <EpisodeRegistrationSection actions={actions} onStart={clearConfirmation} onSaved={episodeSaved} />
       <View style={styles.section}>
@@ -54,6 +50,6 @@ export default function TrackingScreen() {
         }}
       />
       <TrackedSeriesListSection page={seriesPage} onPageChange={setSeriesPage} />
-    </AuthScreen>
+    </Screen>
   );
 }

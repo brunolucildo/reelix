@@ -8,10 +8,11 @@ import {
 } from '@expo-google-fonts/sora';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 
+import { LoadingState } from '@/components/ui/loading-state';
 import { SESSION_EXPIRED_MESSAGE } from '@/lib/api-error';
 import { createQueryClient } from '@/lib/query/create-query-client';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@/lib/query/unauthorized-listener';
 import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
 import { ToastProvider, useToast } from '@/providers/toast-provider';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
@@ -56,10 +57,7 @@ function RootNavigator() {
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={styles.loadingText}>Carregando sua sessão...</Text>
-      </View>
+      <LoadingState variant="fullscreen" label="Carregando sua sessão" />
     );
   }
 
@@ -92,13 +90,10 @@ function RootNavigator() {
         <Stack.Screen name="forgot-password" />
       </Stack.Protected>
       <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="home" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="lists" />
+        <Stack.Screen name="edit-profile" />
         <Stack.Screen name="tracking" />
-        <Stack.Screen name="search" />
-        <Stack.Screen name="social" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="gamification" />
         <Stack.Screen name="settings" />
@@ -124,9 +119,7 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-      </View>
+      <LoadingState variant="fullscreen" label="Carregando" hideLabel />
     );
   }
 
@@ -161,13 +154,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.small,
-    padding: 28,
+    padding: spacing.large,
     backgroundColor: colors.background,
-  },
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
   },
   errorTitle: {
     color: colors.textPrimary,
@@ -182,7 +170,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retry: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
     paddingHorizontal: spacing.medium,
   },

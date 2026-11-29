@@ -1,18 +1,13 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { Pager } from '@/components/ui/pager';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { SmallButton } from '@/components/ui/small-button';
-import { ListActionButton } from '@/features/lists/components/list-action-button';
+import { SectionState } from '@/components/feedback/section-state';
+import { Button, Icon, IconAction, Pagination, SectionHeader, Text } from '@/components/ui';
 import { listsStyles as shared } from '@/features/lists/components/lists-styles';
-import { ReferenceCarousel } from '@/features/lists/components/reference-carousel';
+import { ReferenceList } from '@/features/lists/components/reference-list';
 import type { ListDialogController } from '@/features/lists/hooks/use-list-dialog';
 import type { ListMutations } from '@/features/lists/hooks/use-list-mutations';
 import type { ListsScreenState } from '@/features/lists/hooks/use-lists-screen';
-import AddListIcon from '@/assets/brand/navigation-icons/list-add.svg';
-import ArrowDownIcon from '@/assets/brand/navigation-icons/arrow-down.svg';
-import ArrowUpIcon from '@/assets/brand/navigation-icons/arrow-up.svg';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, spacing } from '@/theme/tokens';
 
 type Props = {
   screen: ListsScreenState;
@@ -20,183 +15,127 @@ type Props = {
   dialog: ListDialogController;
 };
 
-/** "Minhas listas" tab: private lists rail; the selected list expands with its titles. */
+/** Listas: the caller's private lists as rows; the selected one shows its titles below. */
 export function CustomListsSection({ screen, mutations, dialog }: Props) {
-  const { width } = useWindowDimensions();
-  const cardWidth = Math.min(dimensions.drawerWidth, width - spacing.medium * 2);
-  const { customLists, selectedList, activeListId, listPage, page, titleDetails } = screen;
+  const { customLists, selectedList, activeListId, listPage, titleDetails } = screen;
   const lists = customLists.data?.items ?? [];
   const visibleLists = selectedList.data && !lists.some((list) => list.id === selectedList.data.list.id)
     ? [selectedList.data.list, ...lists]
     : lists;
   const selectedData = selectedList.data;
 
-  const listContents = (
-    <View style={styles.contents}>
-      {selectedList.isPending ? <ActivityIndicator color={colors.brand} /> : null}
-      {selectedList.isError ? (
-        <PrimaryButton label="Tentar novamente" onPress={() => void selectedList.refetch()} variant="secondary" />
-      ) : null}
-      {selectedData?.titles.items.length === 0 ? (
-        <Text style={shared.muted}>Esta lista ainda não tem títulos. Use a busca para adicionar.</Text>
-      ) : null}
-      <ReferenceCarousel
-        references={selectedData?.titles.items ?? []}
-        details={titleDetails}
-        scrollKey={`${activeListId}-${page}`}
-        accessibilityLabel="Conteúdos da lista privada"
-        nested
-        onRemove={(reference) => {
-          if (activeListId) void mutations.removeFromList(activeListId, reference.titleId);
-        }}
-        renderExtra={(reference) => (
-          <View style={styles.orderActions}>
-            <ListActionButton
-              Icon={ArrowUpIcon}
-              disabled={reference.position === 0}
-              label="Mover para cima"
-              onPress={() => {
-                if (activeListId) void mutations.moveInList(activeListId, reference.titleId, -1);
-              }}
-            />
-            <ListActionButton
-              Icon={ArrowDownIcon}
-              disabled={reference.position === (selectedData?.list.totalCount ?? 0) - 1}
-              label="Mover para baixo"
-              onPress={() => {
-                if (activeListId) void mutations.moveInList(activeListId, reference.titleId, 1);
-              }}
-            />
-          </View>
-        )}
-      />
-      {selectedData ? (
-        <Pager
-          page={selectedData.titles.page}
-          pageSize={selectedData.titles.pageSize}
-          totalCount={selectedData.titles.totalCount}
-          onChange={screen.setPage}
-        />
-      ) : null}
-    </View>
-  );
-
   return (
     <View style={shared.section}>
-      <View style={styles.header}>
-        <Text style={shared.sectionTitle}>Listas privadas</Text>
-        <Pressable
-          accessibilityLabel="Adicionar nova lista"
-          accessibilityRole="button"
-          onPress={() => dialog.openForm(null)}
-          style={styles.iconButton}
-        >
-          <AddListIcon width={dimensions.iconSize} height={dimensions.iconSize} />
-        </Pressable>
-      </View>
-      {customLists.isPending ? <ActivityIndicator color={colors.brand} /> : null}
-      {customLists.isError ? (
-        <PrimaryButton label="Tentar novamente" onPress={() => void customLists.refetch()} variant="secondary" />
-      ) : null}
-      {visibleLists.length === 0 && customLists.data && listPage === 1 ? (
-        <Text style={shared.muted}>Você ainda não criou listas.</Text>
-      ) : null}
-      <ScrollView
-        key={listPage}
-        accessibilityLabel="Listas privadas"
-        horizontal
-        nestedScrollEnabled
-        directionalLockEnabled
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={shared.horizontalCards}
+      <Button label="Nova lista" variant="secondary" icon="list-add" onPress={() => dialog.openForm(null)} />
+      <SectionState
+        loading={customLists.isPending}
+        skeleton="rows"
+        loadingLabel="Carregando suas listas"
+        error={customLists.isError ? {
+          message: 'Não deu para carregar suas listas. Tente de novo.',
+          onRetry: () => void customLists.refetch(),
+          retrying: customLists.isRefetching,
+        } : null}
+        empty={visibleLists.length === 0 && listPage === 1 ? {
+          title: 'Nenhuma lista ainda',
+          description: 'Crie uma lista para juntar títulos por tema, como "Para o fim de semana".',
+          action: { label: 'Criar lista', onPress: () => dialog.openForm(null) },
+        } : null}
       >
-        {visibleLists.map((summary) => {
-          const list = summary.id === activeListId && selectedData ? selectedData.list : summary;
-          const isActive = list.id === activeListId;
-          return (
-            <View key={list.id} style={[styles.card, { width: cardWidth }]}>
-              <View style={styles.header}>
+        <View accessibilityRole="radiogroup" accessibilityLabel="Suas listas">
+          {visibleLists.map((summary) => {
+            const list = summary.id === activeListId && selectedData ? selectedData.list : summary;
+            const isActive = list.id === activeListId;
+            const count = list.totalCount === 1 ? '1 título' : `${list.totalCount} títulos`;
+            return (
+              <View key={list.id} style={[styles.row, isActive && styles.active]}>
                 <Pressable
-                  accessibilityLabel={`Abrir lista ${list.name}`}
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: isActive, expanded: isActive }}
+                  accessibilityRole="radio"
+                  accessibilityLabel={`${list.name}, ${count}, privada`}
+                  accessibilityState={{ selected: isActive }}
                   onPress={() => screen.selectList(list.id)}
-                  style={[styles.select, isActive ? styles.selected : null]}
+                  style={styles.select}
                 >
-                  <View style={shared.titleCopy}>
-                    <Text style={styles.itemTitle}>{list.name}</Text>
-                    <Text style={shared.muted}>{list.totalCount} filmes e séries · privada</Text>
-                    {list.description ? <Text style={shared.muted}>{list.description}</Text> : null}
-                  </View>
+                  <Text variant="body" weight={isActive ? 'semiBold' : 'medium'}>{list.name}</Text>
+                  <Text variant="caption" tone="secondary" numeric>{count}, privada</Text>
+                  {list.description ? <Text variant="caption" tone="secondary" numberOfLines={2}>{list.description}</Text> : null}
                 </Pressable>
-                <SmallButton
-                  label="..."
-                  accessibilityLabel={`Opções da lista ${list.name}`}
-                  onPress={() => dialog.openMenu(list)}
-                  iconOnly
-                />
+                <IconAction label={`Opções da lista ${list.name}`} onPress={() => dialog.openMenu(list)}>
+                  <Icon name="more" />
+                </IconAction>
               </View>
-              {isActive ? listContents : null}
-            </View>
-          );
-        })}
-      </ScrollView>
-      {customLists.data ? (
-        <Pager
-          page={listPage}
-          pageSize={customLists.data.pageSize}
-          totalCount={customLists.data.totalCount}
-          onChange={screen.changeListPage}
-        />
+            );
+          })}
+          {customLists.data ? (
+            <Pagination page={listPage} pageSize={customLists.data.pageSize} totalCount={customLists.data.totalCount} onChange={screen.changeListPage} />
+          ) : null}
+        </View>
+      </SectionState>
+
+      {activeListId ? (
+        <View style={shared.section}>
+          <SectionHeader title={selectedData ? `Títulos de ${selectedData.list.name}` : 'Títulos da lista'} />
+          <SectionState
+            loading={selectedList.isPending}
+            skeleton="rows"
+            loadingLabel="Carregando os títulos da lista"
+            error={selectedList.isError ? {
+              message: 'Não deu para carregar os títulos da lista. Tente de novo.',
+              onRetry: () => void selectedList.refetch(),
+              retrying: selectedList.isRefetching,
+            } : null}
+            empty={selectedData?.titles.items.length === 0 ? {
+              title: 'Esta lista está vazia',
+              description: 'Busque um título abaixo e adicione à lista.',
+            } : null}
+          >
+            <ReferenceList
+              references={selectedData?.titles.items ?? []}
+              details={titleDetails}
+              collectionName={selectedData?.list.name ?? 'a lista'}
+              onRemove={(reference) => void mutations.removeFromList(activeListId, reference.titleId)}
+              renderExtra={(reference) => (
+                <>
+                  <Button
+                    label="Subir"
+                    variant="quiet"
+                    size="sm"
+                    icon="arrow-up"
+                    disabled={reference.position === 0}
+                    accessibilityLabel="Mover para cima na lista"
+                    onPress={() => void mutations.moveInList(activeListId, reference.titleId, -1)}
+                  />
+                  <Button
+                    label="Descer"
+                    variant="quiet"
+                    size="sm"
+                    icon="arrow-down"
+                    disabled={reference.position === (selectedData?.list.totalCount ?? 0) - 1}
+                    accessibilityLabel="Mover para baixo na lista"
+                    onPress={() => void mutations.moveInList(activeListId, reference.titleId, 1)}
+                  />
+                </>
+              )}
+            />
+            {selectedData ? (
+              <Pagination page={selectedData.titles.page} pageSize={selectedData.titles.pageSize} totalCount={selectedData.titles.totalCount} onChange={screen.setPage} />
+            ) : null}
+          </SectionState>
+        </View>
       ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
     gap: spacing.small,
+    paddingVertical: spacing.small,
+    borderBottomWidth: borderWidths.thin,
+    borderBottomColor: colors.border,
   },
-  contents: { gap: spacing.small },
-  card: {
-    gap: spacing.small,
-    borderRadius: radii.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing.small,
-    backgroundColor: colors.surface,
-  },
-  iconButton: {
-    minWidth: dimensions.minimumTouchTarget,
-    minHeight: dimensions.minimumTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.small,
-    backgroundColor: colors.surfaceElevated,
-  },
-  select: {
-    flex: 1,
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: radii.small,
-    padding: spacing.small,
-  },
-  selected: {
-    borderWidth: 1,
-    borderColor: colors.brandSecondary,
-    backgroundColor: colors.brandSurface,
-  },
-  itemTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.semiBold,
-  },
-  orderActions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.extraSmall,
-  },
+  active: { backgroundColor: colors.brandSurface },
+  select: { flex: 1, minHeight: dimensions.minimumTouchTarget, justifyContent: 'center', gap: spacing.extraSmall / 2, paddingHorizontal: spacing.small },
 });

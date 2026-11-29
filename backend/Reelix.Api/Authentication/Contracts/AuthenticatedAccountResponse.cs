@@ -13,6 +13,6 @@ public sealed record AuthenticatedAccountResponse(
     string? Email,
     DateTimeOffset CreatedAt)
 {
-    public static AuthenticatedAccountResponse From(AuthenticatedAccount account) =>
+    public static AuthenticatedAccountResponse From(GetAuthenticatedAccountResult account) =>
         new(account.Id, account.Email, account.CreatedAt);
 }

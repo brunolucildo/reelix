@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{ana-episode}",
+        "targetId": "{episode}",
+        "targetType": "episode",
+        "seriesId": "{series}",
+        "authorName": "Ana",
+        "content": "Episódio ótimo.",
+        "containsSpoiler": false,
+        "possibleSpoiler": false,
+        "audience": "public",
+        "moderationStatus": "published",
+        "isOwn": false,
+        "createdAt": "2030-06-15T10:24:30+00:00",
+        "updatedAt": "2030-06-15T10:24:30+00:00",
+        "authorAvatarKey": "noir"
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 1
+  }
+}

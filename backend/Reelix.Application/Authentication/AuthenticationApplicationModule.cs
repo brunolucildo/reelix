@@ -6,7 +6,7 @@ public static class AuthenticationApplicationModule
 {
     public static IServiceCollection AddAuthenticationApplication(this IServiceCollection services)
     {
-        services.AddScoped<GetAuthenticatedAccount>();
+        services.AddScoped<GetAuthenticatedAccountUseCase>();
         return services;
     }
 }

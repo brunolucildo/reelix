@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Preferências de onboarding inválidas.",
+    "status": 400,
+    "detail": "Selecione no máximo 20 gêneros de séries, sem repetições."
+  }
+}

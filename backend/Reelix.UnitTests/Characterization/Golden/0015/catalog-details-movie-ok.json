@@ -1,0 +1,24 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+    "provider": "tmdb",
+    "externalId": "603",
+    "contentType": "movie",
+    "title": "Matrix",
+    "originalTitle": "The Matrix",
+    "overview": null,
+    "genres": [
+      "Ação"
+    ],
+    "releaseDate": "1999-03-31",
+    "originalLanguage": null,
+    "runtimeMinutes": 136,
+    "posterUrl": "https://image.tmdb.org/t/p/w500/p.jpg",
+    "backdropUrl": null
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/movie/603?language=pt-BR"
+  ]
+}

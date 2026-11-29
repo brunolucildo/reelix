@@ -117,21 +117,26 @@ public sealed class CursorCodecTests
     {
         SocialCursor? received = null;
         var items = Enumerable.Range(0, 21)
-            .Select(index => new FriendItem(
+            .Select(index => new RelationshipView(
                 index == 19 ? CursorId : Guid.NewGuid(),
                 Guid.NewGuid(),
-                "Amigo",
+                Reelix.Domain.Social.FriendRelationshipStatus.Accepted,
+                Guid.NewGuid(),
+                Moment,
                 index == 19 ? Moment : Moment.AddDays(-index - 1)))
             .ToArray();
-        var repository = StubRepository<ISocialRepository>.Create((method, args) =>
+        var relationships = StubRepository<IFriendRelationshipReader>.Create((method, args) =>
         {
-            Assert.Equal(nameof(ISocialRepository.GetFriendsPageAsync), method.Name);
+            Assert.Equal(nameof(IFriendRelationshipReader.GetFriendsPageAsync), method.Name);
             received = (SocialCursor?)args![1];
-            return Task.FromResult<IReadOnlyList<FriendItem>>(items);
+            return Task.FromResult<IReadOnlyList<RelationshipView>>(items);
         });
-        var service = new SocialService(new KnownAccounts(), repository, FixedTimeProvider.AtDefault());
+        var profiles = StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((_, _) =>
+            Task.FromResult<IReadOnlyDictionary<Guid, Reelix.Application.Users.ProfileCard>>(
+                new Dictionary<Guid, Reelix.Application.Users.ProfileCard>()));
+        var useCase = new GetFriendsUseCase(new KnownAccounts(), relationships, profiles);
 
-        var page = await service.GetFriendsAsync(Guid.NewGuid(), SocialGolden, CancellationToken.None);
+        var page = (await useCase.ExecuteAsync(new GetFriendsQuery(Guid.NewGuid(), SocialGolden), CancellationToken.None)).Friends;
 
         Assert.Equal(new SocialCursor(Moment, CursorId), received);
         Assert.Equal(SocialGolden, page.NextCursor);
@@ -143,13 +148,13 @@ public sealed class CursorCodecTests
     [InlineData("bnVsbA")]
     public async Task SocialFeed_RejectsAnInvalidCursorWithTheFeedMessage(string cursor)
     {
-        var service = new SocialService(
+        var useCase = new GetFriendsUseCase(
             new KnownAccounts(),
-            StubRepository<ISocialRepository>.Create((method, _) => throw new NotSupportedException(method.Name)),
-            FixedTimeProvider.AtDefault());
+            StubRepository<IFriendRelationshipReader>.Create((method, _) => throw new NotSupportedException(method.Name)),
+            StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((method, _) => throw new NotSupportedException(method.Name)));
 
         var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
-            service.GetFriendsAsync(Guid.NewGuid(), cursor, CancellationToken.None));
+            useCase.ExecuteAsync(new GetFriendsQuery(Guid.NewGuid(), cursor), CancellationToken.None));
 
         Assert.Equal("encodedCursor", exception.ParamName);
         Assert.Equal(

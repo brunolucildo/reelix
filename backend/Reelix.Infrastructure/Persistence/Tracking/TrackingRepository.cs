@@ -1,14 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
-using Reelix.Application.Catalog;
 using Reelix.Application.Tracking;
-using Reelix.Domain.Catalog;
 using Reelix.Domain.Tracking;
 
 namespace Reelix.Infrastructure.Persistence.Tracking;
 
+/// <summary>The <c>tracking_records</c> of an account; catalog data is read by the use cases through the Catalog ports.</summary>
 public sealed class TrackingRepository(ReelixDbContext dbContext, TimeProvider clock) :
-    ITrackingRepository,
+    ITrackingRecordReader,
+    ITrackingRecordWriter,
     IEpisodeTrackingLookup
 {
     public Task<bool> IsEpisodeTrackedAsync(
@@ -21,29 +21,6 @@ public sealed class TrackingRepository(ReelixDbContext dbContext, TimeProvider c
                 record.TargetId == episodeId &&
                 record.ItemType == TrackingItemType.Episode,
             cancellationToken);
-
-    public Task<bool> CatalogReferenceExistsAsync(
-        Guid id,
-        CatalogReferenceType type,
-        CancellationToken cancellationToken) =>
-        dbContext.Set<ExternalCatalogReference>()
-            .AnyAsync(
-                reference =>
-                    reference.Id == id &&
-                    reference.ContentType == type.ToString().ToLowerInvariant(),
-                cancellationToken);
-
-    public Task<string?> GetSeriesExternalIdAsync(
-        Guid seriesId,
-        CatalogProvider provider,
-        CancellationToken cancellationToken) =>
-        dbContext.Set<ExternalCatalogReference>()
-            .Where(reference =>
-                reference.Id == seriesId &&
-                reference.ContentType == "series" &&
-                reference.Provider == provider.ToString().ToLowerInvariant())
-            .Select(reference => reference.ExternalId)
-            .SingleOrDefaultAsync(cancellationToken);
 
     public Task<TrackingRecord?> GetAsync(
         Guid accountId,
@@ -125,47 +102,13 @@ public sealed class TrackingRepository(ReelixDbContext dbContext, TimeProvider c
         var ordered = order == TrackingHistoryOrder.OldestFirst
             ? query.OrderBy(record => record.WatchedAt).ThenBy(record => record.Id)
             : query.OrderByDescending(record => record.WatchedAt).ThenByDescending(record => record.Id);
-        var items = await ordered
+        var records = await ordered
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(record => new TrackingHistoryEntry(
-                record.Id,
-                record.ItemType,
-                record.TargetId,
-                record.SeriesId,
-                record.WatchedAt))
             .ToListAsync(cancellationToken);
+        var items = records.Select(TrackingHistoryEntry.From).ToArray();
 
-        var referenceIds = items
-            .SelectMany(item => item.SeriesId is { } seriesId
-                ? new[] { item.TargetId, seriesId }
-                : new[] { item.TargetId })
-            .Distinct()
-            .ToArray();
-        var references = await dbContext.ExternalCatalogReferences.AsNoTracking()
-            .Where(reference => referenceIds.Contains(reference.Id))
-            .ToDictionaryAsync(reference => reference.Id, cancellationToken);
-        var enrichedItems = items.Select(item =>
-        {
-            references.TryGetValue(item.TargetId, out var targetReference);
-            ExternalCatalogReference? seriesReference = null;
-            if (item.SeriesId is { } seriesId)
-            {
-                references.TryGetValue(seriesId, out seriesReference);
-            }
-
-            var titleReference = item.Type == TrackingItemType.Movie
-                ? targetReference
-                : seriesReference;
-            return item with
-            {
-                Provider = titleReference?.Provider,
-                ExternalId = item.Type == TrackingItemType.Movie ? targetReference?.ExternalId : null,
-                SeriesExternalId = seriesReference?.ExternalId,
-            };
-        }).ToArray();
-
-        return new TrackingPage<TrackingHistoryEntry>(enrichedItems, page, pageSize, totalCount);
+        return new TrackingPage<TrackingHistoryEntry>(items, page, pageSize, totalCount);
     }
 
     public async Task<TrackingPage<TrackedSeries>> GetSeriesAsync(
@@ -202,37 +145,7 @@ public sealed class TrackingRepository(ReelixDbContext dbContext, TimeProvider c
                 null, null, group.LatestEpisodeId, null))
             .ToListAsync(cancellationToken);
 
-        var seriesIds = items.Select(item => item.SeriesId).ToArray();
-        var references = await dbContext.ExternalCatalogReferences.AsNoTracking()
-            .Where(reference => seriesIds.Contains(reference.Id))
-            .ToDictionaryAsync(reference => reference.Id, cancellationToken);
-        var enriched = new List<TrackedSeries>(items.Count);
-        foreach (var item in items)
-        {
-            if (!references.TryGetValue(item.SeriesId, out var reference))
-            {
-                enriched.Add(item);
-                continue;
-            }
-
-            var prefix = reference.ExternalId + ":";
-            var seasonIds = await dbContext.ExternalCatalogReferences.AsNoTracking()
-                .Where(season => season.Provider == reference.Provider &&
-                    season.ContentType == "season" && season.ExternalId.StartsWith(prefix))
-                .Select(season => season.ExternalId)
-                .ToArrayAsync(cancellationToken);
-            var seasonNumbers = seasonIds.Select(id => int.TryParse(id[prefix.Length..], out var number)
-                    ? (int?)number : null)
-                .Where(number => number >= 0).Select(number => number!.Value).Distinct().Order().ToArray();
-            enriched.Add(item with
-            {
-                Provider = reference.Provider,
-                ExternalId = reference.ExternalId,
-                KnownSeasonNumbers = seasonNumbers,
-            });
-        }
-
-        return new TrackingPage<TrackedSeries>(enriched, page, pageSize, totalCount);
+        return new TrackingPage<TrackedSeries>(items, page, pageSize, totalCount);
     }
 
     public Task<int> GetWatchedEpisodeCountAsync(

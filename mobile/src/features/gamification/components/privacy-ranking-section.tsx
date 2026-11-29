@@ -1,11 +1,13 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { ToggleRow } from '@/components/ui/toggle-row';
+import { SectionState } from '@/components/feedback/section-state';
+import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/ui/section-header';
+import { Switch } from '@/components/ui/switch';
 import type { GamificationDashboard } from '@/features/gamification/api/gamification-api';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import type { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 type Screen = ReturnType<typeof useGamificationScreen>;
 
@@ -19,9 +21,9 @@ type Props = {
 export function PrivacyRankingSection({ preferences, mutation, ranking }: Props) {
   return (
     <View style={shared.section}>
-      <Text style={shared.sectionTitle}>Privacidade e ranking</Text>
-      <ToggleRow
-        label="Exibir badges no perfil"
+      <SectionHeader title="Privacidade e ranking" />
+      <Switch
+        label="Mostrar conquistas no perfil"
         description="Compartilha somente conquistas obtidas, nunca seu histórico."
         value={preferences.badgesPublic}
         disabled={mutation.isPending}
@@ -30,7 +32,7 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
           rankingEnabled: preferences.rankingEnabled,
         })}
       />
-      <ToggleRow
+      <Switch
         label="Participar do ranking entre amigos"
         description="Ranking mensal de filmes distintos assistidos. A participação é opcional."
         value={preferences.rankingEnabled}
@@ -43,13 +45,12 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
       {preferences.rankingEnabled ? (
         <View style={styles.ranking}>
           <Text style={styles.rankingTitle}>Filmes assistidos no mês</Text>
-          {ranking.isPending ? (
-            <ActivityIndicator color={colors.brand} />
-          ) : ranking.isError ? (
-            <PrimaryButton
-              label="Tentar novamente"
-              onPress={() => void ranking.refetch()}
-              variant="secondary"
+          {ranking.isPending || ranking.isError ? (
+            <SectionState
+              loading={ranking.isPending}
+              loadingLabel="Carregando ranking"
+              skeleton="rows"
+              error={ranking.isError ? { message: 'Não foi possível carregar o ranking.', onRetry: () => void ranking.refetch(), retrying: ranking.isFetching } : null}
             />
           ) : (
             <>
@@ -59,13 +60,13 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
               {ranking.data.pages.flatMap((page) => page.items).map((entry) => (
                 <View key={entry.accountId} style={styles.rankingRow}>
                   <Text style={styles.rankingName}>
-                    {entry.position}. {entry.displayName}
+                    {entry.position}º {entry.displayName}
                   </Text>
-                  <Text style={styles.rankingCount}>{entry.moviesWatched}</Text>
+                  <Text style={styles.rankingCount}>{entry.moviesWatched === 1 ? '1 filme' : `${entry.moviesWatched} filmes`}</Text>
                 </View>
               ))}
               {ranking.hasNextPage ? (
-                <PrimaryButton
+                <Button
                   label="Carregar mais"
                   loading={ranking.isFetchingNextPage}
                   onPress={() => void ranking.fetchNextPage()}
@@ -95,11 +96,11 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
   },
   rankingRow: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidths.thin,
     borderBottomColor: colors.border,
   },
   rankingName: {
@@ -109,7 +110,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.medium,
   },
   rankingCount: {
-    color: colors.brandSecondary,
+    color: colors.textPrimary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.bold,
   },

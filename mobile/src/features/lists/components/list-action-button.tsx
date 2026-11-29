@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { SvgProps } from 'react-native-svg';
 
 import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
-import { colors, dimensions, radii, spacing } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, opacities, radii, spacing } from '@/theme/tokens';
 
 type Props = {
   Icon: ComponentType<SvgProps>;
@@ -46,12 +46,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.small,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     backgroundColor: colors.surfaceElevated,
   },
   selected: {
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.brandSecondary,
     backgroundColor: colors.brandSurface,
   },
@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
     borderRadius: radii.pill,
     backgroundColor: colors.surface,
   },
-  pressed: { opacity: 0.75 },
-  disabled: { opacity: 0.55 },
+  pressed: { opacity: opacities.pressed },
+  disabled: { opacity: opacities.disabled },
 });

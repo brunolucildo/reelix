@@ -1,6 +1,6 @@
 import { StyleSheet, Text } from 'react-native';
 
-import { colors, fontFamily, typography } from '@/theme/tokens';
+import { colors, fontFamily, lineHeights, typography } from '@/theme/tokens';
 
 type FormMessageProps = {
   message: string;
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   message: {
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
   },
   error: {
     color: colors.error,

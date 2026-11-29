@@ -39,7 +39,7 @@ public static class ApplicationProblemMapper
                 options.NotFoundDetail ?? notFound.Message),
             ConflictError conflict => Problem(
                 StatusCodes.Status409Conflict,
-                conflict.Title ?? "Conflito.",
+                conflict.Title ?? options.ConflictTitle ?? "Conflito.",
                 conflict.Message),
             ServiceUnavailableError unavailable => Problem(
                 StatusCodes.Status503ServiceUnavailable,
@@ -62,12 +62,12 @@ public static class ApplicationProblemMapper
         {
             case DependencyProblemStyle.Opaque:
                 return Results.Problem(
-                    statusCode: error.StatusCode,
+                    statusCode: ExternalDependencyStatus.For(error),
                     title: options.OpaqueDependencyTitle,
                     detail: options.OpaqueDependencyDetail);
             case DependencyProblemStyle.TypeOnly:
                 return Results.Problem(
-                    statusCode: error.StatusCode,
+                    statusCode: ExternalDependencyStatus.For(error),
                     title: error.Message,
                     type: type);
             default:
@@ -79,7 +79,7 @@ public static class ApplicationProblemMapper
 
                 var problem = new ProblemDetails
                 {
-                    Status = error.StatusCode,
+                    Status = ExternalDependencyStatus.For(error),
                     Title = error.Message,
                     Type = type,
                 };

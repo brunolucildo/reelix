@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [],
+    "page": 1,
+    "totalPages": 1,
+    "totalResults": 0,
+    "provider": "omdb"
+  },
+  "providerCalls": [
+    "www.omdbapi.com/?s=matrix&page=1&apikey=test-omdb-key"
+  ]
+}

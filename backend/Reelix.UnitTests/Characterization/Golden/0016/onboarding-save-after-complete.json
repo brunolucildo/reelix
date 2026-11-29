@@ -1,0 +1,14 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "isComplete": true,
+    "currentStep": "review",
+    "movieGenreIds": [
+      28
+    ],
+    "seriesGenreIds": [],
+    "favoriteMovieIds": [],
+    "favoriteSeriesIds": []
+  }
+}

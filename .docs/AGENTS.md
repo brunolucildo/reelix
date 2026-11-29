@@ -8,7 +8,7 @@
 
 **Reelix** é um aplicativo para descobrir e acompanhar filmes e séries, registrar o que se assistiu, organizar títulos em listas e compartilhar atividades autorizadas com amigos. O repositório reúne o app mobile (React Native + Expo, em `mobile/`) e uma API ASP.NET Core (.NET 10, em `backend/`) em monólito modular com Clean Architecture; a identidade é do Supabase Auth e os dados da conta Reelix ficam em PostgreSQL.
 
-**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, **testes automatizados do mobile e testes E2E**. O backend tem 339 testes xUnit que passam (2026-11-23). A estrutura interna do código ainda não segue integralmente a arquitetura-alvo (`ARCHITECTURE.md` §4 e §6): refatorar a arquitetura, o design visual e criar a camada de testes são os próximos passos, conduzidos por specs em `.specs/`. Não trate a arquitetura-alvo como se já estivesse implementada.
+**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, **testes automatizados do mobile e testes E2E**. O backend tem 821 testes xUnit que passam (2026-11-29). O backend segue a arquitetura-alvo desde a spec `0016` (`ARCHITECTURE.md` §4.2: um caso de uso por fluxo, fronteiras por port do dono); o mobile concluiu a trilha de design (`0019` e `0020`: tokens, primitivos, navegação por abas e telas redesenhadas) e a camada de testes do mobile e E2E ainda não existe (`0021`–`0023`). Confira o estado de cada parte em `ARCHITECTURE.md` §6 antes de presumir o alvo.
 
 ## 2. Leia antes de trabalhar
 
@@ -55,12 +55,16 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | instalar módulo Expo            | `npx expo install <pacote>`             |
 | gerar PNGs de plataforma do brand kit | `npm run brand:generate`          |
 | auditar dependências            | `npm audit --audit-level=high`          |
+| verificar tokens (sincronia + contraste) | `npm run tokens:check`        |
+| capturar as telas no Expo web (Metro web rodando) | `npm run design:capture -- --label depois --widths 375,768 --states populated,loading,empty,error` |
+| auditar telas (manifesto, capturas, greps da `0020`) | `npm run design:audit` |
+| regenerar `design-tokens.json`  | `npm run tokens:sync`                   |
 
 Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`).
 
 **Não existem** (não invente): `npm test`, `npm run test:e2e`, `npm run typecheck`, scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado, testes de arquitetura. Eles são alvo das specs de testes (`ARCHITECTURE.md` §3.2).
 
-**Baseline em 2026-11-23** (branch de integração das specs `0013` e `0017`): `dotnet test Reelix.sln --configuration Release` passa (339 testes, 0 falhas, com Docker); `npm run lint` e `npx tsc --noEmit` passam em `mobile/`. Evidências e limites em `QA.md` §1.
+**Baseline em 2026-11-29** (após as specs `0013` a `0016` e `0017` a `0019`): `dotnet test Reelix.sln --configuration Release` passa (821 testes, 0 falhas, com Docker; 165 exigem Docker); `npm run lint` e `npx tsc --noEmit` passam em `mobile/`. Evidências e limites em `QA.md` §1.
 
 ## 4. Regras não negociáveis
 

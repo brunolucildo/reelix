@@ -2,7 +2,7 @@
 
 > **Público:** qualquer pessoa ou agente que altere código.
 > Aplique estas regras em toda mudança. Elas complementam `ARCHITECTURE.md` (estrutura) e `QA.md` (validação).
-> **Verificado contra o código em:** 2026-11-19. Onde o código atual ainda não cumpre uma regra, a seção diz **"Hoje"**; a regra vale para todo código novo e para o código tocado.
+> **Verificado contra o código em:** 2026-11-29. Onde o código atual ainda não cumpre uma regra, a seção diz **"Hoje"**; a regra vale para todo código novo e para o código tocado.
 
 ## 1. Princípios
 
@@ -49,18 +49,18 @@ backend/Reelix.Infrastructure/
   <Provedor>/                            # adaptadores (Catalog, Notifications, Ratings...)
 ```
 
-**Hoje:** um `*Service` por módulo com vários métodos, `*Contracts.cs` com DTOs, ports e exceções misturados e endpoints que injetam o service direto. A fundação transversal já existe (spec `0013`): `TimeProvider`, `ICurrentUser`, `FindAsync`/`EnsureAsync`, erros tipados com mapeador único (`WithApplicationProblems`), `PageRequest`/`PagePolicy`, `CursorCodec`, DI por módulo e rate limit por tabela; use-os em vez de recriá-los. Ao tocar um fluxo, prefira movê-lo para o alvo em vez de acrescentar um método ao service gordo. A refatoração completa é conduzida por specs.
+O backend inteiro segue esta estrutura desde a spec `0016` (2026-11-29). Use a fundação transversal (spec `0013`) em vez de recriá-la: `TimeProvider`, `ICurrentUser`, `FindAsync`/`EnsureAsync`, erros tipados com mapeador único (`WithApplicationProblems` e `ApplicationProblemOptions` por rota), `PageRequest`/`PagePolicy`, `CursorCodec`, DI por módulo e rate limit por tabela. Os gates mecânicos são `audit-slices.mjs --scope backend --strict --allow usecase-without-handler` (o caso de uso do worker de moderação não tem handler) e `dbsets-by-module.mjs --strict` (fronteiras da `ARCHITECTURE.md` §4.2).
 
 Regras:
 
 - **Um endpoint, um handler, um caso de uso** (alvo). Dois endpoints com o mesmo comportamento compartilham um serviço de capacidade, não um caso de uso.
-- **Nenhuma regra de negócio em repositório, endpoint ou adaptador.** Avaliação de conquistas, decisão de eventos sociais e regras de visibilidade vivem em casos de uso/serviços de domínio, testáveis sem banco. (Hoje há exceções em `GamificationRepository` e `NotificationsRepository`: não replique.)
+- **Nenhuma regra de negócio em repositório, endpoint ou adaptador.** Avaliação de conquistas, decisão de eventos sociais e regras de visibilidade vivem em casos de uso/serviços de domínio, testáveis sem banco. Regras de privacidade e consentimento são políticas puras do Domain (`DisplayNamePolicy`, `ProfileDiscovery`, `SharingWindow`, `CommentVisibility`); quando precisam rodar no SQL (paginação), o repositório aplica a expressão da política, não a reescreve.
 - **Tempo:** injete `TimeProvider` (nunca `DateTime.UtcNow`/`DateTimeOffset.UtcNow` em Domain/Application) e passe o instante ao domínio. Não há mais uso direto de `UtcNow` em Domain, Application nem Infrastructure; testes usam um relógio fixo escrito à mão.
-- **Fronteiras de módulo:** um módulo não lê tabelas de outro nem injeta o service concreto de outro. Exponha um port estreito no módulo dono (ex.: "título existe no catálogo" no Catalog).
+- **Fronteiras de módulo:** um módulo não lê tabelas de outro nem injeta o service concreto de outro. Exponha um port estreito no módulo dono (ex.: "título existe no catálogo" no Catalog), implementado em `Persistence/<Dono>/`. O mapa de DbSets e as exceções (E1, E2) estão na `ARCHITECTURE.md` §4.2.
 - **Ports com o nome da necessidade**, não do fornecedor (`IPushSender`, não `IExpoPushClient`); Application não conhece `HttpStatusCode` nem `HttpRequestException`: o adaptador traduz erros do provedor em erros de aplicação.
 - **Contrato HTTP na Api:** DTOs de request/response ficam em `Reelix.Api`; tipos de `Reelix.Domain` não aparecem em contratos HTTP nem em assinaturas de endpoints.
-- **Identidade:** leia o usuário autenticado por **uma** abstração (ex.: `ICurrentUser`/extensão de `ClaimsPrincipal`); não duplique `TryGetUserId` (os existentes delegam a `CurrentUserExtensions` até as specs `0014` a `0016`). O dono vem do `sub` validado, jamais do corpo ou da rota.
-- **GET não escreve.** Criar conta/perfil/preferências preguiçosamente deve ser um passo explícito, não efeito colateral de uma consulta.
+- **Identidade:** leia o usuário autenticado por **uma** abstração (ex.: `ICurrentUser`/extensão de `ClaimsPrincipal`); não duplique `TryGetUserId`; os handlers leem `ICurrentUser`. O dono vem do `sub` validado, jamais do corpo ou da rota.
+- **GET não escreve.** Criar conta/perfil/preferências preguiçosamente deve ser um passo explícito, não efeito colateral de uma consulta. Sem linha, a leitura devolve os valores de uma linha nova. A única exceção é o dashboard e os badges de Gamification (decisão Q1 da `0014`).
 - **Concorrência** se resolve no banco (índice único, `ON CONFLICT`/tratamento de violação), nunca com "consulta e depois insere".
 - Todo método de I/O recebe e propaga `CancellationToken`.
 
@@ -80,8 +80,9 @@ Expo Router em `mobile/src/app` (cada arquivo é uma rota; `_layout.tsx` define 
 mobile/src/
   app/                    # rotas finas: compõem componentes e hooks da feature
   features/<modulo>/      # api/ (chamadas + schemas zod), hooks/ (queries e mutations), components/, query-keys.ts, schemas.ts (formulários)
-  components/ui/          # primitivos reutilizáveis (PrimaryButton, IconAction, ModalDialog, ConfirmDialog, ToggleRow, Chip, SmallButton, Pager...)
-  components/navigation/  # AppHeader, UserDrawer, BackButton (compartilhados; consomem hooks das features)
+  components/ui/          # primitivos reutilizáveis (Text, Button, Input, Card, Switch, SegmentedControl, Pagination, ConfirmDialog...; DESIGN_SYSTEM.md §5.1)
+  components/navigation/  # TabBar, ScreenHeader/HeaderActions, BackButton (compartilhados; consomem hooks das features)
+  components/feedback/    # SectionState (carregando, vazio, erro por bloco)
   lib/                    # http-client único, ApiError, formatação pt-BR, paginação, stale-time
   providers/              # auth, toast
   theme/                  # tokens
@@ -112,7 +113,7 @@ mobile/src/
 - Instale módulos Expo com `npx expo install <pacote>` (resolve versões do SDK); prefira módulos Expo recomendados a bibliotecas de terceiros.
 - Se `mobile/ios` e `mobile/android` não existirem, são gerados (CNG): configure em `app.json` e config plugins, nunca à mão. Módulos nativos exigem **development build** (`eas build --profile development`); Expo Go só tem os módulos embutidos.
 - `Pressable` para toques; `FlatList`/`SectionList` para listas longas (não `ScrollView` + `map`); `expo-image` para imagens remotas (com `alt`/`accessibilityLabel` quando informativa).
-- Animações: use `react-native-reanimated` quando precisar de desempenho (hoje o app usa `Animated` com `useNativeDriver: false`).
+- Animações: `react-native-reanimated` com tokens `motion` e `useReducedMotion` (`src/lib/use-reduced-motion.ts`); `Animated` do RN é proibido pelo lint (spec `0019`).
 - Sessão e tokens: `expo-secure-store` em iOS/Android; no web o fallback é `localStorage` e **não** é fronteira de segurança.
 - Nunca use `Alert.alert` para confirmar ações destrutivas (é no-op no React Native Web); use `ModalDialog`.
 - Variáveis `EXPO_PUBLIC_*` são públicas; nunca coloque segredo nelas.

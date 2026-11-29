@@ -1,91 +1,47 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/ui';
 import type { GamificationStatistics } from '@/features/gamification/api/gamification-api';
-import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import { formatNumber } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
-/** Counters, estimated watch time and runtime coverage of a statistics period. */
+/** Counters and estimated watch time of a statistics period, as numbers over their labels. */
 export function StatisticsSummary({ statistics }: { statistics: GamificationStatistics }) {
+  const known = statistics.itemsWithRuntime;
+  const total = statistics.itemsWithRuntime + statistics.itemsWithoutRuntime;
   return (
     <View style={styles.statistics}>
       <View style={styles.grid}>
-        <StatTile label="Episódios" value={statistics.episodesWatched} icon="✓" />
-        <StatTile label="Séries" value={statistics.seriesExplored} icon="▣" />
-        <StatTile label="Filmes" value={statistics.moviesWatched} icon="▶" />
-        <StatTile
-          label="Registros"
-          value={statistics.moviesWatched + statistics.episodesWatched}
-          icon="◷"
-        />
+        <Stat label="Filmes" value={statistics.moviesWatched} />
+        <Stat label="Episódios" value={statistics.episodesWatched} />
+        <Stat label="Séries" value={statistics.seriesExplored} />
+        <Stat label="Gêneros de filmes" value={statistics.genresExplored} />
       </View>
-      <Text style={styles.line}>{statistics.genresExplored} gêneros de filmes conhecidos</Text>
-      <Text style={shared.body}>
+      <Text variant="bodySmall" tone="secondary">
         {statistics.estimatedWatchHours === null
-          ? 'Tempo estimado indisponível: ainda não há durações conhecidas.'
-          : `Tempo estimado: ${formatNumber(statistics.estimatedWatchHours, { maximumFractionDigits: 2 })} h`}
-      </Text>
-      <Text style={shared.body}>
-        Cobertura de duração: {statistics.itemsWithRuntime}/{statistics.itemsWithRuntime + statistics.itemsWithoutRuntime} itens
-        {' '}({Math.round(statistics.runtimeCoverage * 100)}%).
-      </Text>
-      <Text style={shared.caption}>
-        Tempo confirmado não é medido. Fontes: {statistics.runtimeSources.length > 0
-          ? statistics.runtimeSources.join(', ')
-          : 'nenhuma duração disponível'}
-        {statistics.runtimeMetadataVersion === null
-          ? ''
-          : ` · snapshot v${statistics.runtimeMetadataVersion}`}
+          ? 'Ainda não dá para estimar o tempo: nenhum título registrado tem duração conhecida.'
+          : `Cerca de ${formatNumber(statistics.estimatedWatchHours, { maximumFractionDigits: 1 })} h assistidas, estimadas pela duração de ${known} de ${total} registros.`}
       </Text>
       {statistics.moviesMissingGenreMetadata > 0 ? (
-        <Text style={shared.caption}>
-          Alguns filmes ainda não têm gêneros conhecidos; eles não contam para essa estatística.
+        <Text variant="caption" tone="secondary">
+          Alguns filmes ainda não têm gêneros conhecidos e não contam como gênero explorado.
         </Text>
       ) : null}
     </View>
   );
 }
 
-function StatTile({ label, value, icon }: { label: string; value: number; icon: string }) {
+function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <View style={styles.tile}>
-      <Text style={styles.icon}>{icon}</Text>
-      <Text style={styles.value}>{value}</Text>
-      <Text style={styles.label}>{label}</Text>
+    <View accessible accessibilityLabel={`${label}: ${value}`} style={styles.stat}>
+      <Text variant="title" weight="bold" numeric>{formatNumber(value)}</Text>
+      <Text variant="caption" tone="secondary">{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  statistics: {
-    gap: spacing.small,
-    padding: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-  },
-  grid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.small,
-  },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    minHeight: 92,
-    gap: spacing.extraSmall,
-    justifyContent: 'center',
-    padding: spacing.small,
-    borderRadius: radii.small,
-    backgroundColor: colors.surfaceElevated,
-  },
-  icon: { color: colors.brandSecondary, fontSize: typography.body, fontFamily: fontFamily.bold },
-  value: { color: colors.textPrimary, fontSize: typography.section, fontFamily: fontFamily.bold },
-  label: { color: colors.textSecondary, fontSize: typography.caption, fontFamily: fontFamily.medium },
-  line: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.semiBold,
-  },
+  statistics: { gap: spacing.medium },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.medium },
+  stat: { flexBasis: '50%', gap: spacing.extraSmall },
 });

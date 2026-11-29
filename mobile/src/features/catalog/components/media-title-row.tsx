@@ -1,11 +1,23 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
+import { Poster, Text } from '@/components/ui';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, spacing } from '@/theme/tokens';
 
+/** "Filme, 2024" — kind and year of a title, read as one line. */
+export function describeTitle(title: Pick<CatalogTitle, 'contentType' | 'releaseDate'>) {
+  const kind = title.contentType === 'movie' ? 'Filme' : 'Série';
+  const year = title.releaseDate?.slice(0, 4);
+  return year ? `${kind}, ${year}` : kind;
+}
+
+/**
+ * A title as a list row: poster, name, kind and year, genres; opens the title detail. Actions
+ * for the title (remove, move) come as children below the row. `layout="poster"` is the tall
+ * variant for grids.
+ */
 export function MediaTitleRow({
   title,
   children,
@@ -16,36 +28,28 @@ export function MediaTitleRow({
   layout?: 'row' | 'poster';
 }) {
   const router = useRouter();
+  const meta = describeTitle(title);
 
   return (
-    <View style={[styles.card, layout === 'poster' && styles.posterCard]}>
+    <View style={[styles.item, layout === 'poster' && styles.posterItem]}>
       <Pressable
-        accessibilityLabel={`Abrir detalhes de ${title.title}`}
-        accessibilityRole="button"
-        onPress={() => router.push(
-          `/title/${title.provider}/${title.contentType}/${encodeURIComponent(title.externalId)}`,
-        )}
-        style={({ pressed }) => [
-          styles.titleRow,
-          layout === 'poster' && styles.posterLayout,
-          pressed && styles.pressed,
-        ]}
+        accessibilityRole="link"
+        accessibilityLabel={`${title.title}, ${meta}`}
+        onPress={() => router.push(`/title/${title.provider}/${title.contentType}/${encodeURIComponent(title.externalId)}`)}
+        style={({ pressed }) => [layout === 'poster' ? styles.posterLink : styles.rowLink, pressed && styles.pressed]}
       >
-        {title.posterUrl ? (
-          <Image contentFit="cover" source={{ uri: title.posterUrl }} style={[styles.poster, layout === 'poster' && styles.largePoster]} />
-        ) : (
-          <View style={[styles.poster, layout === 'poster' && styles.largePoster, styles.missingPoster]}>
-            <Text style={styles.muted}>Sem pôster</Text>
-          </View>
-        )}
-        <View style={[styles.titleCopy, layout === 'poster' && styles.posterCopy]}>
-          <Text numberOfLines={2} style={styles.title}>{title.title}</Text>
-          <Text style={styles.muted}>
-            {title.contentType === 'movie' ? 'Filme' : 'Série'}
-            {title.releaseDate ? ` · ${title.releaseDate.slice(0, 4)}` : ''}
+        <Poster uri={title.posterUrl} title={title.title} size={layout === 'poster' ? 'carousel' : 'row'} decorative />
+        <View style={styles.copy}>
+          <Text variant="body" weight="semiBold" numberOfLines={2}>
+            {title.title}
+          </Text>
+          <Text variant="caption" tone="secondary" numeric>
+            {meta}
           </Text>
           {title.genres.length > 0 ? (
-            <Text numberOfLines={1} style={styles.muted}>{title.genres.join(' · ')}</Text>
+            <Text variant="caption" tone="secondary" numberOfLines={1}>
+              {title.genres.join(', ')}
+            </Text>
           ) : null}
         </View>
       </Pressable>
@@ -55,53 +59,11 @@ export function MediaTitleRow({
 }
 
 const styles = StyleSheet.create({
-  card: {
-    gap: spacing.small,
-    padding: spacing.small,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-  },
-  posterCard: {
-    width: dimensions.minimumTouchTarget * 3 + spacing.small * 4,
-  },
-  posterLayout: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: spacing.small,
-  },
-  largePoster: {
-    width: '100%',
-    height: dimensions.posterHeight,
-  },
-  posterCopy: { flex: 0 },
-  titleRow: {
-    minHeight: 96,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.medium,
-  },
-  poster: {
-    width: 64,
-    height: 96,
-    borderRadius: radii.small,
-    backgroundColor: colors.surfaceElevated,
-  },
-  missingPoster: { alignItems: 'center', justifyContent: 'center', padding: spacing.extraSmall },
-  titleCopy: { flex: 1, gap: spacing.extraSmall },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.semiBold,
-  },
-  muted: {
-    color: colors.textSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.regular,
-  },
-  actions: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.small,
-  },
-  pressed: { opacity: 0.75 },
+  item: { gap: spacing.small, paddingBottom: spacing.medium, borderBottomWidth: borderWidths.thin, borderBottomColor: colors.border },
+  posterItem: { borderBottomWidth: 0 },
+  rowLink: { flexDirection: 'row', gap: spacing.medium, alignItems: 'center' },
+  posterLink: { gap: spacing.small },
+  copy: { flex: 1, gap: spacing.extraSmall / 2 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
+  pressed: { backgroundColor: colors.surface },
 });

@@ -1,0 +1,19 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "titleId": "{series}",
+        "contentType": "series",
+        "provider": "tmdb",
+        "externalId": "940002",
+        "addedAt": null,
+        "position": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 1,
+    "totalCount": 2
+  }
+}

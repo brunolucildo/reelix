@@ -1,31 +1,29 @@
-import { IconAction } from '@/components/ui/icon-action';
+import { Button } from '@/components/ui';
 import { useMovieWatchedToggle } from '@/features/tracking/hooks/use-tracking';
-import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
-import EyeIcon from '@/assets/brand/navigation-icons/eye.svg';
-import { dimensions } from '@/theme/tokens';
 
+/** The primary action of a movie: mark it as watched (or undo it). */
 export function MovieWatchedAction({ titleId, title }: { titleId: string; title: string }) {
   const { status, isWatched, isBusy, toggle } = useMovieWatchedToggle(titleId);
 
   if (status.isError) {
     return (
-      <IconAction label="Tentar carregar estado do filme" onPress={() => void status.refetch()}>
-        <EyeIcon width={dimensions.iconSize} height={dimensions.iconSize} />
-      </IconAction>
+      <Button
+        label="Tentar carregar se você já viu"
+        variant="secondary"
+        onPress={() => void status.refetch()}
+      />
     );
   }
 
   return (
-    <IconAction
-      label={isWatched ? `Desmarcar ${title} como assistido` : `Marcar ${title} como assistido`}
-      selected={isWatched}
-      disabled={isBusy || status.isFetching}
+    <Button
+      label={isWatched ? 'Assistido' : 'Marcar como assistido'}
+      icon={isWatched ? 'check' : 'eye'}
+      variant={isWatched ? 'secondary' : 'primary'}
+      accessibilityLabel={isWatched ? `${title} está marcado como assistido. Desmarcar` : `Marcar ${title} como assistido`}
       loading={status.isPending || isBusy}
+      disabled={status.isFetching}
       onPress={toggle}
-    >
-      {isWatched
-        ? <CheckIcon width={dimensions.iconSize} height={dimensions.iconSize} />
-        : <EyeIcon width={dimensions.iconSize} height={dimensions.iconSize} />}
-    </IconAction>
+    />
   );
 }

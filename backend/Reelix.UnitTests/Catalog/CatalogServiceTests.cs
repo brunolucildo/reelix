@@ -1,4 +1,5 @@
 using Reelix.Application.Catalog;
+using Reelix.UnitTests.Common;
 
 namespace Reelix.UnitTests.Catalog;
 
@@ -9,7 +10,7 @@ public sealed class CatalogServiceTests
     {
         var provider = new StubCatalogProvider();
         var references = new StubReferenceRepository();
-        var service = new CatalogService([provider], references);
+        var service = new CatalogFlows([provider], references);
 
         var page = await service.DiscoverAsync(
             CatalogProvider.Tmdb,
@@ -36,7 +37,7 @@ public sealed class CatalogServiceTests
     {
         var provider = new StubCatalogProvider();
         var references = new StubReferenceRepository();
-        var service = new CatalogService([provider], references);
+        var service = new CatalogFlows([provider], references);
 
         var season = await service.GetSeasonAsync(
             CatalogProvider.Tmdb,

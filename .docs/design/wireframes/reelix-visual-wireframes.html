@@ -600,6 +600,14 @@
       html { scroll-behavior: auto; }
       *, *::before, *::after { transition-duration: .01ms !important; }
     }
+
+    .capture-section { margin-top: 32px; }
+    .capture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .capture-pair { margin: 0; padding: 12px; background: var(--surface); border-radius: 12px; }
+    .capture-pair figcaption { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+    .capture-pair div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: start; }
+    .capture-pair img { width: 100%; height: auto; border-radius: 8px; }
+    .capture-pair span { font-size: 12px; color: var(--muted); }
   </style>
 </head>
 <body>
@@ -643,6 +651,38 @@
       <article class="summary-card"><strong>12 · Widgets</strong><span>Spike documentado; nenhuma integração ou plataforma nativa está implementada/validada.</span></article>
     </div>
   </header>
+
+
+  <section class="wrap capture-section" aria-labelledby="captures-heading">
+    <div class="section-heading">
+      <div>
+        <h2 id="captures-heading">Telas depois da spec 0020</h2>
+        <p>Capturas reais do app no Expo web (375 px), antes e depois da refatoração visual, geradas por <code>npm run design:capture</code>. A navegação passou a ser por cinco abas (Início, Buscar, Minha Lista, Amigos, Perfil; ADR 0019) e o menu lateral saiu. Os estados de carregamento, vazio e erro de cada tela estão em <code>.docs/design/captures/&lt;tela&gt;/</code>. Os wireframes abaixo desta seção registram o estado anterior à 0020 e servem como histórico.</p>
+      </div>
+    </div>
+    <div class="capture-grid">
+          <figure class="capture-pair"><figcaption>Entrar</figcaption><div><img loading="lazy" src="../captures/entrada/antes-375.png" alt="Entrar antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/entrada/depois-375.png" alt="Entrar depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Criar conta</figcaption><div><img loading="lazy" src="../captures/cadastro/antes-375.png" alt="Criar conta antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/cadastro/depois-375.png" alt="Criar conta depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Recuperar acesso</figcaption><div><img loading="lazy" src="../captures/recuperar-senha/antes-375.png" alt="Recuperar acesso antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/recuperar-senha/depois-375.png" alt="Recuperar acesso depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Link de autenticação</figcaption><div><img loading="lazy" src="../captures/callback/antes-375.png" alt="Link de autenticação antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/callback/depois-375.png" alt="Link de autenticação depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Nova senha</figcaption><div><img loading="lazy" src="../captures/redefinir-senha/antes-375.png" alt="Nova senha antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/redefinir-senha/depois-375.png" alt="Nova senha depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Onboarding</figcaption><div><img loading="lazy" src="../captures/onboarding/antes-375.png" alt="Onboarding antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/onboarding/depois-375.png" alt="Onboarding depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Início</figcaption><div><img loading="lazy" src="../captures/inicio/antes-375.png" alt="Início antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/inicio/depois-375.png" alt="Início depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Buscar</figcaption><div><img loading="lazy" src="../captures/busca/antes-375.png" alt="Buscar antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/busca/depois-375.png" alt="Buscar depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Título</figcaption><div><img loading="lazy" src="../captures/titulo/antes-375.png" alt="Título antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/titulo/depois-375.png" alt="Título depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Episódio</figcaption><div><img loading="lazy" src="../captures/episodio/antes-375.png" alt="Episódio antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/episodio/depois-375.png" alt="Episódio depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Minha Lista</figcaption><div><img loading="lazy" src="../captures/listas/antes-375.png" alt="Minha Lista antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/listas/depois-375.png" alt="Minha Lista depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Registrar e histórico</figcaption><div><img loading="lazy" src="../captures/acompanhamento/antes-375.png" alt="Registrar e histórico antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/acompanhamento/depois-375.png" alt="Registrar e histórico depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Minhas avaliações</figcaption><div><img loading="lazy" src="../captures/minhas-avaliacoes/antes-375.png" alt="Minhas avaliações antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/minhas-avaliacoes/depois-375.png" alt="Minhas avaliações depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Amigos</figcaption><div><img loading="lazy" src="../captures/amigos/antes-375.png" alt="Amigos antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/amigos/depois-375.png" alt="Amigos depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Perfil de amigo</figcaption><div><img loading="lazy" src="../captures/perfil-de-amigo/antes-375.png" alt="Perfil de amigo antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/perfil-de-amigo/depois-375.png" alt="Perfil de amigo depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Notificações</figcaption><div><img loading="lazy" src="../captures/notificacoes/antes-375.png" alt="Notificações antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/notificacoes/depois-375.png" alt="Notificações depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Conquistas</figcaption><div><img loading="lazy" src="../captures/conquistas/antes-375.png" alt="Conquistas antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/conquistas/depois-375.png" alt="Conquistas depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Perfil</figcaption><div><img loading="lazy" src="../captures/perfil/antes-375.png" alt="Perfil antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/perfil/depois-375.png" alt="Perfil depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Editar perfil</figcaption><div><img loading="lazy" src="../captures/editar-perfil/antes-375.png" alt="Editar perfil antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/editar-perfil/depois-375.png" alt="Editar perfil depois da 0020"></div></figure>
+          <figure class="capture-pair"><figcaption>Configurações</figcaption><div><img loading="lazy" src="../captures/configuracoes/antes-375.png" alt="Configurações antes da 0020" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'Tela nova na 0020'}))"><img loading="lazy" src="../captures/configuracoes/depois-375.png" alt="Configurações depois da 0020"></div></figure>
+    </div>
+  </section>
 
   <nav class="module-nav wrap" aria-label="Navegação por módulo" role="tablist">
     <button class="module-button" role="tab" aria-selected="true" data-module="auth">Authentication <span class="nav-count">06</span></button>

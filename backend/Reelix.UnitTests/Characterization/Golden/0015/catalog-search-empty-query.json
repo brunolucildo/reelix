@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Solicitação de catálogo inválida.",
+    "status": 400,
+    "detail": "A busca deve ter entre 1 e 200 caracteres."
+  },
+  "providerCalls": []
+}
