@@ -106,3 +106,21 @@ export function parseLocalDateTimeInput(value: string): string | null {
   }
   return date.toISOString();
 }
+
+const weekdayShortFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short' });
+const dayMonthShortFormat = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
+
+/** "qua." — the weekday of a calendar row. */
+export function formatWeekdayShort(date: Date): string {
+  return weekdayShortFormat.format(date);
+}
+
+/** "3 de dez." — the day of a calendar row. */
+export function formatDayMonthShort(date: Date): string {
+  return dayMonthShortFormat.format(date);
+}
+
+/** "T2 E8" — season and episode, the compact form used on cards and rows. */
+export function formatEpisodeCode(seasonNumber: number, episodeNumber?: number | null): string {
+  return episodeNumber == null ? `T${seasonNumber}` : `T${seasonNumber} E${episodeNumber}`;
+}

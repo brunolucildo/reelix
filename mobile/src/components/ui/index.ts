@@ -1,6 +1,7 @@
 export { Badge, formatBadgeCount } from '@/components/ui/badge';
 export { Button, type ButtonVariant } from '@/components/ui/button';
 export { Card } from '@/components/ui/card';
+export { Carousel } from '@/components/ui/carousel';
 export { Chip } from '@/components/ui/chip';
 export { ConfirmDialog } from '@/components/ui/confirm-dialog';
 export { EmptyState } from '@/components/ui/empty-state';
