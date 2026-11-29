@@ -16,6 +16,9 @@ public sealed record ApplicationProblemOptions
     /// <summary>Fixed detail of a 404; null uses the message of the error.</summary>
     public string? NotFoundDetail { get; init; }
 
+    /// <summary>Title of a 409 when the error does not carry its own; null keeps "Conflito.".</summary>
+    public string? ConflictTitle { get; init; }
+
     /// <summary>How much of an external dependency failure the response exposes.</summary>
     public DependencyProblemStyle Dependency { get; init; } = DependencyProblemStyle.Detailed;
 

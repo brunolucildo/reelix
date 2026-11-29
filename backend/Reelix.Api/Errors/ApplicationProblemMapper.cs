@@ -39,7 +39,7 @@ public static class ApplicationProblemMapper
                 options.NotFoundDetail ?? notFound.Message),
             ConflictError conflict => Problem(
                 StatusCodes.Status409Conflict,
-                conflict.Title ?? "Conflito.",
+                conflict.Title ?? options.ConflictTitle ?? "Conflito.",
                 conflict.Message),
             ServiceUnavailableError unavailable => Problem(
                 StatusCodes.Status503ServiceUnavailable,

@@ -5,6 +5,6 @@
     "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
     "title": "Busca inválida.",
     "status": 400,
-    "detail": "A busca deve conter entre 2 e 50 caracteres. (Parameter 'query')"
+    "detail": "A busca deve conter entre 2 e 50 caracteres."
   }
 }
