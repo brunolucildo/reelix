@@ -92,13 +92,10 @@ function RootNavigator() {
         <Stack.Screen name="forgot-password" />
       </Stack.Protected>
       <Stack.Protected guard={isAuthenticated}>
-        <Stack.Screen name="home" />
+        <Stack.Screen name="(tabs)" />
         <Stack.Screen name="onboarding" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="lists" />
+        <Stack.Screen name="edit-profile" />
         <Stack.Screen name="tracking" />
-        <Stack.Screen name="search" />
-        <Stack.Screen name="social" />
         <Stack.Screen name="notifications" />
         <Stack.Screen name="gamification" />
         <Stack.Screen name="settings" />

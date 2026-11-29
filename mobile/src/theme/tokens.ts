@@ -168,6 +168,20 @@ export const dimensions = {
   progressBarHeight: 6,
   indicatorWidth: 4,
   iconSize: 24,
+  /** Height of the bottom tab bar, above the bottom safe area. */
+  tabBarHeight: 64,
+  /** Width of the active pill behind a tab icon. */
+  tabIndicatorWidth: 56,
+  tabIndicatorHeight: 32,
+  /** Height of one frame of the film-strip progress (the logo's strip). */
+  filmStripFrameHeight: 12,
+  /** Most frames a film strip draws; longer seasons are drawn proportionally. */
+  filmStripMaxFrames: 12,
+  /** Landscape still of an episode or backdrop thumbnail (16:9). */
+  stillWidth: 160,
+  stillHeight: 90,
+  /** Height of the title hero backdrop. */
+  heroHeight: 260,
 } as const;
 
 export const iconSizes = {

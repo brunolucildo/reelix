@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { AppHeader } from '@/components/navigation/app-header';
+import { HeaderActions, ScreenHeader } from '@/components/navigation/screen-header';
 import { Button } from '@/components/ui/button';
 import { ErrorState } from '@/components/ui/error-state';
 import { LoadingState } from '@/components/ui/loading-state';
@@ -52,7 +52,7 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <AppHeader />
+        <ScreenHeader title={label} actions={<HeaderActions avatar />} />
         <HomeContentTabs selected={contentType} onSelect={setContentType} />
 
         <View style={styles.feeds}>

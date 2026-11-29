@@ -5,7 +5,7 @@ import { ProfileEditor } from '@/features/profile/components/profile-editor';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { colors, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
-export default function ProfileScreen() {
+export default function EditProfileScreen() {
   const profile = useProfile('Não foi possível carregar o perfil. Verifique sua conexão e tente novamente.');
 
   if (profile.isError) {

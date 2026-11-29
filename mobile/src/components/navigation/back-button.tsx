@@ -4,12 +4,13 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui/icon';
 import { IconAction } from '@/components/ui/icon-action';
 import { useAuthSession } from '@/providers/auth-provider';
-import { spacing, zIndices } from '@/theme/tokens';
+import { zIndices } from '@/theme/tokens';
 
 type Props = {
   onPress?: () => void;
 };
 
+/** "Voltar" of stack screens. Home is always one tap away in the tab bar, so there is no home button. */
 export function BackButton({ onPress }: Props) {
   const router = useRouter();
   const { session } = useAuthSession();
@@ -29,19 +30,10 @@ export function BackButton({ onPress }: Props) {
       <IconAction label="Voltar" onPress={goBack}>
         <Icon name="arrow-down" rotate={90} />
       </IconAction>
-      <IconAction
-        label="Ir para Home"
-        onPress={() => {
-          if (session) router.dismissTo('/home');
-          else router.replace('/');
-        }}
-      >
-        <Icon name="home" />
-      </IconAction>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  navigation: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, alignSelf: 'flex-start', zIndex: zIndices.raised },
+  navigation: { alignSelf: 'flex-start', zIndex: zIndices.raised },
 });
