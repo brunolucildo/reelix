@@ -12,7 +12,7 @@ type Props = {
   pageSize: number;
   totalCount: number;
   onChange: (page: number) => void;
-  /** `pages`: "Página 1 de 3" between the arrows. `count`: "Página 1 · 12 registros" above them. */
+  /** `pages`: "Página 1 de 3" between the arrows. `count`: "Página 1, 12 registros" above them. */
   variant?: 'pages' | 'count';
   /** Names the list in the accessibility labels ("Página anterior de histórico"). */
   label?: string;
@@ -77,7 +77,7 @@ export function Pagination({
   return (
     <View testID={testID} style={[styles.count, style]}>
       <Text accessibilityLiveRegion="polite" tone="secondary" numeric>
-        Página {page} · {totalCount} {unit}
+        Página {page}, {totalCount} {unit}
       </Text>
       <View style={styles.controls}>
         {previous}

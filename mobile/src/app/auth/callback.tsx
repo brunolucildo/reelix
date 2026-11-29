@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
 import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
 
+import { LoadingState } from '@/components/ui/loading-state';
 import { AuthScreen } from '@/features/auth/components/auth-screen';
 import { AuthLink } from '@/features/auth/components/auth-link';
 import { useAuthSession } from '@/providers/auth-provider';
 import { useToast } from '@/providers/toast-provider';
 import { supabase } from '@/services/supabase';
-import { colors } from '@/theme/tokens';
 
 function getParameter(url: URL | null, name: string): string | null {
   if (!url) {
@@ -153,7 +152,7 @@ export default function AuthCallbackScreen() {
           <AuthLink href="/" label="Voltar para entrar" />
         </>
       ) : (
-        <ActivityIndicator accessibilityLabel="Validando link de autenticação" color={colors.brand} size="large" />
+        <LoadingState label="Validando o link" />
       )}
     </AuthScreen>
   );

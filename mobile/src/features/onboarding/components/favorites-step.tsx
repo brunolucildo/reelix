@@ -1,4 +1,6 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,7 +9,7 @@ import { onboardingStyles as shared } from '@/features/onboarding/components/onb
 import { TitleResult } from '@/features/onboarding/components/title-result';
 import { MAX_FAVORITES } from '@/features/onboarding/schemas';
 import type { OnboardingFlowState } from '@/features/onboarding/hooks/use-onboarding-flow';
-import { colors, spacing } from '@/theme/tokens';
+import { dimensions, spacing } from '@/theme/tokens';
 
 /** Steps "favoriteMovies" and "favoriteSeries": search the catalog and pick up to 10 titles (optional). */
 export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
@@ -16,7 +18,6 @@ export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
 
   return (
     <View style={shared.section}>
-      <Text style={shared.eyebrow}>{favoriteType === 'movie' ? 'FILMES' : 'SÉRIES'}</Text>
       <Text accessibilityRole="header" style={shared.title}>
         {favoriteType === 'movie' ? 'Quais filmes você ama?' : 'Quais séries você acompanha?'}
       </Text>
@@ -36,9 +37,9 @@ export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
         <Button label="Buscar" fullWidth={false} disabled={!canSearch} onPress={flow.submitSearch} />
       </View>
       {search.isFetching ? (
-        <View accessibilityLiveRegion="polite" style={styles.loadingRow}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={shared.emptyText}>Buscando no catálogo...</Text>
+        <View accessible accessibilityLabel="Buscando no catálogo" accessibilityLiveRegion="polite" style={styles.titleList}>
+          <Skeleton height={dimensions.thumbnailPosterHeight} />
+          <Skeleton height={dimensions.thumbnailPosterHeight} />
         </View>
       ) : null}
       {submittedSearch.trim().length < 2 ? (
@@ -60,14 +61,7 @@ export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
       {favoriteIds.length > 0 ? (
         <>
           <Text style={shared.selectedCount}>{favoriteIds.length} de {MAX_FAVORITES} selecionados</Text>
-          <Pressable
-            accessibilityRole="button"
-            disabled={isBusy}
-            onPress={flow.clearFavorites}
-            style={({ pressed }) => [shared.skipButton, pressed ? shared.pressed : null]}
-          >
-            <Text style={shared.skipLabel}>Remover seleções desta etapa</Text>
-          </Pressable>
+          <Button label="Limpar seleção desta etapa" variant="quiet" disabled={isBusy} onPress={flow.clearFavorites} />
         </>
       ) : null}
     </View>
@@ -81,11 +75,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-  },
-  loadingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.small,
   },
   titleList: {
     gap: spacing.small,

@@ -1,11 +1,10 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { SectionState } from '@/components/feedback/section-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Screen } from '@/components/ui';
 import { OnboardingFlow } from '@/features/onboarding/components/onboarding-flow';
-import { onboardingStyles } from '@/features/onboarding/components/onboarding-styles';
 import { useOnboardingPreferences } from '@/features/onboarding/hooks/use-onboarding-preferences';
-import { colors, spacing } from '@/theme/tokens';
 
 export default function OnboardingScreen() {
   const params = useLocalSearchParams<{ edit?: string }>();
@@ -14,21 +13,17 @@ export default function OnboardingScreen() {
     'Não foi possível carregar suas preferências. Verifique sua conexão e tente novamente.',
   );
 
-  if (preferences.isError) {
+  if (!preferences.data) {
     return (
-      <View style={styles.centered}>
-        <Text accessibilityRole="header" style={onboardingStyles.title}>Não foi possível carregar suas preferências.</Text>
-        <Button label="Tentar novamente" onPress={() => void preferences.refetch()} />
-      </View>
-    );
-  }
-
-  if (preferences.isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={onboardingStyles.secondaryText}>Preparando seu perfil...</Text>
-      </View>
+      <Screen gap="large">
+        <ScreenHeader title="Suas preferências" />
+        <SectionState
+          loading={preferences.isPending}
+          loadingLabel="Preparando suas preferências"
+          skeleton="block"
+          error={{ message: 'Não foi possível carregar suas preferências.', onRetry: () => void preferences.refetch(), retrying: preferences.isFetching }}
+        />
+      </Screen>
     );
   }
 
@@ -38,14 +33,3 @@ export default function OnboardingScreen() {
 
   return <OnboardingFlow preferences={preferences.data} isEditing={isEditing} />;
 }
-
-const styles = StyleSheet.create({
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.medium,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
-});

@@ -1,18 +1,12 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions, fontFamily, letterSpacings, lineHeights, opacities, radii, spacing, typography } from '@/theme/tokens';
+import { colors, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
 /** Text, layout and button styles shared by the steps of the onboarding wizard. */
 export const onboardingStyles = StyleSheet.create({
   section: {
     gap: spacing.medium,
     paddingTop: spacing.medium,
-  },
-  eyebrow: {
-    color: colors.brandSecondary,
-    fontSize: typography.eyebrow,
-    fontFamily: fontFamily.extraBold,
-    letterSpacing: letterSpacings.wide,
   },
   title: {
     color: colors.textPrimary,
@@ -35,26 +29,5 @@ export const onboardingStyles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-  },
-  skipButton: {
-    minHeight: dimensions.minimumTouchTarget,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  skipLabel: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  pressed: {
-    opacity: opacities.pressed,
-  },
-  rule: {
-    width: dimensions.accentBarWidth,
-    height: dimensions.accentBarHeight,
-    marginTop: spacing.medium,
-    borderRadius: radii.pill,
-    backgroundColor: colors.brand,
   },
 });

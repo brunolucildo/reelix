@@ -8,10 +8,11 @@ import {
 } from '@expo-google-fonts/sora';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 
+import { LoadingState } from '@/components/ui/loading-state';
 import { SESSION_EXPIRED_MESSAGE } from '@/lib/api-error';
 import { createQueryClient } from '@/lib/query/create-query-client';
 import {
@@ -56,10 +57,7 @@ function RootNavigator() {
 
   if (isLoading) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={styles.loadingText}>Carregando sua sessão...</Text>
-      </View>
+      <LoadingState variant="fullscreen" label="Carregando sua sessão" />
     );
   }
 
@@ -121,9 +119,7 @@ export default function RootLayout() {
 
   if (!fontsLoaded && !fontError) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-      </View>
+      <LoadingState variant="fullscreen" label="Carregando" hideLabel />
     );
   }
 
@@ -160,11 +156,6 @@ const styles = StyleSheet.create({
     gap: spacing.small,
     padding: spacing.large,
     backgroundColor: colors.background,
-  },
-  loadingText: {
-    color: colors.textSecondary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
   },
   errorTitle: {
     color: colors.textPrimary,
