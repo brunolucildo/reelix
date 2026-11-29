@@ -10,7 +10,8 @@ namespace Reelix.Api.Notifications.Workers;
 public sealed class NotificationDeliveryWorker(
     IServiceScopeFactory scopeFactory,
     IPushRegistrationConfiguration configuration,
-    ILogger<NotificationDeliveryWorker> logger) : BackgroundService
+    ILogger<NotificationDeliveryWorker> logger,
+    TimeProvider clock) : BackgroundService
 {
     private static readonly TimeSpan EnabledInterval = TimeSpan.FromSeconds(10);
     private static readonly TimeSpan DisabledInterval = TimeSpan.FromMinutes(1);
@@ -29,7 +30,7 @@ public sealed class NotificationDeliveryWorker(
                     await useCase.ExecuteAsync(new DeliverPushNotificationsCommand(), stoppingToken);
                 }
 
-                await Task.Delay(configuration.IsEnabled ? EnabledInterval : DisabledInterval, stoppingToken);
+                await Task.Delay(configuration.IsEnabled ? EnabledInterval : DisabledInterval, clock, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -38,7 +39,7 @@ public sealed class NotificationDeliveryWorker(
             catch (Exception exception)
             {
                 logger.LogError(exception, "Expo notification delivery batch failed; work will be retried.");
-                await Task.Delay(FailureRetryInterval, stoppingToken);
+                await Task.Delay(FailureRetryInterval, clock, stoppingToken);
             }
         }
     }

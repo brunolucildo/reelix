@@ -9,6 +9,7 @@ namespace Reelix.UnitTests.Characterization;
 /// Batch 0 of spec 0014 (R1): the achievement rules observed through <c>GET /gamification/dashboard</c>
 /// on PostgreSQL, written against the code that still keeps the rules in the repository.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class GamificationAchievementsCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

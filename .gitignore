@@ -15,6 +15,7 @@
 **/.expo/
 **/dist/
 **/web-build/
+e2e/.web-build/
 **/*.tsbuildinfo
 
 # Local development tooling

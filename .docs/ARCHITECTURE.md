@@ -31,7 +31,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 - Push remoto (Expo) vem **desativado** por padrão; a análise de spoilers via OpenAI está **temporariamente desativada**; alertas de catálogo (novos episódios e estreias) não têm fonte nem agendamento.
 - Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar e exclusão/exportação de conta **não** existem.
 - Não há observabilidade implantada (métricas, traces, alertas, crash reporting); logs estruturados padrão do ASP.NET Core apenas.
-- Não existem testes automatizados do mobile nem E2E; o backend tem 339 testes (xUnit) que passam (`QA.md` §1).
+- Testes: backend com 873 xUnit (arquitetura, unidade e integração), mobile com 88 Jest/RNTL e E2E Playwright sobre o build web (21, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
 
 ### 2.1 Portas e endereços
 
@@ -55,7 +55,11 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 | Banco                  | PostgreSQL (Supabase gerenciado em `Development`)                          | — (17 nos testes)           | RLS ligado nas tabelas; a API usa a própria connection string                               |
 | Identidade             | Supabase Auth + `Microsoft.AspNetCore.Authentication.JwtBearer`            | 10.0.13                     | JWKS por padrão; `Supabase:JwtSecret` só para legado HS256; ADR 0003                        |
 | Documentação da API    | `Microsoft.AspNetCore.OpenApi` + Swashbuckle                               | 10.0.13 / 10.3.1            | Só em `Development`                                                                         |
-| Testes backend         | xUnit, `Mvc.Testing`, Testcontainers PostgreSQL, coverlet                  | 2.9.3 / 10.0.13 / 4.16.0 / 6.0.4 | `backend/Reelix.UnitTests`; ver `TESTING.md`; ADR 0009                                 |
+| Testes backend         | xUnit, `Mvc.Testing`, Testcontainers PostgreSQL, coverlet, `Microsoft.Extensions.TimeProvider.Testing` | 2.9.3 / 10.0.13 / 4.16.0 / 6.0.4 / 10.10.0 | `backend/Reelix.UnitTests` (unidade e `Category=Integration`), `Reelix.TestSupport` (`TestJwt`); piso de cobertura 97% no CI (`scripts/coverage-gate.py`); ver `TESTING.md`; ADR 0009 |
+| Testes mobile          | Jest + `jest-expo` + React Native Testing Library                           | 30.5 / ~58.0.14 / 14.1.0    | `npm test` em `mobile/`; `fetch` falso, Supabase e router mockados; piso de cobertura no CI; ADR 0021 |
+| Testes de arquitetura  | xUnit + Mono.Cecil                                                         | 2.9.3 / 0.11.6              | `backend/Reelix.ArchitectureTests`: camadas, handler 1:1, relógio, fronteiras de módulo; ADR 0020 |
+| Host de E2E            | `WebApplicationFactory` com Kestrel + Testcontainers                       | 10.0.13 / 4.16.0            | `backend/Reelix.E2EHost`: API real, banco em contêiner, JWT HS256, catálogo determinístico; usado por `e2e/` |
+| Testes E2E             | `@playwright/test` (Chromium) + `@axe-core/playwright`, sobre o build web do Expo | 1.63.0 / 4.14.0     | `e2e/` (pacote npm próprio); ADR 0022; `TESTING.md` §7.4 |
 | Mobile                 | Expo SDK 58, React Native, React                                           | `~58.0.23` / 0.88.1 / 19.3.0 | `mobile/`, npm; ADR 0002                                                                   |
 | Navegação              | Expo Router (typed routes, React Compiler)                                 | `~58.0.30`                  | Rotas em `mobile/src/app`; `Stack.Protected` por sessão                                     |
 | Dados no cliente       | TanStack Query + zod                                                       | 5.105 / 4.6                 | Validação de toda resposta; ADR 0008                                                        |
@@ -73,10 +77,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 
 | Camada                         | Tecnologia                                  | Uso pretendido                                                         | Onde será decidido |
 | ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- | ------------------ |
-| Testes mobile (unidade/componente) | Jest (`jest-expo`) + React Native Testing Library | Hooks, componentes e fluxos críticos sem rede                  | Specs de testes    |
-| E2E                            | Playwright sobre o Expo web                 | Fluxos de entrada, busca, tracking e listas                            | Specs de testes    |
-| Testes de arquitetura          | Projeto xUnit com análise de dependências   | Guardar a regra de dependência e as fronteiras de módulo               | Specs de testes    |
-| Cobertura                      | coverlet (já referenciado) e piso no CI     | Evitar queda silenciosa de cobertura                                   | Specs de testes    |
+| E2E nativo                     | A definir (Maestro ou Detox)                | Deep link, SecureStore, push e leitor de tela, que o web não prova     | Decisão pendente   |
 | Observabilidade                | A definir (REELIX-016)                      | Métricas, traces, alertas e crash reporting                            | Decisão pendente   |
 | Hospedagem da API              | A definir                                   | API e workers continuamente ativos; pré-requisito de push e alertas    | Decisão pendente   |
 | Widgets Android                | `expo-widgets` (candidato)                  | Episódios pendentes e próximas estreias (REELIX-013)                   | Spec 0012          |
@@ -112,7 +113,7 @@ O app nunca fala com o banco nem com os provedores de catálogo: tudo passa pela
 | `mobile/src/app`          | `components`, `hooks`, `providers`, `services`, `theme`, `schemas` | Backend, `service_role`, segredos de servidor      |
 | `mobile/src/services`     | `schemas`/zod, `supabase`, `api-url`                  | Componentes de UI                                            |
 
-A verificação **mecânica** dessas regras (testes de arquitetura) ainda não existe; hoje ela depende de revisão (`code-review`) e da auditoria da skill `refactor-slices`.
+A verificação **mecânica** dessas regras existe desde a spec `0021`: `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`) reprova o CI quando uma camada, um handler, o relógio ou uma fronteira de módulo é violado (regras em `TESTING.md` §7.5). A revisão (`code-review`) e a auditoria da skill `refactor-slices` continuam para o que as regras não expressam.
 
 ### 4.2 Backend: camadas hoje e alvo
 
@@ -324,7 +325,7 @@ Itens rastreados desde a auditoria de 2026-11-04 (o detalhamento longo ficou no 
 | ------------ | -------------------------------------------------------------- | ---------- | ----------------------- | --------------------------------------------------------------------------------------- |
 | REELIX-001   | Validar e aplicar migrations por ambiente                      | Alta       | Concluído (só `Development`) | Repetir inventário e smoke ao criar outro ambiente                                  |
 | REELIX-002   | Testes de integração e autorização da API                      | Alta       | Concluído (escopo atual) | Ampliar com a spec de testes                                                            |
-| REELIX-003   | Testes automatizados do app mobile                             | Alta       | **Pendente** (a documentação anterior marcava "Concluído", mas não existe runner) | Specs de testes (Jest/RNTL e Playwright) |
+| REELIX-003   | Testes automatizados do app mobile                             | Alta       | Concluído (web e componentes) | Jest/RNTL (`0022`) e Playwright sobre o build web (`0023`); nativo segue manual |
 | REELIX-004   | Quality gates e supply chain no CI                             | Alta       | Concluído (escopo atual) | PR #11 em `main`, 4/4 checks; branch protection exige PR e checks `backend`/`mobile`    |
 | REELIX-005   | Validar builds e release nativos                               | Média      | Parcial                 | Falta callback de cadastro, deep links internos e build de release (variáveis EAS e API HTTPS) |
 | REELIX-006   | Habilitar e validar push remoto                                | Média      | Bloqueado               | EAS/APNs/FCM, segredo Expo e hosting contínuo                                           |

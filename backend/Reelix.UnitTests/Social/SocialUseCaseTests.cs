@@ -25,7 +25,7 @@ public sealed class SocialUseCaseTests
         var caller = UserAccount.Create(Guid.NewGuid(), FixedTimeProvider.DefaultNow);
         var relationship = FriendRelationship.Create(Guid.NewGuid(), Guid.NewGuid(), FixedTimeProvider.DefaultNow);
         var store = new TestRelationshipStore(relationship);
-        var useCase = new AcceptFriendRequestUseCase(new TestAccountRepository(caller), store, FixedTimeProvider.AtDefault());
+        var useCase = new AcceptFriendRequestUseCase(FakeUserAccountRepository.SignedIn(caller), store, FixedTimeProvider.AtDefault());
 
         var result = await useCase.ExecuteAsync(
             new AcceptFriendRequestCommand(caller.SupabaseUserId, relationship.Id),
@@ -43,7 +43,7 @@ public sealed class SocialUseCaseTests
         var recipient = UserAccount.Create(Guid.NewGuid(), FixedTimeProvider.DefaultNow);
         var relationship = FriendRelationship.Create(requester, recipient.Id, FixedTimeProvider.DefaultNow);
         var store = new TestRelationshipStore(relationship);
-        var useCase = new AcceptFriendRequestUseCase(new TestAccountRepository(recipient), store, FixedTimeProvider.AtDefault());
+        var useCase = new AcceptFriendRequestUseCase(FakeUserAccountRepository.SignedIn(recipient), store, FixedTimeProvider.AtDefault());
 
         var result = await useCase.ExecuteAsync(
             new AcceptFriendRequestCommand(recipient.SupabaseUserId, relationship.Id),
@@ -63,7 +63,7 @@ public sealed class SocialUseCaseTests
         var recipient = UserAccount.Create(Guid.NewGuid(), FixedTimeProvider.DefaultNow);
         var relationship = FriendRelationship.Create(Guid.NewGuid(), recipient.Id, FixedTimeProvider.DefaultNow);
         var store = new TestRelationshipStore(relationship);
-        var useCase = new DeclineFriendRequestUseCase(new TestAccountRepository(recipient), store, FixedTimeProvider.AtDefault());
+        var useCase = new DeclineFriendRequestUseCase(FakeUserAccountRepository.SignedIn(recipient), store, FixedTimeProvider.AtDefault());
 
         await useCase.ExecuteAsync(new DeclineFriendRequestCommand(recipient.SupabaseUserId, relationship.Id), CancellationToken.None);
 
@@ -157,7 +157,7 @@ public sealed class SocialUseCaseTests
         {
             FriendIds = [friendAccountId, otherFriendId],
         };
-        var useCase = new GetFriendActivitiesUseCase(new TestAccountRepository(caller), world.Timeline());
+        var useCase = new GetFriendActivitiesUseCase(FakeUserAccountRepository.SignedIn(caller), world.Timeline());
 
         var result = (await useCase.ExecuteAsync(
             new GetFriendActivitiesQuery(caller.SupabaseUserId, friendAccountId, null),
@@ -185,19 +185,6 @@ public sealed class SocialUseCaseTests
             new SharingWindow(historyShared, FixedTimeProvider.DefaultNow),
             favoritesShared,
             new SharingWindow(ratingsShared, FixedTimeProvider.DefaultNow));
-
-    private sealed class TestAccountRepository(UserAccount account) : IUserAccountRepository
-    {
-        public async Task<UserAccount?> FindAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            await EnsureAsync(supabaseUserId, cancellationToken);
-
-        public Task<UserAccount> EnsureAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            Task.FromResult(account);
-    }
 
     private sealed class TestRelationshipStore(FriendRelationship relationship) : IFriendRelationshipStore
     {
@@ -238,7 +225,7 @@ public sealed class SocialUseCaseTests
         public IReadOnlyCollection<Guid> RequestedCards { get; private set; } = [];
 
         public GetFriendProfileUseCase ProfileUseCase() =>
-            new(new TestAccountRepository(caller), this, this, this, this);
+            new(FakeUserAccountRepository.SignedIn(caller), this, this, this, this);
 
         public SocialTimeline Timeline() => new(this, this, this, this, this);
 

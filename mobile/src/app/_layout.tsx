@@ -9,38 +9,18 @@ import {
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useEffect } from 'react';
 import * as Notifications from 'expo-notifications';
 
 import { LoadingState } from '@/components/ui/loading-state';
-import { SESSION_EXPIRED_MESSAGE } from '@/lib/api-error';
 import { createQueryClient } from '@/lib/query/create-query-client';
-import {
-  notifyUnauthorized,
-  setUnauthorizedListener,
-} from '@/lib/query/unauthorized-listener';
+import { notifyUnauthorized } from '@/lib/query/unauthorized-listener';
 import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
-import { ToastProvider, useToast } from '@/providers/toast-provider';
+import { SessionExpiryListener } from '@/providers/session-expiry-listener';
+import { ToastProvider } from '@/providers/toast-provider';
 import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
-
-function SessionExpiryListener() {
-  const { expireSession } = useAuthSession();
-  const { showError } = useToast();
-
-  useEffect(() => {
-    setUnauthorizedListener(() => {
-      if (expireSession()) {
-        showError(SESSION_EXPIRED_MESSAGE);
-      }
-    });
-    return () => setUnauthorizedListener(null);
-  }, [expireSession, showError]);
-
-  return null;
-}
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({

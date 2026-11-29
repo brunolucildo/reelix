@@ -4,6 +4,11 @@ public sealed class ExpoPushOptions : Reelix.Application.Notifications.IPushRegi
 {
     public const string SectionName = "ExpoPush";
 
+    public const string DefaultBaseUrl = "https://exp.host/--/api/v2/";
+
+    /// <summary>The Expo push API address; only Development and Testing may change it.</summary>
+    public string BaseUrl { get; set; } = DefaultBaseUrl;
+
     public bool Enabled { get; set; }
 
     public Guid? ProjectId { get; set; }

@@ -8,6 +8,7 @@ namespace Reelix.UnitTests.Characterization;
 /// Batch 0 of spec 0014 (R2): the social event to notification decision, on PostgreSQL, driven
 /// through the worker entry point.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class SocialEventsCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

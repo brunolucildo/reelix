@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Http;
 using Microsoft.IdentityModel.Tokens;
+using Reelix.TestSupport;
 using Reelix.Domain.Catalog;
 using Reelix.Domain.Social;
 using Reelix.Domain.Tracking;
@@ -258,21 +259,20 @@ public sealed class FakeExpoHandler : HttpMessageHandler
 
 public sealed class CharacterizationApiFactory : WebApplicationFactory<Program>
 {
-    private readonly RSA _signingKey = RSA.Create(2048);
+    private readonly TestJwt _jwt = TestJwt.Rsa();
     private readonly PostgresCharacterizationFixture _fixture;
     private readonly bool _pushEnabled;
-    private bool _environmentReleased;
 
     public CharacterizationApiFactory(PostgresCharacterizationFixture fixture, bool pushEnabled)
     {
         _fixture = fixture;
         _pushEnabled = pushEnabled;
-        ApiTestEnvironment.Acquire();
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
+        TestHostSettings.Apply(builder, _fixture.ConnectionString);
         builder.ConfigureAppConfiguration((_, configuration) =>
             configuration.AddInMemoryCollection(new Dictionary<string, string?>
             {
@@ -303,32 +303,11 @@ public sealed class CharacterizationApiFactory : WebApplicationFactory<Program>
                         : _fixture.Expo));
             services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,
-                options =>
-                {
-                    options.Authority = null;
-                    options.ConfigurationManager = null;
-                    options.TokenValidationParameters.ValidIssuer =
-                        "https://reelix-test.supabase.co/auth/v1";
-                    options.TokenValidationParameters.ValidAudience = "authenticated";
-                    options.TokenValidationParameters.IssuerSigningKey = new RsaSecurityKey(_signingKey);
-                });
+                _jwt.ApplyTo);
         });
     }
 
-    public string CreateToken(Guid subject)
-    {
-        var credentials = new SigningCredentials(
-            new RsaSecurityKey(_signingKey),
-            SecurityAlgorithms.RsaSha256);
-        var token = new JwtSecurityToken(
-            "https://reelix-test.supabase.co/auth/v1",
-            "authenticated",
-            [new Claim("sub", subject.ToString())],
-            DateTime.UtcNow.AddMinutes(-1),
-            DateTime.UtcNow.AddMinutes(5),
-            credentials);
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
+    public string CreateToken(Guid subject) => _jwt.Create(subject);
 
     public HttpRequestMessage Request(HttpMethod method, string path, Guid subject, object? body = null)
     {
@@ -347,12 +326,7 @@ public sealed class CharacterizationApiFactory : WebApplicationFactory<Program>
         base.Dispose(disposing);
         if (disposing)
         {
-            _signingKey.Dispose();
-            if (!_environmentReleased)
-            {
-                _environmentReleased = true;
-                ApiTestEnvironment.Release();
-            }
+            _jwt.Dispose();
         }
     }
 }

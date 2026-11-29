@@ -8,6 +8,7 @@ namespace Reelix.UnitTests.Characterization;
 /// lists, over HTTP and PostgreSQL. Recorded on the code before the refactoring (golden files in
 /// <c>Golden/0015</c>), including the reads of a subject without an account.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class ListsHttpCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

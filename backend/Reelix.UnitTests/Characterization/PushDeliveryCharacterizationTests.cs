@@ -11,6 +11,7 @@ namespace Reelix.UnitTests.Characterization;
 /// backoff, receipts) against PostgreSQL and a fake Expo server, with the clock under the test's
 /// control. The jitter of the backoff is random, so those assertions use its +-20 % range.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class PushDeliveryCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

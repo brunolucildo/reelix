@@ -163,10 +163,12 @@ Abordagem TDD quando fizer sentido: escreva o teste do comportamento antes ou ju
 
 | Nível                     | Ferramenta                              | Comando                                           | Onde vive                                    | Estado            |
 | ------------------------- | --------------------------------------- | ------------------------------------------------- | -------------------------------------------- | ----------------- |
-| Unitário e integração .NET | xUnit (+ `Mvc.Testing`, Testcontainers) | `dotnet test Reelix.sln --configuration Release`  | `backend/Reelix.UnitTests`                   | Existe (339)      |
-| Arquitetura .NET          | xUnit (análise de dependências)         | `dotnet test`                                     | projeto de testes de arquitetura             | **Futuro**        |
-| Unitário/componente mobile | Jest (`jest-expo`) + RNTL               | `npm test` (em `mobile/`)                         | `mobile/src/**/*.test.ts(x)`                 | **Futuro**        |
-| E2E                       | Playwright sobre o Expo web             | `npm run test:e2e`                                | pasta de E2E a definir pela spec             | **Futuro**        |
+| Unitário .NET              | xUnit (+ `Mvc.Testing`)                 | `dotnet test Reelix.sln --configuration Release --filter "Category!=Integration"` | `backend/Reelix.UnitTests`                   | Existe (678)      |
+| Integração .NET            | xUnit + Testcontainers (`[Trait("Category", "Integration")]`) | `dotnet test Reelix.sln --configuration Release --filter "Category=Integration"` | `backend/Reelix.UnitTests`                   | Existe (169)      |
+| Arquitetura .NET          | xUnit + Mono.Cecil                      | `dotnet test backend/Reelix.ArchitectureTests --configuration Release` | `backend/Reelix.ArchitectureTests`           | Existe (26)       |
+| Cobertura .NET            | coverlet + `scripts/coverage-gate.py`   | ver `TESTING.md` §7.6                             | `coverage.runsettings`                       | Existe (piso 97%) |
+| Unitário/componente mobile | Jest (`jest-expo`) + RNTL               | `npm test` / `npm run test:coverage` (em `mobile/`) | `mobile/src/**/*.test.ts(x)`; telas em `src/__tests__/screens/` | Existe (88, piso 27%) |
+| E2E                       | Playwright sobre o build web do Expo + axe | `npm run test:e2e` (em `e2e/`)                 | `e2e/tests/*.spec.ts`; suporte em `e2e/support/` | Existe (21)       |
 
 Regras:
 
@@ -175,7 +177,9 @@ Regras:
 - Bug corrigido ganha teste de regressão.
 - Autorização e isolamento entre contas têm teste de **acesso negado** com dois usuários.
 - Testes com PostgreSQL real usam Testcontainers (`postgres:17-alpine`), aplicam as migrations e usam dados fictícios únicos; nunca apontam para o banco Supabase configurado nos User Secrets.
-- Autenticação nos testes de API usa JWT assinado por chave RSA em memória (padrão das factories existentes); nunca um token real.
+- Autenticação nos testes de API usa o `TestJwt` (`backend/Reelix.TestSupport`, RSA ou HS256); nunca um token real.
+- Teste que sobe contêiner leva `[Trait("Category", "Integration")]`; a conta autenticada usa o `FakeUserAccountRepository` compartilhado; fábricas passam configuração por `UseSetting`, nunca por variável de ambiente do processo.
+- Mudou camada, módulo ou handler? `Reelix.ArchitectureTests` precisa continuar verde; não relaxe regra: exceção temporária vai na allowlist com motivo e spec que a remove.
 - Ao criar um novo tipo de teste, crie o script real, adicione o gate ao CI e atualize `QA.md` e `TESTING.md`. Não invente comandos.
 
 ## 10. Dependências

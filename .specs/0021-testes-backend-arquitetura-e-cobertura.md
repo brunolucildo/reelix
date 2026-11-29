@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-29)
 - **Slug:** testes-backend-arquitetura-e-cobertura
 - **Data:** 2026-11-19
 - **Atualizado em:** 2026-11-19
@@ -141,3 +141,4 @@ Como validar que a spec foi atendida:
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação da spec (modo lote do `breakdown-specs`) com linha de base medida: 202 testes, cobertura 62,6% sem migrations | Camada de testes do backend do épico `arquitetura-design-testes` |
+| 2026-11-29 | Implementada; status `pronta` → `concluída`. Linha de base nova (depois de `0013`–`0016`): 821 testes (165 com Docker), cobertura 95,1% sem migrations. Premissas adotadas (plano): contagens dos AC passam a 678 sem Docker e 169 de integração (mais 26 de arquitetura); R9 atendida com o `FixedTimeProvider` da `0013` e `FakeTimeProvider` só onde há timers (workers); fronteira de módulo verificada como no ARCHITECTURE §4.2 (tabela e adaptador de outro módulo; tipos do dono via port do dono e FKs permitidos), com E1 como exceção permanente; biblioteca Mono.Cecil (ADR `0020`); os workers recebem o `TimeProvider` no `Task.Delay`; piso 97% (medição 97,24%) | Execução do plano |

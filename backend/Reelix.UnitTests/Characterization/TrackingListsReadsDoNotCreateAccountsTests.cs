@@ -10,6 +10,7 @@ namespace Reelix.UnitTests.Characterization;
 /// reads that do not touch the catalog provider write nothing at all. The writes still provision
 /// the account (and, for a favorite, the preferences row).
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class TrackingListsReadsDoNotCreateAccountsTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

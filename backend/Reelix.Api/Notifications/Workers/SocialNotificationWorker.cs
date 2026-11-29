@@ -8,7 +8,8 @@ namespace Reelix.Api.Notifications.Workers;
 /// </summary>
 public sealed class SocialNotificationWorker(
     IServiceScopeFactory scopeFactory,
-    ILogger<SocialNotificationWorker> logger) : BackgroundService
+    ILogger<SocialNotificationWorker> logger,
+    TimeProvider clock) : BackgroundService
 {
     private static readonly TimeSpan BusyInterval = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan IdleInterval = TimeSpan.FromSeconds(15);
@@ -23,7 +24,7 @@ public sealed class SocialNotificationWorker(
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var useCase = scope.ServiceProvider.GetRequiredService<ProcessSocialEventsUseCase>();
                 var result = await useCase.ExecuteAsync(new ProcessSocialEventsCommand(), stoppingToken);
-                await Task.Delay(result.Processed > 0 ? BusyInterval : IdleInterval, stoppingToken);
+                await Task.Delay(result.Processed > 0 ? BusyInterval : IdleInterval, clock, stoppingToken);
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
             {
@@ -32,7 +33,7 @@ public sealed class SocialNotificationWorker(
             catch (Exception exception)
             {
                 logger.LogError(exception, "Social notification batch failed; events remain queued.");
-                await Task.Delay(FailureRetryInterval, stoppingToken);
+                await Task.Delay(FailureRetryInterval, clock, stoppingToken);
             }
         }
     }

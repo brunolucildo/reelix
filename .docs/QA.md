@@ -2,7 +2,7 @@
 
 > **Público:** quem vai validar uma mudança antes de declará-la pronta.
 > **Regra de ouro:** só reporte o que você executou e viu. Não existe "deve passar".
-> **Verificado contra o código em:** 2026-11-19, commit `1baace9` (`.github/workflows/ci.yml`, `mobile/package.json`, `mobile/eslint.config.js`, `backend/Reelix.UnitTests/`, `.specs/0001-authentication.md`, `.specs/0003-catalog.md`, `README.md`).
+> **Verificado contra o código em:** 2026-11-19, commit `1baace9`; E2E em 2026-11-29 (spec `0023`, `e2e/`) (`.github/workflows/ci.yml`, `mobile/package.json`, `mobile/eslint.config.js`, `backend/Reelix.UnitTests/`, `.specs/0001-authentication.md`, `.specs/0003-catalog.md`, `README.md`).
 > **Leitura relacionada:** `TESTING.md` (como os testes funcionam e a estratégia-alvo), `DESIGN.md` (UX e padrões de tela), `../.specs/0001-authentication.md` (anexo de configuração: Supabase, variáveis e deep links), `../.specs/0003-catalog.md` (anexo de catálogo: provedores e Swagger).
 
 ## 1. Estado atual
@@ -14,12 +14,12 @@
 | Formatação mobile | Ausente (sem Prettier nem equivalente em `devDependencies`) |
 | Tipos | Backend: C# com `Nullable` habilitado. Mobile: `tsc --noEmit` com `strict: true`; passa (último registro: 2026-11-04) |
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
-| Testes backend | xUnit 2.9.3 em `backend/Reelix.UnitTests`: **821 testes, 821 aprovados** (2026-11-29, após as specs `0013` a `0016`; eram 744 após a `0015`, 607 em 2026-11-24, 339 em 2026-11-23 e 202 em 2026-11-19). 165 deles exigem Docker (testes de integração com Postgres via Testcontainers, `postgres:17-alpine`; 656 rodam sem Docker); o restante roda sem Docker |
-| Testes mobile | **Ausentes.** Não há runner (nem jest, jest-expo, Testing Library, Playwright, Detox ou Vitest) nem script de teste em `mobile/package.json` |
-| Testes E2E | **Ausentes** |
-| Testes de arquitetura | **Ausentes** (ver `TESTING.md` §7) |
-| Cobertura | **Não medida.** `coverlet.collector` está referenciado, mas nenhum comando ou etapa de CI o usa |
-| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, `dotnet test` em Release com TRX, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
+| Testes backend | xUnit 2.9.3: **873 testes, 873 aprovados** (2026-11-29, spec `0021`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 847, dos quais 678 rodam sem Docker (`--filter "Category!=Integration"`) e 169 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
+| Testes mobile | Jest 30 + `jest-expo` + React Native Testing Library 14 (spec `0022`): **88 testes, 88 aprovados** (2026-11-29, ~6 s, sem rede nem `.env`); `npm test` e `npm run test:coverage` em `mobile/` (`TESTING.md` §7.3) |
+| Testes E2E | Playwright 1.63 + axe sobre o build web do app contra `backend/Reelix.E2EHost` (spec `0023`): **21 testes, 21 aprovados** (2026-11-29, ~1 min local com 2 workers, um deles uma falha esperada documentada, dívida 18); `npm run test:e2e` em `e2e/` (`TESTING.md` §7.4). Estabilidade: 420/420 em 20 execuções seguidas, 0 instável (2026-11-29) |
+| Testes de arquitetura | `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`): 9 regras com sonda, allowlist vazia (`TESTING.md` §7.5) |
+| Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29); piso 27/27/21/20 no `coverageThreshold` do `jest.config.js` |
+| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm run test:coverage -- --ci` com piso e `coverage/` como artefato, `npm audit --audit-level=high`) e job `e2e` (Playwright com Chromium em cache, `playwright-report/` e `test-results/` como artefato mesmo na falha). `main` exige PR e os checks `backend` e `mobile` |
 | Acessibilidade | Só manual e **parcial**: há 103 `accessibilityLabel` e 164 `accessibilityRole` no código e 0 `testID`; nenhuma verificação com TalkBack/VoiceOver, contraste, Dynamic Type ou validação multiplataforma foi registrada (REELIX-015) |
 
 > **Importante:** `lint` e `tsc` **não são testes de comportamento**. Para o mobile, a única verificação funcional hoje é a manual (§5).
@@ -30,7 +30,9 @@ Backend, na raiz do repositório, com Docker em execução (daemon ativo, versã
 
 | Gate | Comando | Resultado | Observação |
 | --- | --- | --- | --- |
-| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 821 testes, 821 aprovados, 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29; 744 após a `0015`; em 2026-11-24: 607; em 2026-11-19: 202) |
+| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 873 testes (26 arquitetura + 847), 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29, spec `0021`; 821 após a `0016`; em 2026-11-19: 202) |
+| Testes sem Docker | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` com o daemon parado | Passa | 678 + 26 de arquitetura (2026-11-29) |
+| Cobertura | unidade e integração com `--settings coverage.runsettings --collect:"XPlat Code Coverage"`, depois `python3 scripts/coverage-gate.py --min 97 ...` | Passa | 97,24% (piso 97%) |
 
 Ambiente da máquina nessa data: SDKs .NET `10.0.404` e `11.0.100` (não há `global.json`, então o `dotnet` usa por padrão o SDK mais recente instalado; a CI fixa `10.0.x`; confirme com `dotnet --version` e registre), Node 24.20, npm 12.2.1, Docker 29.9.3. Playwright não está instalado. Aviso `NU1900` local por um feed privado do Azure DevOps na configuração NuGet da máquina; não afeta a CI, que restaura só de `nuget.org`.
 
@@ -82,7 +84,7 @@ A inspeção visual em navegador não foi possível naquela auditoria: a URL com
 | Dispositivo ou emulador Android | APK EAS de development (perfil `development` em `mobile/eas.json`) ou Expo Go, quando as bibliotecas nativas permitirem. `adb` **não** está instalado na máquina atual |
 | Navegador (opcional) | Expo web via `npm run web`; origens CORS de desenvolvimento liberadas: `localhost` e `127.0.0.1` nas portas 8081 e 8087 |
 | Leitor de tela | TalkBack no Android (VoiceOver só se houver build iOS, hoje fora de escopo) |
-| Playwright | **Não instalado** e sem uso no projeto (ver `TESTING.md` §7) |
+| Playwright | Só para o E2E: `cd e2e && npm ci && npm run install:browsers`, mais `dotnet dev-certs https` uma vez (`TESTING.md` §7.4) |
 
 **Como não usar credenciais reais**
 
@@ -100,13 +102,16 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | --- | --- | --- | --- |
 | 1 | `dotnet restore Reelix.sln --source https://api.nuget.org/v3/index.json -warnaserror:NU1903,NU1904` | Restauração dos pacotes; vulnerabilidade NuGet alta/crítica (NU1903/NU1904) vira erro (é o mesmo comando da CI) | Sem erro. `NU1900` local (feed privado) é ruído conhecido |
 | 2 | `dotnet build Reelix.sln --configuration Release --no-restore` | Compilação de todos os projetos | Sem erro; avisos novos devem ser explicados |
-| 3 | `dotnet test Reelix.sln --configuration Release --no-restore` | xUnit: domínio, serviços, modelo/migration EF, HTTP in-memory e HTTP + Postgres (Docker) | Todos passam; **Docker ativo**, senão os 118 testes Postgres falham |
+| 3 | `dotnet test Reelix.sln --configuration Release --no-restore` | xUnit: arquitetura, domínio, casos de uso, modelo/migration EF, HTTP in-memory, workers e HTTP + Postgres (Docker) | Todos passam; **Docker ativo**, senão os 169 testes `Category=Integration` falham. Sem Docker, rode `--filter "Category!=Integration"` e deixe a integração para o CI (declare isso no relatório) |
+| 3a | `python3 scripts/coverage-gate.py --min 97 $(find TestResults -name coverage.cobertura.xml)` depois de rodar os testes com `--settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults/<nome>` | Cobertura de linhas sem migrations ≥ piso (spec `0021`) | Saída 0; quando mexer em backend com teste novo, confira que não caiu |
 | 4 | `npm ci` (em `mobile/`) | Dependências e lockfile | Executar se `package.json` ou `package-lock.json` mudou |
 | 5 | `npm run lint` (em `mobile/`) | `expo lint` (ESLint com `eslint-config-expo` flat) | Zero erro |
-| 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
+| 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` (inclui os testes) | Zero erro |
+| 6a | `npm run test:coverage` (em `mobile/`; `npm test` para iterar) | Jest + RNTL: unidade, primitivos, hooks e fluxos de tela, sem rede (spec `0022`) | Todos passam e a cobertura respeita o piso do `jest.config.js` |
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
 | 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
 | 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
+| 7c | `npm run test:e2e` (em `e2e/`; Docker ativo) | Playwright sobre o build web contra API e PostgreSQL de teste: jornadas, erro, isolamento, login simulado e axe em 10 telas (spec `0023`) | Todos passam. Obrigatório quando a mudança toca telas, navegação, sessão ou contrato HTTP usado pelo app; o CI roda sempre |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 
@@ -114,14 +119,18 @@ Outros comandos úteis (todos existem hoje):
 
 | Comando | Efeito |
 | --- | --- |
-| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName~Reelix.UnitTests.Tracking"` | Roda só uma pasta/classe (não há `[Trait]`; filtre por nome) |
-| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName!~PostgresAuthorizationIntegrationTests"` | Pula os testes de integração com Postgres (exigem Docker) |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName~Reelix.UnitTests.Tracking"` | Roda só uma pasta/classe |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` | Tudo o que não exige Docker (unidade e arquitetura) |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category=Integration"` | Só os testes com PostgreSQL via Testcontainers (exigem Docker) |
+| `dotnet test backend/Reelix.ArchitectureTests --configuration Release` | Só as regras de arquitetura (sem Docker) |
+| `dotnet run --project backend/Reelix.E2EHost --urls https://localhost:5135` | Sobe o host de E2E (Docker): API real, banco novo em contêiner, JWT HS256 e catálogo do stub; `GET /e2e/ready` responde 200 quando pronto; Ctrl+C remove o contêiner |
 | `dotnet test Reelix.sln --configuration Release --no-restore --logger "trx;LogFileName=backend-tests.trx"` | Gera TRX como a CI (o arquivo é gravado em `backend/Reelix.UnitTests/TestResults/`) |
 | `dotnet tool restore` | Restaura `dotnet-ef` 10.0.13 |
 | `dotnet tool run dotnet-ef migrations script --idempotent --no-build --configuration Release --project backend/Reelix.Infrastructure/Reelix.Infrastructure.csproj --startup-project backend/Reelix.Api/Reelix.Api.csproj --output artifacts/reelix-migrations.sql` | Gera o script idempotente (a CI faz o mesmo; **não conecta ao banco**; usa `Supabase__Url=https://migration-script.invalid` e uma connection string fictícia, como o workflow) |
 | `dotnet package list --project Reelix.sln --no-restore --vulnerable --include-transitive --source https://api.nuget.org/v3/index.json` | Audit NuGet (informativo: **não falha** o job) |
 | `npm run web` / `npm start` / `npm run android` / `npm run ios` (em `mobile/`) | Sobe o Expo (`expo start`, com a plataforma indicada) |
 | `npm run brand:generate` (em `mobile/`) | Regenera os PNGs de plataforma a partir dos SVGs da marca |
+| `npm test` / `npm run test:watch` / `npm run test:coverage` (em `mobile/`) | Jest + React Native Testing Library: roda tudo, observa mudanças, ou gera `coverage/` com o piso |
 | `npm run design:capture -- --label depois --widths 375,768 --states populated,loading,empty,error [--only inicio,busca]` (em `mobile/`) | Captura as telas no Expo web com sessão e API simuladas (`scripts/screens/`), sem rede nem conta real |
 
 **Capturas de tela (spec `0020`).** Suba o Metro web com as variáveis de captura, sem `CI=1` (que desliga o watch): `EXPO_PUBLIC_API_URL=http://localhost:5035 EXPO_PUBLIC_SUPABASE_URL=https://capture.supabase.co EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_capture npx expo start --web --port 8081`. A API, o Supabase e os pôsteres são respondidos pelo Playwright a partir de `scripts/screens/fixtures.mjs`. O Metro de desenvolvimento cresce ~200 MB por carregamento de página; para capturar as 20 telas com os 4 estados, capture em lotes (`--only`) e reinicie o Metro entre eles, abrindo uma página antes do lote para não gravar a tela "Bundling".
@@ -132,10 +141,6 @@ Alvo de **specs futuras**. Não rode nem cite estes comandos como existentes: **
 
 | Gate previsto | Estado hoje | Onde está o plano |
 | --- | --- | --- |
-| `npm test` (Jest + `jest-expo` + React Native Testing Library) | Não existe: `mobile/package.json` não tem script de teste nem runner | `TESTING.md` §7.3; REELIX-003 |
-| `npm run test:e2e` (Playwright sobre o Expo web) | Não existe: Playwright não está instalado | `TESTING.md` §7.4 |
-| Cobertura (backend com `coverlet`, mobile com Jest) | Não existe como gate: `coverlet.collector` está referenciado, mas ninguém o executa; nenhum piso definido | `TESTING.md` §7.6 |
-| Testes de arquitetura (NetArchTest ou ArchUnitNET, projeto dedicado) | Não existe | `TESTING.md` §7.5 |
 | Teste de contrato OpenAPI | Não existe | `DEVELOPMENT.md` §9 |
 | `dotnet package list --vulnerable` falhando o job | Existe, mas **informativo** | §6 |
 
@@ -291,23 +296,26 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 
 | # | Problema | Impacto |
 | --- | --- | --- |
-| 1 | **Sem testes automatizados do app mobile** (nenhum runner; REELIX-003) | Auth, navegação, mutações, privacidade e estados de erro podem regredir sem aviso; a verificação é só manual |
-| 2 | **Sem E2E** (Playwright não instalado) | A jornada app + API + banco só é exercitada à mão |
-| 3 | **Cobertura não medida** (`coverlet.collector` referenciado e sem uso) | Não há número nem piso; 821 testes não dizem quanto código é exercitado |
-| 4 | **Sem testes de arquitetura** nem de contrato OpenAPI | Regra de dependência entre camadas e contrato HTTP não são verificados por máquina |
-| 5 | **Workers sem teste** (`CommentModerationWorker`, `SocialNotificationWorker`, `NotificationDeliveryWorker`) | Moderação, notificações sociais e entrega push só por verificação manual |
+| 1 | ~~Sem testes automatizados do app mobile~~ **Resolvido (`0022`):** Jest + RNTL, 88 testes e piso de cobertura no CI; a cobertura ainda é baixa (27% de linhas) e o nativo segue manual | Telas fora dos fluxos testados (busca, título, Amigos, notificações, perfil) ainda dependem do roteiro manual |
+| 2 | ~~Sem E2E~~ **Resolvido (`0023`):** Playwright sobre o build web, 21 testes no job `e2e` | O nativo (deep link, SecureStore, push, TalkBack) segue manual |
+| 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,24%, piso 97% no CI | — |
+| 4 | **Sem teste de contrato OpenAPI** (os de arquitetura existem desde a `0021`) | Contrato HTTP não é verificado por máquina |
+| 5 | ~~Workers sem teste~~ **Resolvido (`0021`):** `Workers/WorkerLoopTests` | — |
 | 6 | 21 advisories npm moderados/baixos (3 low, 18 moderate) sem correção compatível (REELIX-019, bloqueado) | O gate `--audit-level=high` passa, mas o risco moderado segue aberto; não forçar downgrade |
 | 7 | `dotnet package list --vulnerable` **não falha** o job da CI (só NU1903/NU1904 no restore) | Vulnerabilidade NuGet pode passar se não for NU1903/NU1904 |
 | 8 | **Validação nativa incompleta:** callback de cadastro, build de release, push, widgets e iOS sem verificação (REELIX-005, 006, 013) | Fluxos podem falhar fora do que foi validado no Samsung |
 | 9 | **Acessibilidade sem verificação real:** nenhum teste com TalkBack/VoiceOver, contraste, Dynamic Type ou multiplataforma (REELIX-015) | Falhas de semântica/contraste podem existir |
 | 10 | Sem formatação/analisadores: nenhum `.editorconfig`, `dotnet format` nem Prettier; lint só no mobile | Estilo e avisos de compilador não são gates |
 | 11 | Sem `global.json`: o `dotnet` local usa o SDK mais recente (hoje 11.0.100, preview), enquanto a CI usa .NET 10 | Um teste pode passar local e falhar na CI (ou o inverso) |
-| 12 | 118 testes dependem de Docker, e as fábricas de teste alteram variáveis de ambiente (estado global) com as classes rodando em paralelo (nenhuma desativação de paralelismo configurada) | Falha confusa sem Docker; fábricas novas precisam sobrescrever a connection string por configuração em memória (`TESTING.md` §2.3) |
+| 12 | 169 testes dependem de Docker (marcados `Category=Integration`, filtráveis desde a `0021`; as fábricas não mexem mais em variáveis de ambiente) | Sem Docker, a integração só roda no CI |
 | 13 | Só existe o ambiente `Development` (migrations validadas apenas nele e em PostgreSQL descartável); sem staging | Novo ambiente exige repetir inventário, aplicação e smoke test |
 | 14 | Sem observabilidade (métricas, tracing, crash reporting, alertas) e sem teste de carga/performance | Problemas em runtime só aparecem por log; capacidade não medida |
 | 15 | Artefatos gerados versionados no Git: `backend/Reelix.UnitTests/TestResults/backend-tests.trx` e `artifacts/reelix-migrations.sql` | Ruído em diffs e risco de TRX/SQL desatualizado ser tomado como evidência |
-| 16 | O Expo web não foi verificado visualmente; `Alert.alert` é no-op no RN Web | O web não serve para validar fluxos com confirmação nativa |
+| 16 | ~~Expo web não verificado~~ **Resolvido (`0020` e `0023`):** o app não usa mais `Alert.alert` (`ConfirmDialog`) e o E2E roda no build web, com confirmações | O web não prova comportamento nativo |
 | 17 | Aviso `NU1900` local (feed privado do Azure DevOps na configuração NuGet da máquina) | Ruído no restore local; não afeta a CI |
+| 18 | **Login no web cai em "Unmatched Route"** (achado do E2E, `0023`): com a sessão criada na tela de entrada, o `Stack.Protected` navega para `/(tabs)`, que nenhuma rota atende; a sessão fica salva e abrir `/home` funciona | No web, quem entra pela tela vê uma página de erro; `e2e/tests/sign-in.spec.ts` está com `test.fail` até a correção (o nativo não foi verificado) |
+| 19 | Checkbox e switch no web sem `aria-checked` (`IconAction`, `Switch` do RN Web): o estado só aparece no rótulo | Leitor de tela no web não anuncia marcado/desmarcado de forma padrão; os testes verificam pelo rótulo |
+| 20 | Violações do axe nas telas principais (lista nomeada em `e2e/support/axe-exceptions.ts`): `document-title` em todas, `aria-required-attr`, `label`, `nested-interactive` e `label-content-name-mismatch` em algumas; fora da lista, os esqueletos de carregamento (`SectionState`) põem `aria-label` numa `View` sem papel (`aria-prohibited-attr`, visto na Início enquanto carrega; o teste espera o fim do carregamento) | Acessibilidade no web abaixo do WCAG; cada exceção some quando a spec de correção a resolver (exceção obsoleta reprova o teste) |
 
 ## 7. Template de evidência
 

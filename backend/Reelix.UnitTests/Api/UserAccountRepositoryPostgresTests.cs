@@ -11,6 +11,7 @@ namespace Reelix.UnitTests.Api;
 /// Testcontainers tests): <c>Find</c> never writes, <c>Ensure</c> provisions and concurrent
 /// <c>Ensure</c> calls end up with one account.
 /// </summary>
+[Trait("Category", "Integration")]
 public sealed class UserAccountRepositoryPostgresTests(AccountsDatabaseFixture database)
     : IClassFixture<AccountsDatabaseFixture>
 {

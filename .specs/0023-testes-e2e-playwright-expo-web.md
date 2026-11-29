@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-29)
 - **Slug:** testes-e2e-playwright-expo-web
 - **Data:** 2026-11-19
-- **Atualizado em:** 2026-11-19
+- **Atualizado em:** 2026-11-29
 - **Owner:** Tech lead (a confirmar)
 - **Relacionados:** `.plans/arquitetura-design-testes-breakdown.md` (D8, D9, D10; Q5, Q6); ADR 0003 (JWT Supabase), ADR 0006 (push e OpenAI desativados), ADR 0009; `.docs/TESTING.md` §7.4 (hipótese e riscos 1 a 8, validados aqui); `.docs/QA.md` §1, §3.1, §5, §6 (dívidas 2, 9 e 16); depende de `0020` (telas e primitivos finais, com `0018` e `0019`) e de `0021` (host de teste R13 e stub de catálogo R14); complementa `0022` (unidade e componente).
 
@@ -143,3 +143,4 @@ Como validar que a spec foi atendida:
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação da spec (modo lote do `breakdown-specs`); riscos 1, 3, 4, 5 e 8 de `TESTING.md` §7.4 verificados no código | Camada E2E do épico `arquitetura-design-testes` |
+| 2026-11-29 | Implementada. O app roda como build web de produção (`expo export` + `expo serve`) e a API de E2E em HTTPS local, em vez do Metro de desenvolvimento (R2, R12: sem `globalSetup` de aquecimento); logout no web funcionou sem ajuste (§11); achados registrados como dívidas 18 a 20 do `QA.md` (login no web cai em `/(tabs)`, sem `aria-checked`, violações axe na lista nomeada) | O Metro ficou sem memória e o export `--dev` quebra o app; a spec proíbe mudar o app para o teste passar (ADR 0022) |

@@ -8,6 +8,7 @@ namespace Reelix.UnitTests.Characterization;
 /// The dashboard and the public badges are NOT in this list on purpose (Q1, option A): they still
 /// write, through the explicit reconciliation step.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class ReadsDoNotWriteTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

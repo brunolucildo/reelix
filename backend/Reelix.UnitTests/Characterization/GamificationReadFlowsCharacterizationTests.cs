@@ -7,6 +7,7 @@ namespace Reelix.UnitTests.Characterization;
 /// Batch 0 of spec 0014 (R1 and R4): statistics and monthly ranking of the gamification module
 /// over HTTP and PostgreSQL, with the exact JSON and the error responses of the current code.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class GamificationReadFlowsCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)
