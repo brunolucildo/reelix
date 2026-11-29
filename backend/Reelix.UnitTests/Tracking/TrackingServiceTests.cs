@@ -13,7 +13,7 @@ public sealed class TrackingServiceTests
     [Fact]
     public async Task MarkMovie_IsIdempotentAndAllowsDateCorrection()
     {
-        var accounts = new StubAccountRepository();
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount();
         var repository = new StubTrackingRepository();
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
@@ -43,7 +43,7 @@ public sealed class TrackingServiceTests
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
         var service = new TrackingFlows(
-            new StubAccountRepository(),
+            FakeUserAccountRepository.EverySubjectHasAnAccount(),
             repository,
             new StubTrackingCatalog(), FixedTimeProvider.AtDefault());
         var userId = Guid.NewGuid();
@@ -58,7 +58,7 @@ public sealed class TrackingServiceTests
     [Fact]
     public async Task History_IsScopedToAuthenticatedAccountAndPaginated()
     {
-        var accounts = new StubAccountRepository();
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount();
         var repository = new StubTrackingRepository();
         var titleId = Guid.NewGuid();
         repository.AddCatalogReference(titleId, CatalogReferenceType.Movie);
@@ -92,7 +92,7 @@ public sealed class TrackingServiceTests
     [Fact]
     public async Task PendingEpisodes_UsesCatalogIdsAndDoesNotInferWatchedFromDates()
     {
-        var accountRepository = new StubAccountRepository();
+        var accountRepository = FakeUserAccountRepository.EverySubjectHasAnAccount();
         var trackingRepository = new StubTrackingRepository();
         var userId = Guid.NewGuid();
         var seriesId = Guid.NewGuid();
@@ -169,7 +169,7 @@ public sealed class TrackingServiceTests
             Enumerable.Range(1, count).Select(number =>
                 Episode(Guid.NewGuid(), number, new DateOnly(2020, 1, 1))).ToArray())).ToArray();
         var catalog = new StubTrackingCatalog { Seasons = seasons };
-        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(FakeUserAccountRepository.EverySubjectHasAnAccount(), repository, catalog, FixedTimeProvider.AtDefault());
         var episodes = seasons.SelectMany(season => season.Episodes).ToArray();
         foreach (var episode in episodes)
         {
@@ -219,7 +219,7 @@ public sealed class TrackingServiceTests
             new CatalogSeason(Guid.NewGuid(), seriesId, CatalogProvider.Tmdb, "series", "Inválida", -1, null, [Episode(Guid.NewGuid(), 1, null)]),
         };
         var catalog = new StubTrackingCatalog { Seasons = [.. seasons, seasons[1]] };
-        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(FakeUserAccountRepository.EverySubjectHasAnAccount(), repository, catalog, FixedTimeProvider.AtDefault());
         var userId = Guid.NewGuid();
         repository.AddCatalogReference(future.Id, CatalogReferenceType.Episode);
         await service.MarkEpisodeAsync(userId, seriesId, future.Id, null, CancellationToken.None);
@@ -241,7 +241,7 @@ public sealed class TrackingServiceTests
         {
             Summaries = [new CatalogSeasonSummary(1, null, null)],
         };
-        var service = new TrackingFlows(new StubAccountRepository(), repository, catalog, FixedTimeProvider.AtDefault());
+        var service = new TrackingFlows(FakeUserAccountRepository.EverySubjectHasAnAccount(), repository, catalog, FixedTimeProvider.AtDefault());
         await Assert.ThrowsAsync<TrackingContentNotFoundException>(() =>
             service.GetSeriesProgressAsync(Guid.NewGuid(), seriesId, CancellationToken.None));
     }
@@ -252,7 +252,7 @@ public sealed class TrackingServiceTests
         var repository = new StubTrackingRepository();
         var seriesId = Guid.NewGuid();
         repository.AddCatalogReference(seriesId, CatalogReferenceType.Series);
-        var service = new TrackingFlows(new StubAccountRepository(), repository,
+        var service = new TrackingFlows(FakeUserAccountRepository.EverySubjectHasAnAccount(), repository,
             new StubTrackingCatalog { Seasons = [] }, FixedTimeProvider.AtDefault());
         var progress = await service.GetSeriesProgressAsync(Guid.NewGuid(), seriesId, CancellationToken.None);
         Assert.Equal(0, progress.AvailableEpisodeCount);
@@ -264,7 +264,7 @@ public sealed class TrackingServiceTests
     [Fact]
     public async Task RemoveEpisode_WithDifferentSeriesDoesNotRemoveTracking()
     {
-        var accountRepository = new StubAccountRepository();
+        var accountRepository = FakeUserAccountRepository.EverySubjectHasAnAccount();
         var repository = new StubTrackingRepository();
         var userId = Guid.NewGuid();
         var seriesId = Guid.NewGuid();
@@ -292,27 +292,6 @@ public sealed class TrackingServiceTests
 
     private static CatalogEpisode Episode(Guid id, int? number, DateOnly? releaseDate) =>
         new(id, $"external-{id}", number, "Episódio", null, releaseDate, null);
-
-    private sealed class StubAccountRepository : IUserAccountRepository
-    {
-        private readonly Dictionary<Guid, UserAccount> _accounts = [];
-
-        public async Task<UserAccount?> FindAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            await EnsureAsync(supabaseUserId, cancellationToken);
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken)
-        {
-            if (!_accounts.TryGetValue(supabaseUserId, out var account))
-            {
-                account = UserAccount.Create(supabaseUserId, FixedTimeProvider.DefaultNow);
-                _accounts.Add(supabaseUserId, account);
-            }
-
-            return Task.FromResult(account);
-        }
-    }
 
     private sealed class StubTrackingRepository : ITrackingTestStore
     {

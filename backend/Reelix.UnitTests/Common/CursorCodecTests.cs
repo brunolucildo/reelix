@@ -134,7 +134,7 @@ public sealed class CursorCodecTests
         var profiles = StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((_, _) =>
             Task.FromResult<IReadOnlyDictionary<Guid, Reelix.Application.Users.ProfileCard>>(
                 new Dictionary<Guid, Reelix.Application.Users.ProfileCard>()));
-        var useCase = new GetFriendsUseCase(new KnownAccounts(), relationships, profiles);
+        var useCase = new GetFriendsUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), relationships, profiles);
 
         var page = (await useCase.ExecuteAsync(new GetFriendsQuery(Guid.NewGuid(), SocialGolden), CancellationToken.None)).Friends;
 
@@ -149,7 +149,7 @@ public sealed class CursorCodecTests
     public async Task SocialFeed_RejectsAnInvalidCursorWithTheFeedMessage(string cursor)
     {
         var useCase = new GetFriendsUseCase(
-            new KnownAccounts(),
+            FakeUserAccountRepository.EverySubjectHasAnAccount(),
             StubRepository<IFriendRelationshipReader>.Create((method, _) => throw new NotSupportedException(method.Name)),
             StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((method, _) => throw new NotSupportedException(method.Name)));
 
@@ -176,7 +176,7 @@ public sealed class CursorCodecTests
                 null))
             .ToArray();
         var notifications = new InboxSpy(items);
-        var useCase = new GetNotificationInboxUseCase(new KnownAccounts(), notifications);
+        var useCase = new GetNotificationInboxUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), notifications);
 
         var page = await useCase.ExecuteAsync(
             new GetNotificationInboxQuery(Guid.NewGuid(), NotificationGolden),
@@ -191,7 +191,7 @@ public sealed class CursorCodecTests
     [InlineData("bm90LWpzb24")]
     public async Task NotificationInbox_RejectsAnInvalidCursorWithTheInboxMessage(string cursor)
     {
-        var useCase = new GetNotificationInboxUseCase(new KnownAccounts(), new InboxSpy([]));
+        var useCase = new GetNotificationInboxUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), new InboxSpy([]));
 
         var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
             useCase.ExecuteAsync(new GetNotificationInboxQuery(Guid.NewGuid(), cursor), CancellationToken.None));
@@ -206,7 +206,7 @@ public sealed class CursorCodecTests
     public async Task Ranking_AcceptsTheOldCursor()
     {
         var ranking = new RankingSpy();
-        var useCase = new GetMonthlyRankingUseCase(new KnownAccounts(), ranking);
+        var useCase = new GetMonthlyRankingUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), ranking);
 
         await useCase.ExecuteAsync(
             new GetMonthlyRankingQuery(Guid.NewGuid(), 2026, 11, RankingGolden, 20),
@@ -221,7 +221,7 @@ public sealed class CursorCodecTests
     [InlineData("NDI6bm90LWd1aWQ")]
     public async Task Ranking_RejectsAnInvalidCursorWithTheRankingMessage(string cursor)
     {
-        var useCase = new GetMonthlyRankingUseCase(new KnownAccounts(), new RankingSpy());
+        var useCase = new GetMonthlyRankingUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), new RankingSpy());
 
         // Spec 0014: the use case throws a typed validation error (the message no longer carries
         // the " (Parameter 'cursor')" suffix an ArgumentException appended).
@@ -275,14 +275,6 @@ public sealed class CursorCodecTests
 
     private static ArgumentException Invalid(Exception? inner) => new("invalid", "cursor", inner);
 
-    private sealed class KnownAccounts : IUserAccountRepository
-    {
-        public Task<UserAccount?> FindAsync(Guid supabaseUserId, CancellationToken cancellationToken) =>
-            Task.FromResult<UserAccount?>(UserAccount.Create(supabaseUserId, FixedTimeProvider.DefaultNow));
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken) =>
-            Task.FromResult(UserAccount.Create(supabaseUserId, FixedTimeProvider.DefaultNow));
-    }
 }
 
 /// <summary>A repository fake for wide ports: the test answers only the calls it expects.</summary>

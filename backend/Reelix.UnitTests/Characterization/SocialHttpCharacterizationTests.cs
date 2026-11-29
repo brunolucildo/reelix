@@ -13,6 +13,7 @@ namespace Reelix.UnitTests.Characterization;
 /// consent windows, cursors and tie-breaks, a concurrent duplicate request and the
 /// <c>social-search</c>/<c>social-write</c> rate limits. Recorded on the code before the refactoring.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class SocialHttpCharacterizationTests(PostgresCharacterizationFixture fixture)
     : Spec0016CharacterizationBase(fixture)

@@ -13,26 +13,6 @@ public sealed class GamificationUseCaseTests
     private static readonly DateTimeOffset Now = FixedTimeProvider.DefaultNow;
     private static readonly Guid SubjectId = Guid.Parse("11111111-0000-0000-0000-000000000001");
 
-    private sealed class Accounts : IUserAccountRepository
-    {
-        public UserAccount? Existing { get; set; }
-
-        public List<string> Calls { get; } = [];
-
-        public Task<UserAccount?> FindAsync(Guid supabaseUserId, CancellationToken cancellationToken)
-        {
-            Calls.Add("find");
-            return Task.FromResult(Existing);
-        }
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken)
-        {
-            Calls.Add("ensure");
-            Existing ??= UserAccount.Create(supabaseUserId, Now);
-            return Task.FromResult(Existing);
-        }
-    }
-
     private sealed class ReconciliationFakes :
         IAchievementReconciliationTransaction,
         IReconciliationScope,
@@ -145,7 +125,7 @@ public sealed class GamificationUseCaseTests
     public async Task Dashboard_ReconcilesInsideTheTransactionInTheSameOrderAsBefore()
     {
         var fakes = new ReconciliationFakes { Statistics = Stats(movies: 1) };
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = new GetGamificationDashboardUseCase(accounts, Reconciler(fakes));
 
         var result = await useCase.ExecuteAsync(new GetGamificationDashboardQuery(SubjectId), CancellationToken.None);
@@ -180,7 +160,7 @@ public sealed class GamificationUseCaseTests
         var cinephile = AchievementDefinition.InitialCatalog.Single(item => item.Code == "cinephile");
         var existing = UserAchievement.Create(Guid.NewGuid(), cinephile.Id, Now.AddDays(-9));
         fakes.Stored.Add(existing);
-        var useCase = new GetGamificationDashboardUseCase(new Accounts(), Reconciler(fakes));
+        var useCase = new GetGamificationDashboardUseCase(FakeUserAccountRepository.Empty(), Reconciler(fakes));
 
         var result = await useCase.ExecuteAsync(new GetGamificationDashboardQuery(SubjectId), CancellationToken.None);
 
@@ -195,7 +175,7 @@ public sealed class GamificationUseCaseTests
     public async Task Dashboard_ARollbackHappensWhenSavingFails()
     {
         var fakes = new ReconciliationFakes { Statistics = Stats(movies: 1), ThrowOnSave = true };
-        var useCase = new GetGamificationDashboardUseCase(new Accounts(), Reconciler(fakes));
+        var useCase = new GetGamificationDashboardUseCase(FakeUserAccountRepository.Empty(), Reconciler(fakes));
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             useCase.ExecuteAsync(new GetGamificationDashboardQuery(SubjectId), CancellationToken.None));
@@ -276,7 +256,7 @@ public sealed class GamificationUseCaseTests
     [Fact]
     public async Task Statistics_OfAnAccountThatDoesNotExistYet_AreEmptyAndNothingIsReadOrCreated()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var spy = new StatisticsSpy(Stats(movies: 9));
         var useCase = new GetGamificationStatisticsUseCase(accounts, spy, new FixedTimeProvider(Now));
         var start = new DateTimeOffset(2030, 6, 1, 0, 0, 0, TimeSpan.Zero);
@@ -299,7 +279,7 @@ public sealed class GamificationUseCaseTests
     [Fact]
     public async Task Statistics_OfAnExistingAccount_AreReadForThePeriodInUtc()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var spy = new StatisticsSpy(Stats(movies: 4));
         var useCase = new GetGamificationStatisticsUseCase(accounts, spy, new FixedTimeProvider(Now));
 
@@ -322,7 +302,7 @@ public sealed class GamificationUseCaseTests
         int startDays,
         int endDays)
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = new GetGamificationStatisticsUseCase(
             accounts,
             new StatisticsSpy(Stats()),
@@ -360,7 +340,7 @@ public sealed class GamificationUseCaseTests
     [Fact]
     public async Task Ranking_WithoutAnAccount_IsTheDisabledPageAndDoesNotReadAnything()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var reader = new RankingReader(MonthlyRankingData.Disabled);
         var useCase = new GetMonthlyRankingUseCase(accounts, reader);
 
@@ -392,7 +372,7 @@ public sealed class GamificationUseCaseTests
                 new RankingCandidate(third, "Terceira", 2),
             ],
             [new RankingScoreBucket(5, 1), new RankingScoreBucket(2, 3)]);
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var useCase = new GetMonthlyRankingUseCase(accounts, new RankingReader(data));
 
         var result = await useCase.ExecuteAsync(
@@ -416,7 +396,7 @@ public sealed class GamificationUseCaseTests
             true,
             [new RankingCandidate(only, "Única", 3)],
             [new RankingScoreBucket(3, 1)]);
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var useCase = new GetMonthlyRankingUseCase(accounts, new RankingReader(data));
 
         var result = await useCase.ExecuteAsync(
@@ -440,7 +420,7 @@ public sealed class GamificationUseCaseTests
         int limit,
         string message)
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = new GetMonthlyRankingUseCase(accounts, new RankingReader(MonthlyRankingData.Disabled));
 
         var error = await Assert.ThrowsAsync<ValidationError>(() => useCase.ExecuteAsync(
@@ -475,7 +455,7 @@ public sealed class GamificationUseCaseTests
     [Fact]
     public async Task UpdatePreferences_ProvisionsTheAccountAndSavesForItsInternalId()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new PreferencesSpy();
         var useCase = new UpdateGamificationPreferencesUseCase(accounts, store);
 
@@ -484,7 +464,7 @@ public sealed class GamificationUseCaseTests
             CancellationToken.None);
 
         Assert.Equal(["ensure"], accounts.Calls);
-        Assert.Equal(accounts.Existing!.Id, store.Saved!.Value.AccountId);
+        Assert.Equal(accounts.AccountOf(SubjectId).Id, store.Saved!.Value.AccountId);
         Assert.NotEqual(SubjectId, store.Saved.Value.AccountId);
         Assert.False(result.Preferences.BadgesPublic);
         Assert.True(result.Preferences.RankingEnabled);

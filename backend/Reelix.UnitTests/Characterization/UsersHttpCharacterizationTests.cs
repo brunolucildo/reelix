@@ -8,6 +8,7 @@ namespace Reelix.UnitTests.Characterization;
 /// as an integer, the provider failure of the genre check, optional consent members kept when
 /// omitted, and the public profile. Recorded on the code before the refactoring.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class UsersHttpCharacterizationTests(PostgresCharacterizationFixture fixture)
     : Spec0016CharacterizationBase(fixture)

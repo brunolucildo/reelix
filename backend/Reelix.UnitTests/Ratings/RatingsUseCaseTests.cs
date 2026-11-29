@@ -18,11 +18,11 @@ public sealed class RatingsUseCaseTests
     public async Task OwnRatings_ResolveAccountAndValidatePagination()
     {
         var subject = Guid.NewGuid();
-        var accounts = new FakeAccounts(subject);
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount(subject);
         var ratings = new FakeRatingStore();
         var useCase = new GetOwnRatingsUseCase(accounts, ratings, new FakeCatalog());
         var page = (await useCase.ExecuteAsync(new GetOwnRatingsQuery(subject, 2, 10), CancellationToken.None)).Ratings;
-        Assert.Equal(accounts.Account.Id, ratings.RatingsAccountId);
+        Assert.Equal(accounts.AccountOf(subject).Id, ratings.RatingsAccountId);
         Assert.Equal(2, page.Page);
         Assert.Equal(10, page.PageSize);
         await Assert.ThrowsAsync<ArgumentException>(() => useCase.ExecuteAsync(new GetOwnRatingsQuery(subject, 0, 10), CancellationToken.None));
@@ -33,7 +33,7 @@ public sealed class RatingsUseCaseTests
     public async Task UpsertRating_UsesResolvedAccountAndStoresItsAudience()
     {
         var subject = Guid.NewGuid();
-        var accounts = new FakeAccounts(subject);
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount(subject);
         var ratings = new FakeRatingStore();
         var useCase = Upsert(accounts, ratings, new FakeCatalog { TargetExists = true });
 
@@ -41,7 +41,7 @@ public sealed class RatingsUseCaseTests
             new UpsertRatingCommand(subject, Guid.NewGuid(), RatingTargetType.Movie, 0, RatingAudience.Public, null),
             CancellationToken.None)).Summary;
 
-        Assert.Equal(accounts.Account.Id, ratings.SavedRating!.AccountId);
+        Assert.Equal(accounts.AccountOf(subject).Id, ratings.SavedRating!.AccountId);
         Assert.NotEqual(subject, ratings.SavedRating.AccountId);
         Assert.Equal(0, ratings.SavedRating.Value);
         Assert.Equal(ReviewAudience.Public, ratings.SavedRating.Audience);
@@ -53,7 +53,7 @@ public sealed class RatingsUseCaseTests
     {
         var subject = Guid.NewGuid();
         var ratings = new FakeRatingStore();
-        var useCase = Upsert(new FakeAccounts(subject), ratings, new FakeCatalog { TargetExists = true });
+        var useCase = Upsert(FakeUserAccountRepository.EverySubjectHasAnAccount(subject), ratings, new FakeCatalog { TargetExists = true });
 
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             useCase.ExecuteAsync(
@@ -69,7 +69,7 @@ public sealed class RatingsUseCaseTests
         var subject = Guid.NewGuid();
         var ratings = new FakeRatingStore();
         var useCase = Upsert(
-            new FakeAccounts(subject),
+            FakeUserAccountRepository.EverySubjectHasAnAccount(subject),
             ratings,
             new FakeCatalog { TargetExists = true, EpisodeBelongsToSeries = true },
             episodeIsTracked: false);
@@ -88,7 +88,7 @@ public sealed class RatingsUseCaseTests
         var subject = Guid.NewGuid();
         var comments = new FakeCommentStore();
         var useCase = Create(
-            new FakeAccounts(subject),
+            FakeUserAccountRepository.EverySubjectHasAnAccount(subject),
             comments,
             new FakeCatalog { TargetExists = true, EpisodeBelongsToSeries = false });
 
@@ -114,7 +114,7 @@ public sealed class RatingsUseCaseTests
         var subject = Guid.NewGuid();
         var comments = new FakeCommentStore();
         var useCase = Create(
-            new FakeAccounts(subject),
+            FakeUserAccountRepository.EverySubjectHasAnAccount(subject),
             comments,
             new FakeCatalog { TargetExists = true },
             analysisEnabled: false);
@@ -141,7 +141,7 @@ public sealed class RatingsUseCaseTests
     public async Task DeleteRating_UsesResolvedInternalAccountId()
     {
         var subject = Guid.NewGuid();
-        var accounts = new FakeAccounts(subject);
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount(subject);
         var ratings = new FakeRatingStore();
         var useCase = new DeleteRatingUseCase(accounts, ratings);
 
@@ -149,13 +149,13 @@ public sealed class RatingsUseCaseTests
             new DeleteRatingCommand(subject, Guid.NewGuid(), RatingTargetType.Movie),
             CancellationToken.None);
 
-        Assert.Equal(accounts.Account.Id, ratings.DeletedRatingAccountId);
+        Assert.Equal(accounts.AccountOf(subject).Id, ratings.DeletedRatingAccountId);
         Assert.NotEqual(subject, ratings.DeletedRatingAccountId);
         Assert.Equal(ReviewTargetType.Movie, ratings.DeletedRatingTargetType);
     }
 
     private static UpsertRatingUseCase Upsert(
-        FakeAccounts accounts,
+        FakeUserAccountRepository accounts,
         FakeRatingStore ratings,
         FakeCatalog catalog,
         bool episodeIsTracked = true) =>
@@ -163,7 +163,7 @@ public sealed class RatingsUseCaseTests
             ratings, FixedTimeProvider.AtDefault());
 
     private static CreateCommentUseCase Create(
-        FakeAccounts accounts,
+        FakeUserAccountRepository accounts,
         FakeCommentStore comments,
         FakeCatalog catalog,
         bool analysisEnabled = false) =>
@@ -177,21 +177,6 @@ public sealed class RatingsUseCaseTests
             Guid episodeId,
             CancellationToken cancellationToken) =>
             Task.FromResult(isTracked);
-    }
-
-    private sealed class FakeAccounts(Guid subject) : IUserAccountRepository
-    {
-        public UserAccount Account { get; } = UserAccount.Create(subject, FixedTimeProvider.DefaultNow);
-
-        public async Task<UserAccount?> FindAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            await EnsureAsync(supabaseUserId, cancellationToken);
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken) =>
-            Task.FromResult(supabaseUserId == subject
-                ? Account
-                : throw new InvalidOperationException("Unexpected authenticated subject."));
     }
 
     private sealed class FakeModerationConfiguration(bool isEnabled)

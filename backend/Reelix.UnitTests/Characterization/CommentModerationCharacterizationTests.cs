@@ -17,6 +17,7 @@ namespace Reelix.UnitTests.Characterization;
 /// publishes the comment as a possible spoiler. Recorded on the code before the refactoring; the
 /// only line that follows the refactoring is the one that runs a batch.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class CommentModerationCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)

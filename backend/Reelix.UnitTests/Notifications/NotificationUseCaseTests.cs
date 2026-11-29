@@ -15,26 +15,6 @@ public sealed class NotificationUseCaseTests
     private static readonly Guid SubjectId = Guid.Parse("11111111-0000-0000-0000-000000000001");
     private static readonly Guid ProjectId = Guid.Parse("22222222-0000-0000-0000-000000000002");
 
-    private sealed class Accounts : IUserAccountRepository
-    {
-        public UserAccount? Existing { get; set; }
-
-        public List<string> Calls { get; } = [];
-
-        public Task<UserAccount?> FindAsync(Guid supabaseUserId, CancellationToken cancellationToken)
-        {
-            Calls.Add("find");
-            return Task.FromResult(Existing);
-        }
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken)
-        {
-            Calls.Add("ensure");
-            Existing ??= UserAccount.Create(supabaseUserId, Now);
-            return Task.FromResult(Existing);
-        }
-    }
-
     private sealed class PushConfiguration : IPushRegistrationConfiguration
     {
         public bool IsEnabled { get; set; } = true;
@@ -182,7 +162,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task GetPreferences_OfAnAccountThatDoesNotExistYet_AreAllOffAndNothingIsCreated()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var useCase = new GetNotificationPreferencesUseCase(accounts, store);
 
@@ -197,7 +177,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task GetPreferences_OfAnAccountWithoutAPreferencesRow_AreAllOffAndNothingIsCreated()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var store = new Store();
         var useCase = new GetNotificationPreferencesUseCase(accounts, store);
 
@@ -215,7 +195,7 @@ public sealed class NotificationUseCaseTests
         var saved = NotificationPreferences.Create(account.Id);
         saved.Update(true, false, true);
         var useCase = new GetNotificationPreferencesUseCase(
-            new Accounts { Existing = account },
+            FakeUserAccountRepository.Empty().WithAccount(account),
             new Store { Preferences = saved });
 
         var result = await useCase.ExecuteAsync(new GetNotificationPreferencesQuery(SubjectId), CancellationToken.None);
@@ -226,10 +206,10 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task UpdatePreferences_CreatesTheRowAndCancelsPendingDeliveriesOfTheCategoriesTurnedOff()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var account = await accounts.EnsureAsync(SubjectId, CancellationToken.None);
-        accounts.Calls.Clear();
+        accounts.ClearCalls();
         var device = Device(account.Id);
         var social = Notification(account.Id, NotificationCategory.Social);
         var newEpisode = Notification(account.Id, NotificationCategory.NewEpisode);
@@ -259,7 +239,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task UpdatePreferences_WithEveryCategoryOn_CancelsNothing()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var useCase = new UpdateNotificationPreferencesUseCase(accounts, store, store, store, new FixedTimeProvider(Now));
 
@@ -274,7 +254,7 @@ public sealed class NotificationUseCaseTests
     // ---- devices -----------------------------------------------------------------------------
 
     private static RegisterNotificationDeviceUseCase RegisterUseCase(
-        Accounts accounts,
+        FakeUserAccountRepository accounts,
         Store store,
         PushConfiguration? configuration = null) =>
         new(accounts, configuration ?? new PushConfiguration(), store, store, store, new FixedTimeProvider(Now));
@@ -289,7 +269,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task RegisterDevice_WithoutAToken_IsAValidationErrorBeforeAnythingElse()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = RegisterUseCase(accounts, new Store(), new PushConfiguration { IsEnabled = false });
 
         var error = await Assert.ThrowsAsync<ValidationError>(() =>
@@ -306,7 +286,7 @@ public sealed class NotificationUseCaseTests
         bool enabled,
         bool wrongProject)
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = RegisterUseCase(accounts, new Store(), new PushConfiguration { IsEnabled = enabled });
 
         var error = await Assert.ThrowsAsync<ServiceUnavailableError>(() => useCase.ExecuteAsync(
@@ -324,7 +304,7 @@ public sealed class NotificationUseCaseTests
     public async Task RegisterDevice_WithoutAConfiguredProject_IsServiceUnavailable()
     {
         var useCase = RegisterUseCase(
-            new Accounts(),
+            FakeUserAccountRepository.Empty(),
             new Store(),
             new PushConfiguration { IsEnabled = true, ProjectId = null });
 
@@ -335,7 +315,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task RegisterDevice_ANewInstallation_IsCreatedActiveAndSavedOnce()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var useCase = RegisterUseCase(accounts, store);
 
@@ -344,7 +324,7 @@ public sealed class NotificationUseCaseTests
             CancellationToken.None);
 
         var device = Assert.Single(store.Devices);
-        Assert.Equal(accounts.Existing!.Id, device.AccountId);
+        Assert.Equal(accounts.AccountOf(SubjectId).Id, device.AccountId);
         Assert.True(device.IsActive);
         Assert.Equal(device.Id, result.Id);
         Assert.Equal(DevicePlatform.Ios, result.Platform);
@@ -359,7 +339,7 @@ public sealed class NotificationUseCaseTests
         var store = new Store();
         var other = Device(Guid.NewGuid(), token: "ExponentPushToken[aaaaaaaaaaaaaaaaaaaaaa]");
         store.Devices.Add(other);
-        var useCase = RegisterUseCase(new Accounts(), store);
+        var useCase = RegisterUseCase(FakeUserAccountRepository.Empty(), store);
 
         var error = await Assert.ThrowsAsync<NotificationDeviceConflictException>(() =>
             useCase.ExecuteAsync(Registration(), CancellationToken.None));
@@ -377,7 +357,7 @@ public sealed class NotificationUseCaseTests
         var store = new Store();
         var installation = Guid.NewGuid();
         store.Devices.Add(Device(Guid.NewGuid(), installation));
-        var useCase = RegisterUseCase(new Accounts(), store);
+        var useCase = RegisterUseCase(FakeUserAccountRepository.Empty(), store);
 
         var error = await Assert.ThrowsAsync<NotificationDeviceConflictException>(() =>
             useCase.ExecuteAsync(Registration(installation), CancellationToken.None));
@@ -391,7 +371,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task RegisterDevice_AgainForTheSameInstallation_UpdatesItAndCancelsItsOpenDeliveries()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var account = await accounts.EnsureAsync(SubjectId, CancellationToken.None);
         var store = new Store();
         var installation = Guid.NewGuid();
@@ -420,7 +400,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task RegisterDevice_AnUndefinedPlatformIsRejectedByTheDomainWithItsOwnMessage()
     {
-        var useCase = RegisterUseCase(new Accounts(), new Store());
+        var useCase = RegisterUseCase(FakeUserAccountRepository.Empty(), new Store());
 
         var error = await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() =>
             useCase.ExecuteAsync(Registration(platform: (DevicePlatform)7), CancellationToken.None));
@@ -431,7 +411,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task DeactivateDevice_WithoutAnAccount_IsNotFoundAndCreatesNothing()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var useCase = new DeactivateNotificationDeviceUseCase(accounts, store, store, store, new FixedTimeProvider(Now));
 
@@ -447,7 +427,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task DeactivateDevice_OfAnotherAccount_IsNotFound()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var store = new Store();
         var foreign = Device(Guid.NewGuid());
         store.Devices.Add(foreign);
@@ -464,11 +444,11 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task DeactivateDevice_DeactivatesItAndCancelsItsOpenDeliveries()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var store = new Store();
-        var device = Device(accounts.Existing.Id);
+        var device = Device(accounts.AccountOf(SubjectId).Id);
         store.Devices.Add(device);
-        var notification = Notification(accounts.Existing.Id, NotificationCategory.Social);
+        var notification = Notification(accounts.AccountOf(SubjectId).Id, NotificationCategory.Social);
         store.Notifications.Add(notification);
         var pending = NotificationDelivery.Create(notification.Id, device.Id, Now);
         store.Deliveries.Add(pending);
@@ -490,7 +470,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task Inbox_OfAnAccountThatDoesNotExistYet_IsEmptyAndNothingIsCreated()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = new GetNotificationInboxUseCase(accounts, new Store());
 
         var result = await useCase.ExecuteAsync(new GetNotificationInboxQuery(SubjectId, null), CancellationToken.None);
@@ -503,11 +483,11 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task Inbox_ReturnsTwentyFiveItemsAndACursorOfTheLastOneWhenThereIsMore()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var store = new Store();
         for (var index = 0; index < 26; index++)
         {
-            store.Notifications.Add(Notification(accounts.Existing.Id, NotificationCategory.Social, index));
+            store.Notifications.Add(Notification(accounts.AccountOf(SubjectId).Id, NotificationCategory.Social, index));
         }
 
         var useCase = new GetNotificationInboxUseCase(accounts, store);
@@ -524,11 +504,11 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task Inbox_WithExactlyOnePage_HasNoCursor()
     {
-        var accounts = new Accounts { Existing = UserAccount.Create(SubjectId, Now) };
+        var accounts = FakeUserAccountRepository.Empty().WithAccount(UserAccount.Create(SubjectId, Now));
         var store = new Store();
         for (var index = 0; index < 25; index++)
         {
-            store.Notifications.Add(Notification(accounts.Existing.Id, NotificationCategory.Social, index));
+            store.Notifications.Add(Notification(accounts.AccountOf(SubjectId).Id, NotificationCategory.Social, index));
         }
 
         var result = await new GetNotificationInboxUseCase(accounts, store)
@@ -541,7 +521,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task Inbox_AnInvalidCursorIsRejectedBeforeLookingAtTheAccount()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var useCase = new GetNotificationInboxUseCase(accounts, new Store());
 
         await Assert.ThrowsAsync<ArgumentException>(() =>
@@ -564,9 +544,9 @@ public sealed class NotificationUseCaseTests
             Notification(Guid.NewGuid(), NotificationCategory.Social),
         ]);
 
-        var known = await new GetNotificationUnreadCountUseCase(new Accounts { Existing = account }, store)
+        var known = await new GetNotificationUnreadCountUseCase(FakeUserAccountRepository.Empty().WithAccount(account), store)
             .ExecuteAsync(new GetNotificationUnreadCountQuery(SubjectId), CancellationToken.None);
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var unknown = await new GetNotificationUnreadCountUseCase(accounts, store)
             .ExecuteAsync(new GetNotificationUnreadCountQuery(SubjectId), CancellationToken.None);
 
@@ -584,7 +564,7 @@ public sealed class NotificationUseCaseTests
         var foreign = Notification(Guid.NewGuid(), NotificationCategory.Social);
         store.Notifications.AddRange([own, foreign]);
         var useCase = new MarkNotificationReadUseCase(
-            new Accounts { Existing = account }, store, store, new FixedTimeProvider(Now));
+            FakeUserAccountRepository.Empty().WithAccount(account), store, store, new FixedTimeProvider(Now));
 
         var marked = await useCase.ExecuteAsync(new MarkNotificationReadCommand(SubjectId, own.Id), CancellationToken.None);
         var refused = await useCase.ExecuteAsync(new MarkNotificationReadCommand(SubjectId, foreign.Id), CancellationToken.None);
@@ -601,7 +581,7 @@ public sealed class NotificationUseCaseTests
     [Fact]
     public async Task MarkRead_WithoutAnAccount_IsNotFoundAndCreatesNothing()
     {
-        var accounts = new Accounts();
+        var accounts = FakeUserAccountRepository.Empty();
         var store = new Store();
         var useCase = new MarkNotificationReadUseCase(accounts, store, store, new FixedTimeProvider(Now));
 

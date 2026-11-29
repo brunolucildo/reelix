@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Reelix.Domain.Notifications;
 using Reelix.Infrastructure.Persistence;
 
+using Reelix.UnitTests.Common;
+
 namespace Reelix.UnitTests.Notifications;
 
 public sealed class NotificationsPersistenceTests
@@ -70,7 +72,7 @@ public sealed class NotificationsPersistenceTests
     {
         using var context = CreateContext();
         var cursorId = Guid.NewGuid();
-        var cursorDate = DateTimeOffset.UtcNow;
+        var cursorDate = FixedTimeProvider.DefaultNow;
         var query = context.UserNotifications.Where(notification =>
             notification.CreatedAt < cursorDate ||
             notification.CreatedAt == cursorDate && notification.Id.CompareTo(cursorId) < 0);

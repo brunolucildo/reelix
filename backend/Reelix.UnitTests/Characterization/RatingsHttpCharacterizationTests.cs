@@ -8,6 +8,7 @@ namespace Reelix.UnitTests.Characterization;
 /// any case and as integers, the 400/404 problems and the <c>reviews-write</c> rate limit.
 /// Recorded on the code before the refactoring (golden files in <c>Golden/0016</c>).
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class RatingsHttpCharacterizationTests(PostgresCharacterizationFixture fixture)
     : Spec0016CharacterizationBase(fixture)

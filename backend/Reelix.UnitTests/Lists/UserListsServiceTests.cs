@@ -13,7 +13,7 @@ public sealed class UserListsServiceTests
     public async Task AddFavorite_UsesExistingFavoriteRelationAndAuthenticatedAccount()
     {
         var supabaseId = Guid.NewGuid();
-        var accounts = new FakeAccounts(supabaseId);
+        var accounts = Accounts(supabaseId);
         var repository = new FakeListsRepository { CatalogTitleExists = true };
         var preferences = new FakePreferences();
         var service = new ListsFlows(accounts, preferences, repository);
@@ -25,9 +25,9 @@ public sealed class UserListsServiceTests
             CancellationToken.None);
 
         Assert.True(inserted);
-        Assert.Equal(accounts.Account.Id, repository.FavoriteAccountId);
+        Assert.Equal(accounts.AccountOf(supabaseId).Id, repository.FavoriteAccountId);
         Assert.Equal("movie", repository.FavoriteContentType);
-        Assert.Equal(accounts.Account.Id, preferences.AccountId);
+        Assert.Equal(accounts.AccountOf(supabaseId).Id, preferences.AccountId);
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class UserListsServiceTests
             FavoriteAlreadyExists = true,
         };
         var service = new ListsFlows(
-            new FakeAccounts(supabaseId),
+            Accounts(supabaseId),
             new FakePreferences(),
             repository);
 
@@ -60,7 +60,7 @@ public sealed class UserListsServiceTests
         var supabaseId = Guid.NewGuid();
         var repository = new FakeListsRepository { CatalogTitleExists = false };
         var service = new ListsFlows(
-            new FakeAccounts(supabaseId),
+            Accounts(supabaseId),
             new FakePreferences(),
             repository);
 
@@ -78,9 +78,9 @@ public sealed class UserListsServiceTests
     public async Task GetCustomList_UsesAccountResolvedFromAuthenticatedSubject()
     {
         var supabaseId = Guid.NewGuid();
-        var accounts = new FakeAccounts(supabaseId);
+        var accounts = Accounts(supabaseId);
         var listId = Guid.NewGuid();
-        var repository = new FakeListsRepository { ListOwnerId = accounts.Account.Id };
+        var repository = new FakeListsRepository { ListOwnerId = accounts.AccountOf(supabaseId).Id };
         var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
         var result = await service.GetCustomListAsync(
@@ -91,7 +91,7 @@ public sealed class UserListsServiceTests
             CancellationToken.None);
 
         Assert.NotNull(result);
-        Assert.Equal(accounts.Account.Id, repository.ReadListAccountId);
+        Assert.Equal(accounts.AccountOf(supabaseId).Id, repository.ReadListAccountId);
         Assert.NotEqual(supabaseId, repository.ReadListAccountId);
     }
 
@@ -99,7 +99,7 @@ public sealed class UserListsServiceTests
     public async Task GetCustomList_DoesNotReturnAnotherAccountsPrivateList()
     {
         var supabaseId = Guid.NewGuid();
-        var accounts = new FakeAccounts(supabaseId);
+        var accounts = Accounts(supabaseId);
         var repository = new FakeListsRepository { ListOwnerId = Guid.NewGuid() };
         var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
@@ -111,14 +111,14 @@ public sealed class UserListsServiceTests
             CancellationToken.None);
 
         Assert.Null(result);
-        Assert.Equal(accounts.Account.Id, repository.ReadListAccountId);
+        Assert.Equal(accounts.AccountOf(supabaseId).Id, repository.ReadListAccountId);
     }
 
     [Fact]
     public async Task GetFavorites_RejectsInvalidPagination()
     {
         var service = new ListsFlows(
-            new FakeAccounts(Guid.NewGuid()),
+            Accounts(Guid.NewGuid()),
             new FakePreferences(),
             new FakeListsRepository());
 
@@ -131,7 +131,7 @@ public sealed class UserListsServiceTests
     {
         var titleId = Guid.NewGuid();
         var service = new ListsFlows(
-            new FakeAccounts(Guid.NewGuid()),
+            Accounts(Guid.NewGuid()),
             new FakePreferences(),
             new FakeListsRepository());
 
@@ -146,7 +146,7 @@ public sealed class UserListsServiceTests
     public async Task GetTitleStatuses_ScopesRelationsToAuthenticatedAccount()
     {
         var supabaseId = Guid.NewGuid();
-        var accounts = new FakeAccounts(supabaseId);
+        var accounts = Accounts(supabaseId);
         var repository = new FakeListsRepository();
         var service = new ListsFlows(accounts, new FakePreferences(), repository);
 
@@ -155,23 +155,11 @@ public sealed class UserListsServiceTests
             [Guid.NewGuid()],
             CancellationToken.None);
 
-        Assert.Equal(accounts.Account.Id, repository.StatusAccountId);
+        Assert.Equal(accounts.AccountOf(supabaseId).Id, repository.StatusAccountId);
     }
 
-    private sealed class FakeAccounts(Guid supabaseUserId) : IUserAccountRepository
-    {
-        public UserAccount Account { get; } = UserAccount.Create(supabaseUserId, FixedTimeProvider.DefaultNow);
-
-        public async Task<UserAccount?> FindAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            await EnsureAsync(supabaseUserId, cancellationToken);
-
-        public Task<UserAccount> EnsureAsync(Guid subject, CancellationToken cancellationToken) =>
-            Task.FromResult(subject == supabaseUserId
-                ? Account
-                : throw new InvalidOperationException("Unexpected authenticated subject."));
-    }
+    private static FakeUserAccountRepository Accounts(Guid onlySubject) =>
+        FakeUserAccountRepository.EverySubjectHasAnAccount(onlySubject);
 
     private sealed class FakePreferences : IUserPreferencesProvisioner
     {
@@ -298,8 +286,8 @@ public sealed class UserListsServiceTests
                 listId,
                 "Privada",
                 null,
-                DateTimeOffset.UtcNow,
-                DateTimeOffset.UtcNow,
+                FixedTimeProvider.DefaultNow,
+                FixedTimeProvider.DefaultNow,
                 0);
             return Task.FromResult<CustomListData?>(
                 new CustomListData(summary, new PagedTitleList([], page, pageSize, 0)));

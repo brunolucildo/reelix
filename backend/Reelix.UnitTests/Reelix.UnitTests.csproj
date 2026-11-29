@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <Using Include="Xunit" />
+    <Using Include="Reelix.UnitTests.Support" />
   </ItemGroup>
 
   <ItemGroup>
@@ -25,6 +26,7 @@
     <ProjectReference Include="..\Reelix.Domain\Reelix.Domain.csproj" />
     <ProjectReference Include="..\Reelix.Api\Reelix.Api.csproj" />
     <ProjectReference Include="..\Reelix.Infrastructure\Reelix.Infrastructure.csproj" />
+    <ProjectReference Include="..\Reelix.TestSupport\Reelix.TestSupport.csproj" />
   </ItemGroup>
 
 </Project>

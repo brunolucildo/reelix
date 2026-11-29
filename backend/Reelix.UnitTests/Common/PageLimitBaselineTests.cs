@@ -161,29 +161,22 @@ public sealed class PageLimitBaselineTests
         Assert.Equal("A página deve estar entre 1 e 100. (Parameter 'page')", exception.Message);
     }
 
-    private static ListsFlows ListsService() => new(new ReachedAccounts(), null!, null!);
+    private static ListsFlows ListsService() => new(ReachedAccounts(), null!, null!);
 
-    private static RatingsFlows RatingsService() => new(new ReachedAccounts());
+    private static RatingsFlows RatingsService() => new(ReachedAccounts());
 
     private static TrackingFlows TrackingService() =>
-        new(new ReachedAccounts(), null!, null!, FixedTimeProvider.AtDefault());
+        new(ReachedAccounts(), null!, null!, FixedTimeProvider.AtDefault());
 
     private static CatalogFlows CatalogService() => new([], null!);
 
     private static async Task AssertAcceptedAsync(Func<Task> call) =>
         await Assert.ThrowsAsync<ValidationPassedException>(call);
 
+    private static FakeUserAccountRepository ReachedAccounts() =>
+        FakeUserAccountRepository.EverySubjectHasAnAccount(failure: () => new ValidationPassedException());
+
     private sealed class ValidationPassedException : Exception;
 
     /// <summary>Throws as soon as the service gets past its page validation.</summary>
-    private sealed class ReachedAccounts : IUserAccountRepository
-    {
-        public async Task<UserAccount?> FindAsync(
-            Guid supabaseUserId,
-            CancellationToken cancellationToken) =>
-            await EnsureAsync(supabaseUserId, cancellationToken);
-
-        public Task<UserAccount> EnsureAsync(Guid supabaseUserId, CancellationToken cancellationToken) =>
-            throw new ValidationPassedException();
-    }
 }

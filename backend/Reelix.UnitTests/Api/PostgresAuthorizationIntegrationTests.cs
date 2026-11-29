@@ -22,9 +22,14 @@ using Reelix.UnitTests.Common;
 
 namespace Reelix.UnitTests.Api;
 
+[Trait("Category", "Integration")]
 public sealed class PostgresAuthorizationIntegrationTests
     : IClassFixture<PostgresAuthorizationFixture>, IDisposable
 {
+    // This host keeps the system clock (it checks authorization, not time rules), so a watch
+    // date must be a fixed instant in the past rather than the test machine's "now".
+    private static readonly DateTimeOffset WatchedInThePast = new(2024, 1, 15, 20, 0, 0, TimeSpan.Zero);
+
     private readonly PostgresAuthorizationFixture _fixture;
     private readonly HttpClient _client;
 
@@ -297,7 +302,7 @@ public sealed class PostgresAuthorizationIntegrationTests
                 subject);
             request.Content = JsonContent.Create(new
             {
-                watchedAt = DateTimeOffset.UtcNow.AddMinutes(-index),
+                watchedAt = WatchedInThePast.AddMinutes(-index),
             });
             return await _client.SendAsync(request);
         });
@@ -658,7 +663,7 @@ public sealed class PostgresAuthorizationIntegrationTests
             HttpMethod.Put,
             $"/api/v1/tracking/movies/{titleId}",
             ownerSubject);
-        markMovie.Content = JsonContent.Create(new { watchedAt = DateTimeOffset.UtcNow });
+        markMovie.Content = JsonContent.Create(new { watchedAt = WatchedInThePast });
         using var markMovieResponse = await _client.SendAsync(markMovie);
         Assert.Equal(HttpStatusCode.OK, markMovieResponse.StatusCode);
 
@@ -733,146 +738,5 @@ public sealed class PostgresAuthorizationIntegrationTests
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var account = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         return account.RootElement.GetProperty("id").GetGuid();
-    }
-}
-
-public sealed class PostgresAuthorizationFixture : IAsyncLifetime
-{
-    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder("postgres:17-alpine")
-        .WithDatabase("reelix_integration")
-        .WithUsername("reelix_test")
-        .WithPassword("reelix_test")
-        .Build();
-
-    public PostgresAuthorizationApiFactory Factory { get; private set; } = null!;
-
-    public async Task InitializeAsync()
-    {
-        await _database.StartAsync();
-
-        var options = new DbContextOptionsBuilder<ReelixDbContext>()
-            .UseNpgsql(_database.GetConnectionString())
-            .Options;
-        await using (var dbContext = new ReelixDbContext(options))
-        {
-            await dbContext.Database.MigrateAsync();
-        }
-
-        Factory = new PostgresAuthorizationApiFactory(_database.GetConnectionString());
-    }
-
-    public async Task DisposeAsync()
-    {
-        Factory?.Dispose();
-        await _database.DisposeAsync();
-    }
-
-    public async Task<Guid> CreateMovieReferenceAsync()
-    {
-        var options = new DbContextOptionsBuilder<ReelixDbContext>()
-            .UseNpgsql(_database.GetConnectionString())
-            .Options;
-        await using var dbContext = new ReelixDbContext(options);
-        var reference = ExternalCatalogReference.Create(
-            "tmdb",
-            Guid.NewGuid().ToString("N"),
-            "movie", FixedTimeProvider.DefaultNow);
-        dbContext.ExternalCatalogReferences.Add(reference);
-        await dbContext.SaveChangesAsync();
-        return reference.Id;
-    }
-
-    public async Task<Guid> CreateNotificationAsync(Guid accountId)
-    {
-        var options = new DbContextOptionsBuilder<ReelixDbContext>()
-            .UseNpgsql(_database.GetConnectionString())
-            .Options;
-        await using var dbContext = new ReelixDbContext(options);
-        var notification = UserNotification.Create(
-            accountId,
-            NotificationCategory.Social,
-            Guid.NewGuid().ToString("N"),
-            "Solicitação social",
-            "Uma solicitação foi recebida.",
-            "/social", FixedTimeProvider.DefaultNow);
-        dbContext.UserNotifications.Add(notification);
-        await dbContext.SaveChangesAsync();
-        return notification.Id;
-    }
-}
-
-public sealed class PostgresAuthorizationApiFactory : WebApplicationFactory<Program>
-{
-    private readonly RSA _signingKey = RSA.Create(2048);
-    private readonly string _connectionString;
-    private bool _environmentReleased;
-
-    public PostgresAuthorizationApiFactory(string connectionString)
-    {
-        _connectionString = connectionString;
-        // Shares the reference-counted environment of the other factories, so that disposing this
-        // one cannot clear the variables while another test class is still building its host.
-        ApiTestEnvironment.Acquire();
-        Environment.SetEnvironmentVariable("ConnectionStrings__Reelix", connectionString);
-    }
-
-    protected override void ConfigureWebHost(IWebHostBuilder builder)
-    {
-        builder.UseEnvironment("Development");
-        builder.ConfigureAppConfiguration((_, configuration) =>
-            configuration.AddInMemoryCollection(new Dictionary<string, string?>
-            {
-                ["Supabase:Url"] = "https://reelix-test.supabase.co",
-                ["Supabase:JwtSecret"] = string.Empty,
-                ["ConnectionStrings:Reelix"] = _connectionString,
-            }));
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<DbContextOptions<ReelixDbContext>>();
-            services.RemoveAll<ReelixDbContext>();
-            services.AddDbContext<ReelixDbContext>(options => options.UseNpgsql(_connectionString));
-            services.PostConfigure<JwtBearerOptions>(
-                JwtBearerDefaults.AuthenticationScheme,
-                options =>
-                {
-                    options.Authority = null;
-                    options.ConfigurationManager = null;
-                    options.TokenValidationParameters.ValidIssuer =
-                        "https://reelix-test.supabase.co/auth/v1";
-                    options.TokenValidationParameters.ValidAudience = "authenticated";
-                    options.TokenValidationParameters.IssuerSigningKey =
-                        new RsaSecurityKey(_signingKey);
-                });
-        });
-    }
-
-    public string CreateToken(Guid subject)
-    {
-        var credentials = new SigningCredentials(
-            new RsaSecurityKey(_signingKey),
-            SecurityAlgorithms.RsaSha256);
-        var token = new JwtSecurityToken(
-            "https://reelix-test.supabase.co/auth/v1",
-            "authenticated",
-            [new Claim("sub", subject.ToString())],
-            DateTime.UtcNow.AddMinutes(-1),
-            DateTime.UtcNow.AddMinutes(5),
-            credentials);
-
-        return new JwtSecurityTokenHandler().WriteToken(token);
-    }
-
-    protected override void Dispose(bool disposing)
-    {
-        base.Dispose(disposing);
-        if (disposing)
-        {
-            _signingKey.Dispose();
-            if (!_environmentReleased)
-            {
-                _environmentReleased = true;
-                ApiTestEnvironment.Release();
-            }
-        }
     }
 }

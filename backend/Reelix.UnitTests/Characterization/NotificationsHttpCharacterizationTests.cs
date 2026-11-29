@@ -10,6 +10,7 @@ namespace Reelix.UnitTests.Characterization;
 /// Batch 0 of spec 0014 (R4): the seven notification routes over HTTP and PostgreSQL, with the
 /// golden JSON and the status of every error the routes produce today.
 /// </summary>
+[Trait("Category", "Integration")]
 [Collection(PostgresCharacterizationCollection.Name)]
 public sealed class NotificationsHttpCharacterizationTests(PostgresCharacterizationFixture fixture)
     : CharacterizationTestBase(fixture)
