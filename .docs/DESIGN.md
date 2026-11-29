@@ -6,7 +6,7 @@
 
 ## 1. Direção
 
-Interface **cinematográfica**: superfícies quase pretas, tipografia branca de alto contraste e um acento vermelho/rosa de marca. Use o vermelho para ação primária, navegação ativa e ênfase; não o use como preenchimento de tela inteira nem como gradiente decorativo. Os demais tons de apoio (verde, âmbar, azul) existem só para estados.
+Interface **cinematográfica**: superfícies quase pretas, tipografia branca de alto contraste e um acento vermelho-alaranjado de marca. Use o vermelho para ação primária, navegação ativa e ênfase; não o use como preenchimento de tela inteira nem como gradiente decorativo. Os demais tons de apoio (verde, âmbar, azul) existem só para estados.
 
 Fontes da identidade, em ordem de autoridade:
 
@@ -38,29 +38,29 @@ Decisões da `0020` (detalhe no plano visual):
 
 | Token | Hex | Papel no código |
 | --- | --- | --- |
-| `brand` | `#FF2D55` | Ação primária (`Button primary`), seleção, badge de não lidas, spinner, trilha de progresso |
-| `brandSecondary` | `#FF6688` | Foco (`focusRing`), links, destaque e rótulos de ação; **não** é mais cor de erro |
-| `brandSurface` | `#35131D` | Fundo de controle selecionado (`IconAction`, `Chip`, `SegmentedControl segment`) |
-| `background` | `#080B0F` | Fundo de tela |
-| `backgroundTransparent` | `#080B0F00` | Início do degradê do hero do título; borda transparente reservada ao foco |
+| `brand` | `#FF3B30` | Ação primária (`Button primary`), seleção, badge de não lidas, spinner, trilha de progresso |
+| `brandSecondary` | `#FF6B5E` | Foco (`focusRing`), links, destaque e rótulos de ação; **não** é mais cor de erro |
+| `brandSurface` | `#3B0F10` | Fundo de controle selecionado (`IconAction`, `Chip`, `SegmentedControl segment`) |
+| `background` | `#0F0F10` | Fundo de tela |
+| `backgroundTransparent` | `#0F0F1000` | Início do degradê do hero do título; borda transparente reservada ao foco |
 | `surface` | `#1A1A1E` | Cartões, campos, drawer, diálogo |
 | `surfaceElevated` | `#2A2A2E` | Botão secundário, botões de ícone, toast, placeholder de pôster, `Skeleton` |
 | `border` | `#2A2A2E` | Separadores decorativos (mesmo hex de `surfaceElevated`) |
 | `borderStrong` | `#707078` | Borda de campo e de controle (3,53:1 sobre `surface`, 4,02:1 sobre `background`) |
 | `textPrimary` | `#FFFFFF` | Texto principal |
 | `textSecondary` | `#B8B8BD` | Texto de apoio, metadados, placeholder de campo |
-| `onBrand` | `#080B0F` | Texto e spinner sobre `brand` |
+| `onBrand` | `#0F0F10` | Texto e spinner sobre `brand` |
 | `neutral` | `#E5E7EB` | Traço dos ícones do kit (antes só no JSON) |
-| `error` | `#FF7A59` | Texto, borda e indicador de erro (campo, toast, `Button quiet`/`destructive`) |
+| `error` | `#FF7AA8` | Texto, borda e indicador de erro, rosa para não se confundir com o vermelho da marca (campo, toast, `Button quiet`/`destructive`) |
 | `success` | `#9ADDAA` | Confirmação inline, toast de sucesso |
 | `warning` | `#FBBF24` | Avisos inline: validação, limite de seleção, nota de privacidade |
 | `info` | `#38BDF8` | Definido, sem uso em `mobile/src` |
 | `white` | `#FFFFFF` | Thumb do `Switch`, alguns textos |
 | `shadow` | `#000000` | Cor de `elevation.*` |
-| `overlayScrim` | `#080B0FB8` | Fundo translúcido do `ModalDialog` e do drawer |
+| `overlayScrim` | `#0F0F10B8` | Fundo translúcido do `ModalDialog` e do drawer |
 | `notificationLight` | `#27D17F` | LED do canal de notificação Android (`push-registration.ts`) |
 
-Hex só existe em `tokens.ts` (o lint bloqueia o resto). Fora de `src`, `app.json` repete `#080B0F` (ícone adaptativo e splash).
+Hex só existe em `tokens.ts` (o lint bloqueia o resto). Fora de `src`, `app.json` repete `#0F0F10` (ícone adaptativo e splash).
 
 ### 2.2 Outras cores do kit de marca
 
@@ -69,7 +69,7 @@ Nenhuma: `neutral` entrou em `tokens.ts` e o `design-tokens.json` é gerado dele
 ### 2.3 Regras de uso
 
 - Texto sobre `brand` usa `onBrand` (contraste 5,41:1), nunca branco (3,65:1).
-- Erro (`error`, coral `#FF7A59`) e destaque (`brandSecondary`) têm cores distintas (25° de matiz); mesmo assim, erro vem sempre com mensagem em texto e, no toast, com o título "Algo deu errado". Decisão por script (P2 da `0019`); Design aprova na revisão.
+- Erro (`error`, rosa `#FF7AA8`) e destaque (`brandSecondary`) têm cores distintas (25° de matiz); mesmo assim, erro vem sempre com mensagem em texto e, no toast, com o título "Algo deu errado". Decisão por script (P2 da `0019`); Design aprova na revisão.
 - Cor nunca é o único indicador de estado; combine com texto, ícone ou `accessibilityState` (ver §8 para os casos que hoje descumprem).
 - Não crie cor nova no componente. Uma cor nova entra em `tokens.ts`, passa no `npm run tokens:check` e chega ao `design-tokens.json` pelo `npm run tokens:sync`.
 
@@ -99,15 +99,15 @@ Fora do script: `textPrimary` sobre `brand` dá 3,65 (não use para texto); `bor
 
 ## 3. Tipografia
 
-Família: **Sora** (`@expo-google-fonts/sora`), carregada uma vez no `app/_layout.tsx` com `useFonts` em cinco pesos, referenciados só por `fontFamily` de `tokens.ts`. Não há fallback configurado: se a fonte falha, o app mostra uma tela de erro (`accessibilityRole="alert"`) em vez de cair em fonte do sistema.
+Família: **Plus Jakarta Sans** (`@expo-google-fonts/plus-jakarta-sans`, a fonte do modelo de marca; troca da Sora na spec `0026`), carregada uma vez no `app/_layout.tsx` com `useFonts` em cinco pesos, referenciados só por `fontFamily` de `tokens.ts`. Não há fallback configurado: se a fonte falha, o app mostra uma tela de erro (`accessibilityRole="alert"`) em vez de cair em fonte do sistema.
 
 | Token `fontFamily` | Fonte | Usos |
 | --- | --- | --- |
-| `regular` | `Sora_400Regular` | Corpo, metadados |
-| `medium` | `Sora_500Medium` | Itens de menu, rótulos secundários |
-| `semiBold` | `Sora_600SemiBold` | Rótulos de campo, links, títulos de card |
-| `bold` | `Sora_700Bold` | Botões, títulos de seção, nomes |
-| `extraBold` | `Sora_800ExtraBold` | Título de tela de autenticação (`display`) |
+| `regular` | `PlusJakartaSans_400Regular` | Corpo, metadados |
+| `medium` | `PlusJakartaSans_500Medium` | Itens de menu, rótulos secundários |
+| `semiBold` | `PlusJakartaSans_600SemiBold` | Rótulos de campo, links, títulos de card |
+| `bold` | `PlusJakartaSans_700Bold` | Botões, títulos de seção, nomes |
+| `extraBold` | `PlusJakartaSans_800ExtraBold` | Título de tela de autenticação (`display`) |
 
 | Token `typography` | Tamanho | Observação |
 | --- | --- | --- |
@@ -259,7 +259,7 @@ O arquivo `.docs/design/wireframes/reelix-visual-wireframes.html` guarda os wire
 
 | Faça | Não faça |
 | --- | --- |
-| Usar `colors`, `spacing`, `typography`, `radii` e `fontFamily` de `tokens.ts` | Escrever `#FF2D55` ou `fontSize: 15` na tela |
+| Usar `colors`, `spacing`, `typography`, `radii` e `fontFamily` de `tokens.ts` | Escrever `#FF3B30` ou `fontSize: 15` na tela |
 | Texto `background` sobre botão `brand` | Texto branco sobre `brand` |
 | Erro de API em toast + estado "Tentar novamente" | Erro de API como texto inline |
 | Validação e sucesso inline | Toast para validação de campo |
@@ -295,18 +295,18 @@ Fatos da auditoria de 2026-11-19 sobre `mobile/src` (12.496 linhas de TS/TSX).
 | Ilustrações e ícones sem uso | `ui/splash-screen.svg`, 9 ícones de gênero e 6 ícones de navegação, mantidos como reserva do kit |
 | Glifos no lugar de ícones | 0: estrelas são `RatingStars` (SVG); `←` e `×` são `Icon` |
 | Eyebrow, `·`, `<Image` e `ActivityIndicator` fora de `ui` | 0 (`npm run design:audit`) |
-| Telas em `Screen` | 20 de 20 rotas (`design:audit`) |
+| Telas em `Screen` | 21 de 21 rotas (`design:audit`; inclui `+not-found`, spec `0025`) |
 
 ### 13.2 Divergências entre fontes
 
 | Tema | `tokens.ts` / código | Outra fonte |
 | --- | --- | --- |
-| Erro × destaque | Resolvido: `error` `#FF7A59` ≠ `brandSecondary` `#FF6688` | — |
+| Erro × destaque | Resolvido: `error` `#FF7AA8` ≠ `brandSecondary` `#FF6B5E` | — |
 | Borda × superfície | `border` = `surfaceElevated` (decorativo); campos usam `borderStrong` 3,53:1 | — |
 | Cor neutra | Resolvido: `neutral` em `tokens.ts` | — |
-| Tipografia | Sora em 5 pesos (400 a 800) | README do kit cita só `Sora_700Bold` e `Sora_600SemiBold`; o mood board mostra **Plus Jakarta Sans** |
+| Tipografia | Resolvido (`0026`): Plus Jakarta Sans em 5 pesos (400 a 800), como no mood board | — |
 | Fallback de fonte | Nenhum | O JSON gerado não declara mais fallback; docs antigas falavam em fallback do sistema |
-| Paleta do mood board | `brand` `#FF2D55`, `background` `#080B0F` | Imagem exibe `#FF3B30`, `#B91C1C`, `#3B0F10`, `#0F0F10`, `#2A2A2E`, `#E5E7EB` (valores lidos na imagem) |
+| Paleta do mood board | Resolvido (`0026`): `brand` `#FF3B30`, `brandSurface` `#3B0F10`, `background` `#0F0F10`; `#B91C1C` é o tom profundo do gradiente do símbolo (só no kit de marca) | — |
 | Navegação | Resolvido: barra inferior de 5 abas (Início, Buscar, Minha Lista, Amigos, Perfil) | O mood board mostra 4 abas (Início, Explorar, Minha Lista, Perfil); Amigos virou aba por ser uma das três tarefas do app |
 | Wireframes | `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `textSecondary` `#B8B8BD`, `success` `#9ADDAA` | CSS do HTML usa `#10141B`, `#202D36`, `#29323B`, `#A1A1AA`, `#B7F34A` |
 | Raios | Resolvido: o JSON gerado tem `extraSmall` | — |
@@ -317,7 +317,7 @@ Mapa de nomes entre `tokens.ts` e o JSON antigo: `DESIGN_SYSTEM.md` §3.3.
 ### 13.3 Pendências e decisões em aberto
 
 - [x] Fundação de tokens e primitivos (spec `0019`, 2026-11-29). A refatoração visual das telas segue na `0020`; este documento não define identidade nova.
-- [x] `error` com cor própria (`#FF7A59`), distinta de `brandSecondary` e `brand` (verificado por `tokens:check`).
+- [x] `error` com cor própria (`#FF7AA8`, rosa), distinta de `brandSecondary` e `brand` (verificado por `tokens:check`).
 - [x] Tokens de `lineHeight`, sombra/elevação, duração de animação e `zIndex`.
 - [x] Padrão único de confirmação destrutiva: `ConfirmDialog` em todo o app (`0020`).
 - [x] `←`, `×` e `★◐☆` substituídos por `Icon` e `RatingStars`.

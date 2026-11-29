@@ -1,4 +1,4 @@
-// Manifest of the app's 19 screens (spec 0020): the route captured on Expo web, whether it needs a
+// Manifest of the app's 21 screens (spec 0020; `nao-encontrada` from spec 0025): the route captured on Expo web, whether it needs a
 // session, and which data states apply. Forms without remote data have no empty state; the
 // reason is recorded so `design:audit` accepts the gap.
 import { uuid } from './fixtures.mjs';
@@ -27,4 +27,5 @@ export const SCREENS = [
   { id: 'perfil', path: '/profile', auth: true, states: ['loading', 'error'], reason: 'O perfil próprio nunca é vazio: sem linha, mostra os valores de um perfil novo.' },
   { id: 'editar-perfil', path: '/edit-profile', auth: true, states: ['loading', 'error'], reason: 'O formulário nunca é vazio: sem linha, mostra os valores de um perfil novo.' },
   { id: 'configuracoes', path: '/settings', auth: true, states: [], reason: 'Lista fixa de atalhos, sem dados remotos.' },
+  { id: 'nao-encontrada', path: '/nao-existe', auth: false, states: [], reason: 'Tela sem dados remotos: explica o endereço inexistente e oferece o caminho de volta.' },
 ];

@@ -13,7 +13,7 @@
     "android": {
       "package": "com.brunolucildo.reelix",
       "adaptiveIcon": {
-        "backgroundColor": "#080B0F",
+        "backgroundColor": "#0F0F10",
         "foregroundImage": "./assets/brand/app-icons/adaptive-icon-foreground.png",
         "monochromeImage": "./assets/brand/app-icons/adaptive-icon-monochrome.png"
       },
@@ -29,7 +29,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#080B0F",
+          "backgroundColor": "#0F0F10",
           "image": "./assets/brand/logos/logo-vertical.png",
           "imageWidth": 220
         }

@@ -8,33 +8,68 @@ const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const mobileDirectory = path.resolve(scriptDirectory, '..');
 const brandDirectory = path.join(mobileDirectory, 'assets', 'brand');
 const colors = {
-  red: '#FF2D55',
-  pink: '#FF6688',
-  black: '#080B0F',
+  red: '#FF3B30',
+  deep: '#B91C1C',
+  pink: '#FF6B5E',
+  black: '#0F0F10',
   surface: '#1A1A1E',
   raised: '#2A2A2E',
   white: '#FFFFFF',
   muted: '#E5E7EB',
 };
 
-const markPath = [
-  'M13 21C13 16 17 12 22 12H31C37 12 41 13 46 16L82 35',
-  'C89 39 89 47 82 51L64 61L83 74C90 79 88 86 83 90',
-  'C79 93 75 91 70 88L34 64C30 61 28 58 28 53V78',
-  'C28 84 24 88 19 88C16 88 13 85 13 81Z',
-  'M17 27H23V34H17Z',
-  'M17 42H23V49H17Z',
-  'M17 57H23V64H17Z',
-  'M47 35L69 46L47 57Z',
-].join('');
+// The Reelix mark (spec 0026), traced on the visual reference: a film-strip ribbon that folds into
+// an R around a play triangle. Drawn in a 478 x 470 box and fitted into the 100 x 100 symbol space.
+const mark = {
+  bowl: 'M30 160C30 96 74 44 138 42L418 92C478 102 512 150 508 204C505 244 482 268 448 288L190 410L176 362L372 250L176 128V152H30Z',
+  stem: 'M30 150H176V460A73 73 0 0 1 30 460Z',
+  holes: [165, 270, 375]
+    .map((y) => `M80 ${y}h44a8 8 0 0 1 8 8v44a8 8 0 0 1-8 8h-44a8 8 0 0 1-8-8v-44a8 8 0 0 1 8-8Z`)
+    .join(''),
+  leg: 'M170 370L286 300L494 426A52 52 0 0 1 432 512L170 406Z',
+  fold: 'M286 300L346 336L395 313L330 276Z',
+  crease: 'M30 152H176V164H30Z',
+};
+const markFit = 'translate(0 .84) scale(.2092) translate(-30 -42)';
+
+const markGradients =
+  '<defs>' +
+  `<linearGradient id="r-bowl" gradientUnits="userSpaceOnUse" x1="60" y1="40" x2="480" y2="300"><stop offset="0" stop-color="${colors.red}"/><stop offset=".6" stop-color="${colors.red}"/><stop offset="1" stop-color="#D3241B"/></linearGradient>` +
+  `<linearGradient id="r-stem" gradientUnits="userSpaceOnUse" x1="30" y1="140" x2="172" y2="530"><stop offset="0" stop-color="#E9271E"/><stop offset=".5" stop-color="${colors.red}"/><stop offset="1" stop-color="#D3241B"/></linearGradient>` +
+  `<linearGradient id="r-leg" gradientUnits="userSpaceOnUse" x1="200" y1="380" x2="500" y2="480"><stop offset="0" stop-color="#E5281F"/><stop offset=".45" stop-color="#F0302A"/><stop offset="1" stop-color="#FF4136"/></linearGradient>` +
+  '<linearGradient id="r-fold" gradientUnits="userSpaceOnUse" x1="316" y1="318" x2="334" y2="289"><stop offset="0" stop-color="#5E0A08" stop-opacity=".45"/><stop offset="1" stop-color="#5E0A08" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="r-crease" gradientUnits="userSpaceOnUse" x1="0" y1="152" x2="0" y2="164"><stop offset="0" stop-color="#5E0A08" stop-opacity=".22"/><stop offset="1" stop-color="#5E0A08" stop-opacity="0"/></linearGradient>' +
+  '<linearGradient id="r-hi" gradientUnits="userSpaceOnUse" x1="138" y1="42" x2="138" y2="120"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".18"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>' +
+  '</defs>';
+
+/** The mark in a 100 x 100 space: `'gradient'` is the full-color version, a hex color the one-color silhouette. */
+function symbol(fill) {
+  if (fill === 'gradient') {
+    return (
+      markGradients +
+      `<g transform="${markFit}">` +
+      `<path d="${mark.stem}${mark.holes}" fill="url(#r-stem)" fill-rule="evenodd"/>` +
+      `<path d="${mark.bowl}" fill="url(#r-bowl)"/>` +
+      `<path d="${mark.bowl}" fill="url(#r-hi)"/>` +
+      `<path d="M30 152H176V164H30Z" fill="url(#r-crease)"/>` +
+      `<path d="${mark.leg}" fill="url(#r-leg)"/>` +
+      `<path d="${mark.fold}" fill="url(#r-fold)"/>` +
+      '</g>'
+    );
+  }
+  return (
+    `<g transform="${markFit}" fill="${fill}">` +
+    `<path d="${mark.stem}${mark.holes}" fill-rule="evenodd"/>` +
+    `<path d="${mark.bowl}"/>` +
+    `<path d="${mark.leg}"/>` +
+    '</g>'
+  );
+}
 
 function svg(width, height, viewBox, body) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${viewBox}">${body}</svg>\n`;
 }
 
-function symbol(color) {
-  return `<path d="${markPath}" fill="${color}" fill-rule="evenodd" clip-rule="evenodd"/>`;
-}
 
 function writeSvg(relativePath, contents) {
   const filePath = path.join(brandDirectory, relativePath);
@@ -43,51 +78,51 @@ function writeSvg(relativePath, contents) {
 }
 
 function logoHorizontal(color = colors.white, monochrome = false) {
-  const markColor = monochrome ? color : color === colors.white ? colors.red : color;
-  const taglineColor = monochrome ? color : color === colors.white ? colors.red : color;
+  const markFill = monochrome ? color : 'gradient';
+  const taglineColor = monochrome ? color : colors.red;
   return svg(
     400,
     120,
     '0 0 400 120',
-    `<g transform="translate(8 10)">${symbol(markColor)}</g>` +
-      `<text x="128" y="72" fill="${color}" font-family="Sora_700Bold" font-size="58" font-weight="700" letter-spacing="-2.5">reelix</text>` +
-      `<text x="132" y="103" fill="${taglineColor}" font-family="Sora_600SemiBold" font-size="10.5" font-weight="600" letter-spacing="3.15">YOUR STORIES. YOUR SCREEN.</text>`,
+    `<g transform="translate(8 10)">${symbol(markFill)}</g>` +
+      `<text x="128" y="72" fill="${color}" font-family="PlusJakartaSans_700Bold" font-size="58" font-weight="700" letter-spacing="-2">reelix</text>` +
+      `<text x="132" y="103" fill="${taglineColor}" font-family="PlusJakartaSans_600SemiBold" font-size="10.5" font-weight="600" letter-spacing="3.15">YOUR STORIES. YOUR SCREEN.</text>`,
   );
 }
 
 function logoVertical(color = colors.white) {
-  const markColor = color === colors.white ? colors.red : color;
+  const markFill = color === colors.white ? 'gradient' : color;
   const taglineColor = color === colors.white ? colors.red : color;
   return svg(
     320,
     210,
     '0 0 320 210',
-    `<g transform="translate(110 8)">${symbol(markColor)}</g>` +
-      `<text x="160" y="143" fill="${color}" text-anchor="middle" font-family="Sora_700Bold" font-size="47" font-weight="700" letter-spacing="-1.8">reelix</text>` +
-      `<text x="160" y="174" fill="${taglineColor}" text-anchor="middle" font-family="Sora_600SemiBold" font-size="8.5" font-weight="600" letter-spacing="2">YOUR STORIES. YOUR SCREEN.</text>`,
+    `<g transform="translate(120 4) scale(.8)">${symbol(markFill)}</g>` +
+      `<text x="160" y="143" fill="${color}" text-anchor="middle" font-family="PlusJakartaSans_700Bold" font-size="47" font-weight="700" letter-spacing="-1.6">reelix</text>` +
+      `<text x="160" y="174" fill="${taglineColor}" text-anchor="middle" font-family="PlusJakartaSans_600SemiBold" font-size="8.5" font-weight="600" letter-spacing="2">YOUR STORIES. YOUR SCREEN.</text>`,
   );
 }
 
 const navigationIcons = {
-  achievements: ['#FF6688', '<path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v4m-4 4h8m-7-4h6v4H9z"/>'],
+  achievements: ['#FF6B5E', '<path d="M8 4h8v4a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5v2a4 4 0 0 0 4 4M16 6h3v2a4 4 0 0 1-4 4M12 12v4m-4 4h8m-7-4h6v4H9z"/>'],
   calendar: ['#E5E7EB', '<rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4m9-4v4M3.5 9.5h17M8 13h2m4 0h2m-8 4h2"/>'],
-  check: ['#FF2D55', '<path d="m5 12.5 4.2 4.2L19 7"/>'],
+  check: ['#FF3B30', '<path d="m5 12.5 4.2 4.2L19 7"/>'],
   clock: ['#E5E7EB', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'],
   close: ['#E5E7EB', '<path d="m6 6 12 12M18 6 6 18"/>'],
   eye: ['#E5E7EB', '<path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>'],
-  favorites: ['#FF6688', '<path d="M20.2 8.8c0 4.2-8.2 9.3-8.2 9.3S3.8 13 3.8 8.8A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.2 2.2Z"/>'],
+  favorites: ['#FF6B5E', '<path d="M20.2 8.8c0 4.2-8.2 9.3-8.2 9.3S3.8 13 3.8 8.8A4.3 4.3 0 0 1 12 6.6a4.3 4.3 0 0 1 8.2 2.2Z"/>'],
   films: ['#E5E7EB', '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 8h16M4 16h16M8 3v5m8-5v5M8 16v5m8-5v5M10 10.5l4 2-4 2v-4Z" fill="#E5E7EB" stroke="none"/>'],
   filter: ['#E5E7EB', '<path d="M3.5 5h17l-6.5 7.3v5l-4 2v-7L3.5 5Z"/>'],
-  fire: ['#FF2D55', '<path d="M12 21a7 7 0 0 0 7-7c0-3.4-2.2-5.8-4.1-8.5-.1 2.2-1.1 3.4-2.1 4.2C12.2 6 10.8 3.8 9 2c.4 4.2-4 7.2-4 12a7 7 0 0 0 7 7Z"/><path d="M12 21a3.5 3.5 0 0 0 3.5-3.5c0-1.6-1-2.8-2.2-4.2-.2 1.1-.8 1.8-1.5 2.2-.6-1.4-1.3-2.3-2.2-3.1.1 2.1-1.1 3.2-1.1 5.1A3.5 3.5 0 0 0 12 21Z"/>'],
+  fire: ['#FF3B30', '<path d="M12 21a7 7 0 0 0 7-7c0-3.4-2.2-5.8-4.1-8.5-.1 2.2-1.1 3.4-2.1 4.2C12.2 6 10.8 3.8 9 2c.4 4.2-4 7.2-4 12a7 7 0 0 0 7 7Z"/><path d="M12 21a3.5 3.5 0 0 0 3.5-3.5c0-1.6-1-2.8-2.2-4.2-.2 1.1-.8 1.8-1.5 2.2-.6-1.4-1.3-2.3-2.2-3.1.1 2.1-1.1 3.2-1.1 5.1A3.5 3.5 0 0 0 12 21Z"/>'],
   friends: ['#E5E7EB', '<circle cx="9" cy="8" r="3.2"/><path d="M3.5 20v-1.3A5.5 5.5 0 0 1 9 13.2a5.5 5.5 0 0 1 5.5 5.5V20H3.5Z"/><path d="M15.5 5.2a3.2 3.2 0 0 1 0 6.2m2 2.2a5.5 5.5 0 0 1 3 5.1V20h-3.2"/>'],
-  home: ['#FF2D55', '<path d="m3 10.8 9-7.3 9 7.3V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.2Z"/>'],
+  home: ['#FF3B30', '<path d="m3 10.8 9-7.3 9 7.3V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1v-9.2Z"/>'],
   'list-add': ['#E5E7EB', '<path d="M4 6h11M4 11h11M4 16h6"/><path d="M17 15v7m-3.5-3.5h7"/>'],
   more: ['#E5E7EB', '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'],
   notifications: ['#E5E7EB', '<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9Zm-8 12h4"/>'],
   pause: ['#E5E7EB', '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>'],
-  play: ['#FF2D55', '<path d="M7 4.8a1.5 1.5 0 0 1 2.2-1.3l11 6.9a1.8 1.8 0 0 1 0 3.1l-11 6.9A1.5 1.5 0 0 1 7 19.1V4.8Z"/>'],
+  play: ['#FF3B30', '<path d="M7 4.8a1.5 1.5 0 0 1 2.2-1.3l11 6.9a1.8 1.8 0 0 1 0 3.1l-11 6.9A1.5 1.5 0 0 1 7 19.1V4.8Z"/>'],
   profile: ['#E5E7EB', '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0H4Z"/>'],
-  rating: ['#FF6688', '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"/>'],
+  rating: ['#FF6B5E', '<path d="m12 3 2.8 5.8 6.4.9-4.6 4.5 1.1 6.4-5.7-3-5.7 3 1.1-6.4-4.6-4.5 6.4-.9L12 3Z"/>'],
   search: ['#E5E7EB', '<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/>'],
   series: ['#E5E7EB', '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="m10 9 5 3.5-5 3.5V9ZM7 2l2 3m6-3 2 3"/>'],
   settings: ['#E5E7EB', '<path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 13.5 1.1.8-1.6 2.8-1.3-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-3.2l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.5-1.6-2.8 1.1-.8a7 7 0 0 1 0-1.8l-1.1-.8 1.6-2.8 1.3.5a7.8 7.8 0 0 1 1.5-.9l.2-1.4h3.2l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.5 1.6 2.8-1.1.8a7 7 0 0 1 0 1.8Z"/>'],
@@ -104,7 +139,7 @@ const genres = {
   drama: '<path d="M24 8c-5-6-15-2-15 6 0 10 15 22 15 22S39 24 39 14c0-8-10-12-15-6Z"/><path d="M14 17h6l3-5 4 12 3-7h4"/>',
   horror: '<path d="M24 5 6 39h36L24 5Z"/><path d="M24 17v10m0 6h.1"/>',
   romance: '<path d="M24 39S7 28 7 17a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 11-17 22-17 22Z"/><path d="M16 24h5l3-5 4 10 3-5h3"/>',
-  scifi: '<circle cx="24" cy="24" r="4"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(35 24 24)"/><circle cx="37" cy="13" r="1.5" fill="#FF2D55"/>',
+  scifi: '<circle cx="24" cy="24" r="4"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(-35 24 24)"/><ellipse cx="24" cy="24" rx="19" ry="8" transform="rotate(35 24 24)"/><circle cx="37" cy="13" r="1.5" fill="#FF3B30"/>',
 };
 
 const badgeMarks = {
@@ -162,7 +197,7 @@ const logos = [
   ['logos/logo-vertical.svg', logoVertical()],
   ['logos/logo-white.svg', logoHorizontal(colors.white, true)],
   ['logos/logo-black.svg', logoHorizontal(colors.black, true)],
-  ['logos/symbol.svg', svg(100, 100, '0 0 100 100', symbol(colors.red))],
+  ['logos/symbol.svg', svg(100, 100, '0 0 100 100', symbol('gradient'))],
 ];
 
 for (const [file, contents] of logos) writeSvg(file, contents);
@@ -174,7 +209,7 @@ writeSvg(
     1024,
     '0 0 1024 1024',
     `<rect width="1024" height="1024" rx="230" fill="${colors.black}"/>` +
-      `<g transform="translate(102 102) scale(8.2)">${symbol(colors.red)}</g>`,
+      `<g transform="translate(202 204) scale(6.2)">${symbol('gradient')}</g>`,
   ),
 );
 writeSvg(
@@ -184,7 +219,7 @@ writeSvg(
     1024,
     '0 0 1024 1024',
     `<rect width="1024" height="1024" rx="230" fill="${colors.red}"/>` +
-      `<g transform="translate(102 102) scale(8.2)">${symbol(colors.white)}</g>`,
+      `<g transform="translate(202 204) scale(6.2)">${symbol(colors.white)}</g>`,
   ),
 );
 writeSvg(
@@ -193,7 +228,7 @@ writeSvg(
     432,
     432,
     '0 0 432 432',
-    `<g transform="translate(56 56) scale(3.2)">${symbol(colors.red)}</g>`,
+    `<g transform="translate(91 92) scale(2.5)">${symbol('gradient')}</g>`,
   ),
 );
 writeSvg(
@@ -202,7 +237,7 @@ writeSvg(
     432,
     432,
     '0 0 432 432',
-    `<g transform="translate(56 56) scale(3.2)">${symbol(colors.white)}</g>`,
+    `<g transform="translate(91 92) scale(2.5)">${symbol(colors.white)}</g>`,
   ),
 );
 writeSvg(
@@ -212,7 +247,7 @@ writeSvg(
     48,
     '0 0 48 48',
     `<rect width="48" height="48" rx="11" fill="${colors.black}"/>` +
-      `<g transform="translate(4 4) scale(.4)">${symbol(colors.red)}</g>`,
+      `<g transform="translate(5 5) scale(.38)">${symbol(colors.red)}</g>`,
   ),
 );
 
@@ -223,7 +258,7 @@ writeSvg(
     300,
     '0 0 400 300',
     `<rect x="1" y="1" width="398" height="298" rx="24" fill="${colors.black}" stroke="${colors.raised}"/>` +
-      `<g transform="translate(152 36) scale(.96)">${symbol(colors.red)}</g>` +
+      `<g transform="translate(152 36) scale(.96)">${symbol('gradient')}</g>` +
       `<path d="M150 154h100m-82 14h64" stroke="${colors.raised}" stroke-width="4" stroke-linecap="round"/>` +
       `<circle cx="200" cy="124" r="66" fill="none" stroke="${colors.raised}" stroke-width="1"/>`,
   ),
@@ -236,20 +271,21 @@ writeSvg(
     '0 0 400 600',
     `<rect width="400" height="600" fill="${colors.black}"/>` +
       `<circle cx="200" cy="240" r="164" fill="${colors.surface}"/>` +
-      `<g transform="translate(150 190) scale(1)">${symbol(colors.red)}</g>` +
-      `<text x="200" y="370" fill="${colors.white}" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.5">reelix</text>` +
-      `<text x="200" y="401" fill="${colors.red}" text-anchor="middle" font-family="Sora, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="2.1">YOUR STORIES. YOUR SCREEN.</text>`,
+      `<g transform="translate(150 190) scale(1)">${symbol('gradient')}</g>` +
+      `<text x="200" y="370" fill="${colors.white}" text-anchor="middle" font-family="PlusJakartaSans_700Bold, Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="-1.5">reelix</text>` +
+      `<text x="200" y="401" fill="${colors.red}" text-anchor="middle" font-family="PlusJakartaSans_700Bold, Arial, sans-serif" font-size="9" font-weight="600" letter-spacing="2.1">YOUR STORIES. YOUR SCREEN.</text>`,
   ),
 );
 writeSvg(
   'docs/palette.svg',
   svg(
-    640,
+    724,
     164,
-    '0 0 640 164',
-    `<rect width="640" height="164" rx="18" fill="${colors.black}"/>` +
+    '0 0 724 164',
+    `<rect width="724" height="164" rx="18" fill="${colors.black}"/>` +
       [
         ['BRAND RED', colors.red],
+        ['DEEP RED', colors.deep],
         ['PINK', colors.pink],
         ['BACKGROUND', colors.black],
         ['SURFACE', colors.surface],
@@ -296,24 +332,12 @@ const pngExports = [
 
 const chrome = findChrome();
 const temporaryDirectory = path.join(tmpdir(), `reelix-brand-render-${process.pid}`);
-const boldFont = path.join(
-  mobileDirectory,
-  'node_modules',
-  '@expo-google-fonts',
-  'sora',
-  '700Bold',
-  'Sora_700Bold.ttf',
-);
-const semiBoldFont = path.join(
-  mobileDirectory,
-  'node_modules',
-  '@expo-google-fonts',
-  'sora',
-  '600SemiBold',
-  'Sora_600SemiBold.ttf',
-);
+const fontFile = (weight, name) =>
+  path.join(mobileDirectory, 'node_modules', '@expo-google-fonts', 'plus-jakarta-sans', weight, `PlusJakartaSans_${name}.ttf`);
+const boldFont = fontFile('700Bold', '700Bold');
+const semiBoldFont = fontFile('600SemiBold', '600SemiBold');
 if (!existsSync(boldFont) || !existsSync(semiBoldFont)) {
-  throw new Error('The configured Sora bold and semibold font files are required to render the brand wordmarks.');
+  throw new Error('The Plus Jakarta Sans bold and semibold font files are required to render the brand wordmarks.');
 }
 mkdirSync(temporaryDirectory, { recursive: true });
 
@@ -328,8 +352,8 @@ try {
     writeFileSync(
       htmlPath,
       `<!doctype html><html><head><meta charset="utf-8"><style>` +
-        `@font-face{font-family:'Sora_700Bold';src:url('${boldFontUrl}') format('truetype');font-weight:700}` +
-        `@font-face{font-family:'Sora_600SemiBold';src:url('${semiBoldFontUrl}') format('truetype');font-weight:600}` +
+        `@font-face{font-family:'PlusJakartaSans_700Bold';src:url('${boldFontUrl}') format('truetype');font-weight:700}` +
+        `@font-face{font-family:'PlusJakartaSans_600SemiBold';src:url('${semiBoldFontUrl}') format('truetype');font-weight:600}` +
         `html,body{width:100%;height:100%;margin:0;background:transparent;overflow:hidden}` +
         `svg{display:block;width:100%;height:100%}` +
         `</style></head><body>${sourceSvg}</body></html>`,

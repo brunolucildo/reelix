@@ -280,6 +280,7 @@ flowchart LR
 | `collections.spec.ts` | R6 | Favorito, Quero assistir e lista nova; remover desfaz, com confirmação |
 | `profile.spec.ts` | R7, R8 | Perfil visível aparece para outra conta e some ao ocultar; sair apaga a sessão e protege `/home` |
 | `errors.spec.ts` | R9 | API fora do ar (`page.route` abortando `**/api/v1/**`): erro na Home, toast e "Tentar novamente" que recarrega; outra conta vê histórico, favoritos, Quero assistir e listas vazios |
+| `not-found.spec.ts` | `0025` | Endereço inexistente (inclusive `/(tabs)`) mostra "Página não encontrada" com e sem sessão, título do documento, axe e a ação de volta |
 | `sign-in.spec.ts` | R11 | Login pela tela com Supabase simulado; credencial recusada (400) mostra o toast e fica na entrada |
 | `accessibility.spec.ts` | R10 | axe (`@axe-core/playwright` 4.14.0) em 10 telas: 0 violação serious/critical fora de `support/axe-exceptions.ts`; exceção que não acontece mais reprova; a captura de cada tela vai para o relatório |
 
@@ -339,7 +340,7 @@ Medição de 2026-11-29: **97,24%** (Api 96,5%, Application 99,4%, Domain 95,3%,
 | **CI no GitHub** (`.github/workflows/ci.yml`; `pull_request`, `push`, `workflow_dispatch`) — job `backend` | Gitleaks (histórico completo); `dotnet restore` com NU1903/NU1904 como erro; `dotnet build`; **testes de arquitetura primeiro** (falha rápida); testes de unidade (`Category!=Integration`) e de integração (`Category=Integration`, Testcontainers), ambos com cobertura; **piso de cobertura** (`scripts/coverage-gate.py --min 97`, resumo no job); TRX, Cobertura e resumo como artefato de 7 dias; script idempotente de migrations (artefato de 14 dias); `dotnet package list --vulnerable` (informativo) |
 | CI — job `mobile` (Node 22) | `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage -- --ci` (com piso; `coverage/` como artefato de 7 dias), `npm audit --audit-level=high` |
 | CI — job `e2e` (.NET 10 e Node 22, `timeout-minutes` 20) | `dotnet dev-certs https`, build do `Reelix.E2EHost`, `npm ci` em `mobile/` e `e2e/`, Chromium com cache de `~/.cache/ms-playwright` por versão do Playwright, `npm run test:e2e` (2 workers, 1 retry); `playwright-report/` e `test-results/` como artefato de 7 dias, mesmo na falha |
-| Proteção de `main` | PR obrigatório e checks `backend` e `mobile` verdes (incluir o `e2e` nas regras de proteção é decisão do dono do repositório), com branch atualizada (registro da fotografia de 2026-11-04, atualizada até 2026-11-05; ver `QA.md` §1.2) |
+| Proteção de `main` | PR obrigatório e checks `backend`, `mobile` e `e2e` verdes (o `e2e` entrou no Ruleset da `main` em 2026-11-29), com branch atualizada (registro da fotografia de 2026-11-04, atualizada até 2026-11-05; ver `QA.md` §1.2) |
 | **Ainda inexistente** | Teste de contrato OpenAPI; E2E nativo |
 
 O runner `ubuntu-latest` tem Docker, então os testes de integração rodam no job `backend`. O aviso `NU1900` visto localmente vem de um feed privado na configuração NuGet da máquina e não afeta o CI, que restaura só de `nuget.org`.
