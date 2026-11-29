@@ -1,21 +1,22 @@
 # Reelix brand assets
 
-The identity follows the Reelix visual reference in [`.docs/design/visual_identity.png`](../../../.docs/design/visual_identity.png): a film-strip ribbon forming an `R`, a clean lowercase wordmark, and a dark cinematic palette. All illustrations are individual, editable SVG vectors; no SVG embeds raster images.
+The identity follows the Reelix visual reference in [`.docs/design/visual_identity.png`](../../../.docs/design/visual_identity.png): a film-strip ribbon that folds into an `R` around a play triangle, a clean lowercase wordmark, and a dark cinematic palette (redrawn to match the reference in spec `0026`; the mark is defined once in `scripts/generate-brand-assets.mjs`). All illustrations are individual, editable SVG vectors; no SVG embeds raster images.
 
 ## Brand system
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Reelix red | `#FF2D55` | Primary mark, selected states, calls to action |
-| Reelix pink | `#FF6688` | Secondary accents and highlights |
-| Background | `#080B0F` | Main app canvas |
+| Reelix red | `#FF3B30` | Primary mark, selected states, calls to action |
+| Deep red | `#B91C1C` | Darker end of the mark gradient (brand kit only; not an app token) |
+| Reelix coral | `#FF6B5E` | Secondary accents and highlights (`brandSecondary`) |
+| Background | `#0F0F10` | Main app canvas |
 | Surface | `#1A1A1E` | Cards and contained surfaces |
 | Raised surface | `#2A2A2E` | Borders and elevated details |
 | Text | `#FFFFFF` | Primary content and monochrome-on-dark logo |
 | Neutral | `#E5E7EB` | Secondary icon and neutral artwork (`colors.neutral`) |
 | Muted text | `#B8B8BD` | Supporting copy |
 
-Sora is used for the wordmark and app typography. The app loads five Sora weights (400 to 800, see `fontFamily` in `tokens.ts`); the SVG wordmarks use `Sora_700Bold` and `Sora_600SemiBold`, and PNG exports are rendered with those same bundled font files. The table above is the brand palette; the full app palette (including `error`, `borderStrong`, `onBrand`) lives in `tokens.ts`.
+Plus Jakarta Sans is used for the wordmark and app typography. The app loads five weights (400 to 800, see `fontFamily` in `tokens.ts`); the SVG wordmarks use `PlusJakartaSans_700Bold` and `PlusJakartaSans_600SemiBold`, and PNG exports are rendered with those same bundled font files (`@expo-google-fonts/plus-jakarta-sans`). The table above is the brand palette; the full app palette (including `error`, `borderStrong`, `onBrand`) lives in `tokens.ts`.
 
 ## Asset catalog
 
@@ -25,7 +26,7 @@ Sora is used for the wordmark and app typography. The app loads five Sora weight
 | --- | --- | --- |
 | `logo-horizontal.svg` / `.png` | SVG; PNG 800 × 240 | Full-color horizontal lockup on dark surfaces; PNG has transparency |
 | `logo-vertical.svg` / `.png` | SVG; PNG 520 × 342 | Compact/splash lockup; PNG has transparency |
-| `symbol.svg` / `.png` | SVG; PNG 512 × 512 | Isolated Reelix film-ribbon mark; PNG has transparency |
+| `symbol.svg` / `.png` | SVG; PNG 512 × 512 | Isolated Reelix film-ribbon mark with its gradient; PNG has transparency |
 | `logo-white.svg` / `.png` | SVG; PNG 800 × 240 | Single-color white lockup for dark surfaces |
 | `logo-black.svg` / `.png` | SVG; PNG 800 × 240 | Single-color dark lockup for light surfaces |
 
@@ -66,3 +67,7 @@ npm run brand:generate
 This exports the app icons, adaptive icons, favicon, and logo PNGs at the dimensions in the catalog using headless Chrome or Edge. On a machine with a non-standard browser location, set `CHROME_PATH` to its executable before running the command. No extra npm package is required.
 
 The Expo app configuration points to the dark app icon, Android foreground and monochrome assets, the small web favicon, and the vertical splash logo. The authentication screen imports `logo-horizontal.svg` directly.
+
+## Regenerating the assets
+
+From `mobile/`: `npm run brand:generate` rewrites the SVGs and, with Chrome or Edge (`CHROME_PATH`), the PNGs. Full-color pieces (`symbol`, `logo-horizontal`, `logo-vertical`, the dark app icon, the adaptive foreground, the empty state and splash) use the gradient mark; one-color pieces (`logo-white`, `logo-black`, the light app icon, the Android monochrome mask and the 48 px favicon) use the same silhouette in a single color, so they stay legible without the gradient.

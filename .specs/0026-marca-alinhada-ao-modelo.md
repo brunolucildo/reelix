@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** rascunho (aguarda aprovação da prévia do símbolo)
+- **Status:** concluída (2026-11-29)
 - **Slug:** marca-alinhada-ao-modelo
 - **Data:** 2026-11-29
 - **Atualizado em:** 2026-11-29
@@ -59,7 +59,7 @@ Não se aplica a fluxo de dados: a mudança é visual. Todos os estados das tela
 
 ## 6. Acceptance Criteria
 
-- [ ] Given a prévia, Then o usuário aprovou o símbolo (registro na §12).
+- [x] Given a prévia, Then o usuário aprovou o símbolo (registro na §12).
 - [ ] Given `npm run brand:generate`, Then todas as peças são regeneradas do novo desenho.
 - [ ] Given `npm run tokens:check`, `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage`, `npm run design:audit` e `npm run test:e2e`, Then passam.
 - [ ] Given as 21 telas recapturadas, Then nenhuma tem texto cortado ou alvo menor que 44 px.
@@ -97,7 +97,7 @@ Não se aplica a fluxo de dados: a mudança é visual. Todos os estados das tela
 
 | Pergunta/Premissa | Impacto | Bloqueante? | Quem decide |
 | ----------------- | ------- | ----------- | ----------- |
-| O símbolo da prévia está aprovado ou precisa de ajuste? | R1 | Sim | Usuário |
+| ~~O símbolo da prévia está aprovado?~~ **Aprovado pelo usuário em 2026-11-29** | R1 | — | Usuário |
 | Premissa: tagline continua em inglês ("YOUR STORIES. YOUR SCREEN."), como no modelo | Logo | Não | Usuário |
 | Premissa: ícone escuro é o principal (lojas e iOS); o claro fica como alternativo | Ícones | Não | Usuário |
 
@@ -106,3 +106,4 @@ Não se aplica a fluxo de dados: a mudança é visual. Todos os estados das tela
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-29 | Criação, com prévia do novo símbolo | Usuário não aprovou o logo atual; escolheu símbolo + cores + fonte e o redesenho em SVG |
+| 2026-11-29 | Prévia aprovada e spec implementada: símbolo, paleta e fonte aplicados; `error` passou de coral a rosa (`#FF7AA8`) porque o coral ficou a 12° do novo vermelho; `expo install` bloqueado pelo proxy, fonte instalada com `npm`; ADR 0023 | Plano `.plans/0026-marca-alinhada-ao-modelo-plan.md` |

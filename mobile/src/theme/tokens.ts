@@ -4,26 +4,26 @@
  * required color pair falls below WCAG AA. Never hard-code a color, size or duration outside `src/theme`.
  */
 export const colors = {
-  brand: '#FF2D55',
-  brandSecondary: '#FF6688',
-  brandSurface: '#35131D',
-  background: '#080B0F',
-  backgroundTransparent: '#080B0F00',
+  brand: '#FF3B30',
+  brandSecondary: '#FF6B5E',
+  brandSurface: '#3B0F10',
+  background: '#0F0F10',
+  backgroundTransparent: '#0F0F1000',
   surface: '#1A1A1E',
   surfaceElevated: '#2A2A2E',
   border: '#2A2A2E',
   borderStrong: '#707078',
   textPrimary: '#FFFFFF',
   textSecondary: '#B8B8BD',
-  onBrand: '#080B0F',
+  onBrand: '#0F0F10',
   neutral: '#E5E7EB',
-  error: '#FF7A59',
+  error: '#FF7AA8',
   success: '#9ADDAA',
   warning: '#FBBF24',
   info: '#38BDF8',
   white: '#FFFFFF',
   shadow: '#000000',
-  overlayScrim: '#080B0FB8',
+  overlayScrim: '#0F0F10B8',
   notificationLight: '#27D17F',
 } as const;
 
@@ -195,9 +195,9 @@ export const iconSizes = {
 } as const;
 
 export const fontFamily = {
-  regular: 'Sora_400Regular',
-  medium: 'Sora_500Medium',
-  semiBold: 'Sora_600SemiBold',
-  bold: 'Sora_700Bold',
-  extraBold: 'Sora_800ExtraBold',
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semiBold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extraBold: 'PlusJakartaSans_800ExtraBold',
 } as const;

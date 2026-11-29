@@ -14,7 +14,7 @@ O design system do Reelix é **React Native `StyleSheet` + tokens em TypeScript*
 | Tokens | `mobile/src/theme/tokens.ts`: `colors`, `spacing`, `typography`, `lineHeights`, `letterSpacings`, `textScale`, `radii`, `borderWidths`, `opacities`, `elevation`, `zIndices`, `motion`, `focusRing`, `dimensions`, `iconSizes`, `fontFamily` (objetos `as const`). `mobile/assets/brand/docs/design-tokens.json` é **gerado** deles (§3.3) |
 | Verificação de tokens | `npm run tokens:check` (em `mobile/`): falha se o JSON divergir de `tokens.ts`, se `error` não tiver matiz própria ou se um par de contraste ficar abaixo da meta WCAG AA; imprime a tabela par → razão. `npm run tokens:sync` regenera o JSON. Script: `mobile/scripts/check-tokens.mjs` |
 | Lint de design | `mobile/eslint.config.js`: `no-restricted-syntax` falha com hex, `fontWeight` e número diferente de 0/1 em `fontSize`, `lineHeight`, `letterSpacing`, raios, larguras de borda, `padding*`, `margin*`, `gap`, `width`/`height`/`min*`/`max*`, `opacity`, `zIndex`, `elevation`, sombra e `duration` (e em `width`/`height`/`transition`/`hitSlop` de JSX), fora de `src/theme`; `no-restricted-imports` falha com `Alert`, `TextInput`, `Switch` e `Animated` de `react-native` fora de `src/components/ui` |
-| Fontes | Sora em 5 pesos (`@expo-google-fonts/sora`), carregada em `src/app/_layout.tsx` com `useFonts`; sem fallback |
+| Fontes | Plus Jakarta Sans em 5 pesos (`@expo-google-fonts/plus-jakarta-sans`), carregada em `src/app/_layout.tsx` com `useFonts`; sem fallback |
 | Tema | Só escuro e retrato (`userInterfaceStyle: "dark"`); sem tokens por tema (premissa P1 da `0019`) |
 | Ícones e ilustrações | SVGs do kit `mobile/assets/brand/`, importados como componentes (`react-native-svg` + `react-native-svg-transformer`, `metro.config.js`); `Icon` registra os ícones de navegação em uso |
 | Imagens | `expo-image` (`Image` com `contentFit="cover"`, `transition` = `motion.duration.fast`, 0 com reduzir movimento) |
@@ -57,7 +57,7 @@ Tudo em `tokens.ts`, um valor por token (sem variantes por tema). Os nomes já s
 
 | Grupo | Chaves |
 | --- | --- |
-| `colors` | `brand` `#FF2D55`, `brandSecondary` `#FF6688` (foco, links, destaque), `brandSurface` `#35131D`, `background` `#080B0F`, `backgroundTransparent` `#080B0F00`, `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `border` `#2A2A2E` (separador decorativo), `borderStrong` `#707078` (borda de campo e controle), `textPrimary` `#FFFFFF`, `textSecondary` `#B8B8BD`, `onBrand` `#080B0F` (texto sobre `brand`), `neutral` `#E5E7EB` (traço dos ícones do kit), `error` `#FF7A59`, `success` `#9ADDAA`, `warning` `#FBBF24`, `info` `#38BDF8`, `white` `#FFFFFF`, `shadow` `#000000`, `overlayScrim` `#080B0FB8` (72 %), `notificationLight` `#27D17F` (LED do canal Android) |
+| `colors` | `brand` `#FF3B30`, `brandSecondary` `#FF6B5E` (foco, links, destaque), `brandSurface` `#3B0F10`, `background` `#0F0F10`, `backgroundTransparent` `#0F0F1000`, `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `border` `#2A2A2E` (separador decorativo), `borderStrong` `#707078` (borda de campo e controle), `textPrimary` `#FFFFFF`, `textSecondary` `#B8B8BD`, `onBrand` `#0F0F10` (texto sobre `brand`), `neutral` `#E5E7EB` (traço dos ícones do kit), `error` `#FF7AA8`, `success` `#9ADDAA`, `warning` `#FBBF24`, `info` `#38BDF8`, `white` `#FFFFFF`, `shadow` `#000000`, `overlayScrim` `#0F0F10B8` (72 %), `notificationLight` `#27D17F` (LED do canal Android) |
 | `spacing` | `extraSmall` 4, `small` 8, `medium` 16, `large` 24, `extraLarge` 32 |
 | `typography` | `display` 32, `title` 28, `section` 18, `body` 15, `bodySmall` 14, `caption` 12, `eyebrow` 11 |
 | `lineHeights` | por papel de `typography`: `display` 40, `title` 36, `section` 24, `body` 22, `bodySmall` 20, `caption` 18, `eyebrow` 16 |
@@ -72,7 +72,7 @@ Tudo em `tokens.ts`, um valor por token (sem variantes por tema). Os nomes já s
 | `focusRing` | `color` = `brandSecondary`, `width` 2 |
 | `dimensions` | alvos: `minimumTouchTarget` 44, `comfortableTouchTarget` 48; controles: `controlHeight` 54, `compactControlHeight` 44, `textAreaMinHeight` 104, `toggleRowMinHeight` 72, `statCardMinHeight` 92, `inlineActionMinWidth` 76; pôster: `posterWidth` 120, `posterHeight` 180, `rowPosterWidth` 64, `rowPosterHeight` 96, `thumbnailPosterWidth` 52, `thumbnailPosterHeight` 76; marca: `logoWidth` 120, `logoHeight` 36, `heroLogoMaxWidth` 280, `heroLogoHeight` 88, `attributionLogoWidth` 150, `attributionLogoHeight` 38; larguras: `drawerWidth` 320, `formMaxWidth` 440, `toastMaxWidth` 480, `contentMaxWidth` 620, `dialogMaxWidth` 640; outros: `avatarSize` 56, `illustrationWidth` 200, `illustrationHeight` 150, `badgeSize` 18, `checkboxSize` 22, `dotSize` 8, `accentBarWidth` 40, `accentBarHeight` 4, `progressBarHeight` 6, `indicatorWidth` 4, `iconSize` 24 |
 | `iconSizes` | `small` 16, `medium` 24, `large` 32 |
-| `fontFamily` | `regular` `Sora_400Regular`, `medium` `Sora_500Medium`, `semiBold` `Sora_600SemiBold`, `bold` `Sora_700Bold`, `extraBold` `Sora_800ExtraBold` |
+| `fontFamily` | `regular` `PlusJakartaSans_400Regular`, `medium` `PlusJakartaSans_500Medium`, `semiBold` `PlusJakartaSans_600SemiBold`, `bold` `PlusJakartaSans_700Bold`, `extraBold` `PlusJakartaSans_800ExtraBold` |
 
 Papel de cada cor e contraste em `DESIGN.md` §2; a tabela de contraste oficial é a saída de `npm run tokens:check`.
 
@@ -83,7 +83,7 @@ Papel de cada cor e contraste em `DESIGN.md` §2; a tabela de contraste oficial 
 3. Espaçamento, raio, borda, opacidade, `zIndex`, sombra, duração e dimensão vêm dos grupos acima. O lint aceita só 0 e 1 literais (reset, `flex`, limites de animação).
 4. Alvo de toque mínimo é `dimensions.minimumTouchTarget`. Medida nova que se repete ou é estrutural vira nome em `dimensions`; medidas próximas reusam o token existente (evite inflar a escala).
 5. Texto sobre `brand` usa `onBrand` (5,41:1); branco dá 3,65:1.
-6. `error` (`#FF7A59`) é distinto de `brandSecondary` (25° de matiz) e de `brand` (23°); ainda assim, erro sempre vem com texto, não só cor.
+6. `error` (`#FF7AA8`) é distinto de `brandSecondary` (25° de matiz) e de `brand` (23°); ainda assim, erro sempre vem com texto, não só cor.
 7. Borda de campo e de controle usa `borderStrong` (3,53:1 sobre `surface`); `border` é só separador decorativo.
 8. Foco visível usa `focusRing` (cor e largura).
 9. Animação usa `motion` e consulta `useReducedMotion`/`useMotionDuration`; com reduzir movimento, entra e sai instantânea.
@@ -235,7 +235,7 @@ Entregue pela `0019`: `Text`, `Screen`, `Card`, `Input`, `SegmentedControl`, `Ba
 | Faça | Não faça |
 | --- | --- |
 | Compor primitivos para montar uma tela | Copiar um componente e trocar uma cor |
-| Usar `colors.brand` e demais tokens | Escrever `#FF2D55` no componente |
+| Usar `colors.brand` e demais tokens | Escrever `#FF3B30` no componente |
 | Manter um único `Button` com `variant`/`size` | Criar `RedButton`, `BigButton` |
 | Passar `loading`/`disabled` ao botão | Esconder o botão enquanto envia |
 | Importar `@/theme/tokens` | Importar valores de `design-tokens.json` no código |
