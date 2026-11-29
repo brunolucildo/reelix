@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-29; plano `.plans/backend-ratings-social-users-auth-casos-de-uso-plan.md`, ADR `0018`)
 - **Slug:** backend-ratings-social-users-auth-casos-de-uso
 - **Data:** 2026-11-19
-- **Atualizado em:** 2026-11-19
+- **Atualizado em:** 2026-11-29
 - **Owner:** Tech lead (a confirmar)
 - **Relacionados:** `.plans/arquitetura-design-testes-breakdown.md` (D1–D5, D10–D11); `.adrs/0001-*`, `.adrs/0003-*`, `.adrs/0006-*`, `.adrs/0007-*`, ADR `0012` (proposto, entregue pela `0013`); depende de `0013`, `0014` e `0015` (port único de catálogo, `CatalogDefaults`); fecha o épico de backend e habilita a `0021`; specs retroativas `0001`, `0002`, `0006`, `0007`, `0009`; `.docs/ARCHITECTURE.md` §4.2, §4.4, §4.8 e §6.1.
 
@@ -151,8 +151,11 @@ Achados `high`: `node .claude/skills/refactor-slices/scripts/audit-slices.mjs --
 
 | Pergunta/Premissa | Impacto | Bloqueante? | Quem decide |
 | ----------------- | ------- | ----------- | ----------- |
-| Pergunta: confirmar `user_favorite_titles` como exceção E2 compartilhada (premissa) ou atribuí-la a Lists e fazer o onboarding de Users gravar favoritos por port? | Agregado `UserPreferences` e FK; sem efeito no contrato | Não | Tech lead |
-| Pergunta: o ADR `0012` passa a `aceito` ao fim da `0016`? | Registro da decisão | Não | Tech lead |
+| Premissa adotada (2026-11-29): `user_favorite_titles` fica como exceção E2 compartilhada por Users e Lists; Social lê favoritos pelo port de Lists (`ISharedFavoritesReader`) | Agregado `UserPreferences` e FK; sem efeito no contrato | Não | Tech lead |
+| Decidido (2026-11-29): o ADR `0012` passa a `aceito`, com a tabela de §4.2 | Registro da decisão | Não | Tech lead |
+| Correção da linha de base (2026-11-29): os limites reais são `reviews-write` 10, `social-search` 20 e `social-write` 8 por minuto (o R1 citava 5, 1 e 5); o Batch 0 fixa os reais | Contrato de rate limit | Não | — |
+| Achado (Batch 0, preservado): `DELETE /ratings/{t}/{id}`, `DELETE /comments/{id}` e `POST /comments/{id}/reveal` com id vazio, e corpos com enum inválido (`audience`, `currentStep`), respondem 500; as rotas de delete e reveal ficaram sem o filtro de erros para manter o status. Corrigir é spec própria | Contrato de erro | Não | Tech lead |
+| Mudança de comportamento (2026-11-29): o ranking mensal de quem ligou o ranking (achado F1 da `0014`) passou a responder 200, porque a R5 tirou a ordenação do SQL; o teste de caracterização virou de propósito | Contrato de Gamification | Não | Tech lead |
 | Premissa: E1 (leitura do outbox `social_events` por Notifications) é a única exceção a "não ler tabela alheia", por port e ADR 0007 | Fronteira Social/Notifications | Não | Tech lead |
 | Premissa: a trava de conta (`SELECT … FOR UPDATE` em `user_accounts`) vira port do Authentication com SQL idêntico; `GET /onboarding` e `GET /profile` sem linha devolvem o valor de uma linha nova (confirmado no Batch 0) | Concorrência de Gamification; contrato de leitura | Não | Plano/Tech lead |
 
@@ -161,3 +164,4 @@ Achados `high`: `node .claude/skills/refactor-slices/scripts/audit-slices.mjs --
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação em modo lote; linha de base do auditor, de `grep` e de DbSets por módulo (19 pares, 39 referências) | Épico arquitetura-design-testes, spec 4 de 4 do backend |
+| 2026-11-29 | Implementada: G1–G10 no valor-meta (G1 e G9 com `--allow usecase-without-handler` para o worker; `Common`/`Errors` declaradas transversais no auditor); 821 testes; premissas, achados e a mudança do ranking registrados em §11 | Execução pelo `implement-me` |

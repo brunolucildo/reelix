@@ -1,6 +1,6 @@
 # 0012 — Use case por fluxo, handler por endpoint e erros de aplicação
 
-- **Status:** proposto
+- **Status:** aceito (2026-11-29, ao fim da spec `0016`: todos os módulos do backend seguem a decisão)
 - **Data:** 2026-11-23
 
 > Registrado pela spec `0013` (número definitivo atribuído na integração). Complementa o ADR 0001.
@@ -36,3 +36,19 @@ A auditoria de 2026-11-19 achou 105 problemas no backend, vários transversais: 
 - Positivas: regras temporais determinísticas nos testes; erro HTTP em um só lugar; identidade lida uma vez; cada módulo migra com a tabela de erros da spec como teste.
 - Negativas: `ExternalDependencyError` ainda carrega um `StatusCode` inteiro (dívida para `0015`); enquanto os módulos não migram, convivem o mapeador novo e os `try/catch` por endpoint.
 - Impacto: assinaturas do Domain mudam (parâmetro `now`), serviços e repositórios recebem `TimeProvider`; testes passam a usar `FixedTimeProvider`. Sem migration, sem mudança de rota, status ou JSON.
+
+## Aplicação concluída (spec `0016`)
+
+As specs `0014`, `0015` e `0016` moveram os 81 fluxos para o padrão: o auditor `audit-slices.mjs --scope backend --strict --allow usecase-without-handler` sai com 0 (a exceção é o caso de uso do worker de moderação, chamado por um `BackgroundService` e não por um handler), e `Common/` e `Errors/` são pastas transversais, não módulos. As fronteiras entre módulos são as da tabela abaixo, verificadas por `dbsets-by-module.mjs --strict` (ADR `0018`):
+
+| Módulo | Consome (port do dono) | Expõe |
+| ------ | ---------------------- | ----- |
+| Authentication | — | resolução de conta (`Find`/`Ensure`), trava de conta |
+| Catalog | provedores TMDB/OMDb | existência de título, episódio↔série, referências, fatos de gênero/duração, gêneros, temporadas |
+| Users | Catalog, Authentication | diretório de perfis, provisionamento de preferências |
+| Lists | Catalog, Users | favoritos compartilhados |
+| Tracking | Catalog | episódio rastreado, atividade, títulos assistidos |
+| Ratings | Catalog, Tracking, Users | atividade de avaliações |
+| Social | Users, Tracking, Ratings, Lists, Catalog | diretório de amizades |
+| Notifications | Social (outbox `social_events`, exceção E1, ADR 0007), Authentication | — |
+| Gamification | Tracking, Catalog, Social, Users, Authentication | — |

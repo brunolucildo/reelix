@@ -21,13 +21,4 @@ public interface IUserAccountRepository
     Task<UserAccount> EnsureAsync(
         Guid supabaseUserId,
         CancellationToken cancellationToken);
-
-    /// <summary>
-    /// Transitional name kept until the modules adopt <see cref="FindAsync"/> and
-    /// <see cref="EnsureAsync"/> (specs 0014 to 0016); it behaves exactly like <see cref="EnsureAsync"/>.
-    /// </summary>
-    Task<UserAccount> GetOrCreateAsync(
-        Guid supabaseUserId,
-        CancellationToken cancellationToken) =>
-        EnsureAsync(supabaseUserId, cancellationToken);
 }

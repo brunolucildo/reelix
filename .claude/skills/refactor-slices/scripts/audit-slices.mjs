@@ -456,6 +456,10 @@ function auditFile(file) {
 // Regras por módulo / entre arquivos
 // ---------------------------------------------------------------------------
 
+// Pastas transversais da Application (ARCHITECTURE.md §4.2): paginação, cursor e erros tipados,
+// criadas pela spec 0013. Não têm fluxo próprio, então não entram na regra (j) "um use case por fluxo".
+const CROSS_CUTTING_FOLDERS = new Set(["Common", "Errors"]);
+
 function auditModules(files) {
   const byModule = new Map();
   for (const file of files) {
@@ -487,7 +491,7 @@ function auditModules(files) {
     });
 
     // (j) módulo da Application sem UseCases/
-    if (app.length > 0 && !app.some((f) => f.sub.includes("UseCases"))) {
+    if (app.length > 0 && !CROSS_CUTTING_FOLDERS.has(moduleName) && !app.some((f) => f.sub.includes("UseCases"))) {
       const anchor = app.find((f) => /Service\.cs$/.test(f.name)) ?? app[0];
       add(
         anchor,

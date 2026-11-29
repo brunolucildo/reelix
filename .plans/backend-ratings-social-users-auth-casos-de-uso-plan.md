@@ -1,6 +1,6 @@
 # Plano — Backend: Ratings, Social, Users e Authentication em casos de uso
 
-- **Status:** em implementação
+- **Status:** concluído (2026-11-29; G1–G10 no valor-meta, 821 testes)
 - **Slug:** backend-ratings-social-users-auth-casos-de-uso
 - **Spec:** `.specs/0016-backend-ratings-social-users-auth-casos-de-uso.md`
 - **Data:** 2026-11-29
