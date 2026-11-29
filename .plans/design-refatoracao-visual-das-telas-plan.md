@@ -1,6 +1,6 @@
 # Plano de design — Refatoração visual das telas
 
-- **Status:** aguardando aprovação do usuário (R1: nenhuma tela muda antes da aprovação)
+- **Status:** aprovado pelo usuário em 2026-11-29 (sem ajustes); em implementação
 - **Slug:** design-refatoracao-visual-das-telas
 - **Spec:** `.specs/0020-design-refatoracao-visual-das-telas.md`
 - **Data:** 2026-11-29
