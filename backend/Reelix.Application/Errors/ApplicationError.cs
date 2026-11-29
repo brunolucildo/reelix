@@ -1,7 +1,7 @@
 namespace Reelix.Application.Errors;
 
 /// <summary>
-/// Base of the typed application errors (ADR XXXX-0013). A flow signals an expected failure by
+/// Base of the typed application errors (ADR 0012). A flow signals an expected failure by
 /// throwing one of them; the Api maps it to an HTTP problem in a single place. The exception
 /// <see cref="Exception.Message"/> is the user-facing detail (pt-BR); <see cref="Title"/> is the
 /// optional user-facing summary when the error itself decides it.

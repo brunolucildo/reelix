@@ -1,9 +1,9 @@
-# XXXX — Ports do Catálogo para outros módulos, erro de provedor sem HTTP e conta explícita em Tracking e Lists
+# 0017 — Ports do Catálogo para outros módulos, erro de provedor sem HTTP e conta explícita em Tracking e Lists
 
-- **Status:** proposto
+- **Status:** aceito
 - **Data:** 2026-11-29
 
-> Registrado pela spec `0015` (o número definitivo é atribuído na integração). Aplica o ADR 0012 aos módulos Catalog, Tracking e Lists e fecha a dívida do `StatusCode` de `ExternalDependencyError` que ele deixou aberta.
+> Registrado pela spec `0015` (número definitivo atribuído pelo orquestrador na integração; era provisório `XXXX`). Aplica o ADR 0012 aos módulos Catalog, Tracking e Lists e fecha a dívida do `StatusCode` de `ExternalDependencyError` que ele deixou aberta.
 
 ## Contexto
 
