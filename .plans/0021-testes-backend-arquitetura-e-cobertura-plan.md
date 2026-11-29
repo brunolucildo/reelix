@@ -1,6 +1,6 @@
 # Plano — Testes do backend: arquitetura, cobertura e host de E2E
 
-- **Status:** em implementação
+- **Status:** concluído (2026-11-29; 873 testes, arquitetura com allowlist vazia, cobertura 97,24% com piso 97%)
 - **Slug:** 0021-testes-backend-arquitetura-e-cobertura
 - **Spec:** `.specs/0021-testes-backend-arquitetura-e-cobertura.md`
 - **Data:** 2026-11-29

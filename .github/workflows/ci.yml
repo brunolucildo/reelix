@@ -34,15 +34,46 @@ jobs:
       - name: Restore backend
         run: dotnet restore Reelix.sln --source https://api.nuget.org/v3/index.json -warnaserror:NU1903,NU1904
 
-      - name: Test backend
-        run: dotnet test Reelix.sln --no-restore --configuration Release --logger "trx;LogFileName=backend-tests.trx"
+      - name: Build backend
+        run: dotnet build Reelix.sln --no-restore --configuration Release
+
+      # Spec 0021: architecture first, so a layer violation fails before the slower suites.
+      - name: Architecture tests
+        run: >-
+          dotnet test backend/Reelix.ArchitectureTests/Reelix.ArchitectureTests.csproj
+          --no-build --configuration Release
+          --logger "trx;LogFileName=architecture-tests.trx"
+
+      - name: Unit tests
+        run: >-
+          dotnet test backend/Reelix.UnitTests/Reelix.UnitTests.csproj
+          --no-build --configuration Release --filter "Category!=Integration"
+          --settings coverage.runsettings --collect:"XPlat Code Coverage"
+          --results-directory TestResults/unit
+          --logger "trx;LogFileName=unit-tests.trx"
+
+      - name: Integration tests (PostgreSQL via Testcontainers)
+        run: >-
+          dotnet test backend/Reelix.UnitTests/Reelix.UnitTests.csproj
+          --no-build --configuration Release --filter "Category=Integration"
+          --settings coverage.runsettings --collect:"XPlat Code Coverage"
+          --results-directory TestResults/integration
+          --logger "trx;LogFileName=integration-tests.trx"
+
+      # Floor = line coverage without migrations measured by spec 0021 (97.24%), rounded down.
+      - name: Coverage floor
+        run: python3 scripts/coverage-gate.py --min 97 --summary TestResults/coverage-summary.md $(find TestResults -name coverage.cobertura.xml)
 
       - name: Upload backend test results
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-test-results
-          path: backend/**/TestResults/*.trx
+          path: |
+            backend/**/TestResults/*.trx
+            TestResults/**/*.trx
+            TestResults/**/coverage.cobertura.xml
+            TestResults/coverage-summary.md
           if-no-files-found: ignore
           retention-days: 7
 

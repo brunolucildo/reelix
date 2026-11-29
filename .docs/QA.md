@@ -14,12 +14,12 @@
 | Formatação mobile | Ausente (sem Prettier nem equivalente em `devDependencies`) |
 | Tipos | Backend: C# com `Nullable` habilitado. Mobile: `tsc --noEmit` com `strict: true`; passa (último registro: 2026-11-04) |
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
-| Testes backend | xUnit 2.9.3 em `backend/Reelix.UnitTests`: **821 testes, 821 aprovados** (2026-11-29, após as specs `0013` a `0016`; eram 744 após a `0015`, 607 em 2026-11-24, 339 em 2026-11-23 e 202 em 2026-11-19). 165 deles exigem Docker (testes de integração com Postgres via Testcontainers, `postgres:17-alpine`; 656 rodam sem Docker); o restante roda sem Docker |
+| Testes backend | xUnit 2.9.3: **873 testes, 873 aprovados** (2026-11-29, spec `0021`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 847, dos quais 678 rodam sem Docker (`--filter "Category!=Integration"`) e 169 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
 | Testes mobile | **Ausentes.** Não há runner (nem jest, jest-expo, Testing Library, Playwright, Detox ou Vitest) nem script de teste em `mobile/package.json` |
-| Testes E2E | **Ausentes** |
-| Testes de arquitetura | **Ausentes** (ver `TESTING.md` §7) |
-| Cobertura | **Não medida.** `coverlet.collector` está referenciado, mas nenhum comando ou etapa de CI o usa |
-| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, `dotnet test` em Release com TRX, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
+| Testes E2E | **Ausentes** (`0023`). O host de backend para eles existe: `backend/Reelix.E2EHost` (`TESTING.md` §7.4) |
+| Testes de arquitetura | `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`): 9 regras com sonda, allowlist vazia (`TESTING.md` §7.5) |
+| Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: não medida |
+| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
 | Acessibilidade | Só manual e **parcial**: há 103 `accessibilityLabel` e 164 `accessibilityRole` no código e 0 `testID`; nenhuma verificação com TalkBack/VoiceOver, contraste, Dynamic Type ou validação multiplataforma foi registrada (REELIX-015) |
 
 > **Importante:** `lint` e `tsc` **não são testes de comportamento**. Para o mobile, a única verificação funcional hoje é a manual (§5).
@@ -30,7 +30,9 @@ Backend, na raiz do repositório, com Docker em execução (daemon ativo, versã
 
 | Gate | Comando | Resultado | Observação |
 | --- | --- | --- | --- |
-| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 821 testes, 821 aprovados, 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29; 744 após a `0015`; em 2026-11-24: 607; em 2026-11-19: 202) |
+| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 873 testes (26 arquitetura + 847), 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29, spec `0021`; 821 após a `0016`; em 2026-11-19: 202) |
+| Testes sem Docker | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` com o daemon parado | Passa | 678 + 26 de arquitetura (2026-11-29) |
+| Cobertura | unidade e integração com `--settings coverage.runsettings --collect:"XPlat Code Coverage"`, depois `python3 scripts/coverage-gate.py --min 97 ...` | Passa | 97,24% (piso 97%) |
 
 Ambiente da máquina nessa data: SDKs .NET `10.0.404` e `11.0.100` (não há `global.json`, então o `dotnet` usa por padrão o SDK mais recente instalado; a CI fixa `10.0.x`; confirme com `dotnet --version` e registre), Node 24.20, npm 12.2.1, Docker 29.9.3. Playwright não está instalado. Aviso `NU1900` local por um feed privado do Azure DevOps na configuração NuGet da máquina; não afeta a CI, que restaura só de `nuget.org`.
 
@@ -100,7 +102,8 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | --- | --- | --- | --- |
 | 1 | `dotnet restore Reelix.sln --source https://api.nuget.org/v3/index.json -warnaserror:NU1903,NU1904` | Restauração dos pacotes; vulnerabilidade NuGet alta/crítica (NU1903/NU1904) vira erro (é o mesmo comando da CI) | Sem erro. `NU1900` local (feed privado) é ruído conhecido |
 | 2 | `dotnet build Reelix.sln --configuration Release --no-restore` | Compilação de todos os projetos | Sem erro; avisos novos devem ser explicados |
-| 3 | `dotnet test Reelix.sln --configuration Release --no-restore` | xUnit: domínio, serviços, modelo/migration EF, HTTP in-memory e HTTP + Postgres (Docker) | Todos passam; **Docker ativo**, senão os 118 testes Postgres falham |
+| 3 | `dotnet test Reelix.sln --configuration Release --no-restore` | xUnit: arquitetura, domínio, casos de uso, modelo/migration EF, HTTP in-memory, workers e HTTP + Postgres (Docker) | Todos passam; **Docker ativo**, senão os 169 testes `Category=Integration` falham. Sem Docker, rode `--filter "Category!=Integration"` e deixe a integração para o CI (declare isso no relatório) |
+| 3a | `python3 scripts/coverage-gate.py --min 97 $(find TestResults -name coverage.cobertura.xml)` depois de rodar os testes com `--settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults/<nome>` | Cobertura de linhas sem migrations ≥ piso (spec `0021`) | Saída 0; quando mexer em backend com teste novo, confira que não caiu |
 | 4 | `npm ci` (em `mobile/`) | Dependências e lockfile | Executar se `package.json` ou `package-lock.json` mudou |
 | 5 | `npm run lint` (em `mobile/`) | `expo lint` (ESLint com `eslint-config-expo` flat) | Zero erro |
 | 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
@@ -114,8 +117,11 @@ Outros comandos úteis (todos existem hoje):
 
 | Comando | Efeito |
 | --- | --- |
-| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName~Reelix.UnitTests.Tracking"` | Roda só uma pasta/classe (não há `[Trait]`; filtre por nome) |
-| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName!~PostgresAuthorizationIntegrationTests"` | Pula os testes de integração com Postgres (exigem Docker) |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "FullyQualifiedName~Reelix.UnitTests.Tracking"` | Roda só uma pasta/classe |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` | Tudo o que não exige Docker (unidade e arquitetura) |
+| `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category=Integration"` | Só os testes com PostgreSQL via Testcontainers (exigem Docker) |
+| `dotnet test backend/Reelix.ArchitectureTests --configuration Release` | Só as regras de arquitetura (sem Docker) |
+| `dotnet run --project backend/Reelix.E2EHost --urls http://127.0.0.1:5135` | Sobe o host de E2E (Docker): API real, banco novo em contêiner, JWT HS256 e catálogo do stub; `GET /e2e/ready` responde 200 quando pronto; Ctrl+C remove o contêiner |
 | `dotnet test Reelix.sln --configuration Release --no-restore --logger "trx;LogFileName=backend-tests.trx"` | Gera TRX como a CI (o arquivo é gravado em `backend/Reelix.UnitTests/TestResults/`) |
 | `dotnet tool restore` | Restaura `dotnet-ef` 10.0.13 |
 | `dotnet tool run dotnet-ef migrations script --idempotent --no-build --configuration Release --project backend/Reelix.Infrastructure/Reelix.Infrastructure.csproj --startup-project backend/Reelix.Api/Reelix.Api.csproj --output artifacts/reelix-migrations.sql` | Gera o script idempotente (a CI faz o mesmo; **não conecta ao banco**; usa `Supabase__Url=https://migration-script.invalid` e uma connection string fictícia, como o workflow) |
@@ -134,8 +140,7 @@ Alvo de **specs futuras**. Não rode nem cite estes comandos como existentes: **
 | --- | --- | --- |
 | `npm test` (Jest + `jest-expo` + React Native Testing Library) | Não existe: `mobile/package.json` não tem script de teste nem runner | `TESTING.md` §7.3; REELIX-003 |
 | `npm run test:e2e` (Playwright sobre o Expo web) | Não existe: Playwright não está instalado | `TESTING.md` §7.4 |
-| Cobertura (backend com `coverlet`, mobile com Jest) | Não existe como gate: `coverlet.collector` está referenciado, mas ninguém o executa; nenhum piso definido | `TESTING.md` §7.6 |
-| Testes de arquitetura (NetArchTest ou ArchUnitNET, projeto dedicado) | Não existe | `TESTING.md` §7.5 |
+| Cobertura do mobile (Jest) | Não existe (a do backend existe desde a `0021`) | `TESTING.md` §7.3 |
 | Teste de contrato OpenAPI | Não existe | `DEVELOPMENT.md` §9 |
 | `dotnet package list --vulnerable` falhando o job | Existe, mas **informativo** | §6 |
 
@@ -292,17 +297,17 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | # | Problema | Impacto |
 | --- | --- | --- |
 | 1 | **Sem testes automatizados do app mobile** (nenhum runner; REELIX-003) | Auth, navegação, mutações, privacidade e estados de erro podem regredir sem aviso; a verificação é só manual |
-| 2 | **Sem E2E** (Playwright não instalado) | A jornada app + API + banco só é exercitada à mão |
-| 3 | **Cobertura não medida** (`coverlet.collector` referenciado e sem uso) | Não há número nem piso; 821 testes não dizem quanto código é exercitado |
-| 4 | **Sem testes de arquitetura** nem de contrato OpenAPI | Regra de dependência entre camadas e contrato HTTP não são verificados por máquina |
-| 5 | **Workers sem teste** (`CommentModerationWorker`, `SocialNotificationWorker`, `NotificationDeliveryWorker`) | Moderação, notificações sociais e entrega push só por verificação manual |
+| 2 | **Sem E2E** (Playwright não instalado; o host de backend existe desde a `0021`) | A jornada app + API + banco só é exercitada à mão |
+| 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,24%, piso 97% no CI | — |
+| 4 | **Sem teste de contrato OpenAPI** (os de arquitetura existem desde a `0021`) | Contrato HTTP não é verificado por máquina |
+| 5 | ~~Workers sem teste~~ **Resolvido (`0021`):** `Workers/WorkerLoopTests` | — |
 | 6 | 21 advisories npm moderados/baixos (3 low, 18 moderate) sem correção compatível (REELIX-019, bloqueado) | O gate `--audit-level=high` passa, mas o risco moderado segue aberto; não forçar downgrade |
 | 7 | `dotnet package list --vulnerable` **não falha** o job da CI (só NU1903/NU1904 no restore) | Vulnerabilidade NuGet pode passar se não for NU1903/NU1904 |
 | 8 | **Validação nativa incompleta:** callback de cadastro, build de release, push, widgets e iOS sem verificação (REELIX-005, 006, 013) | Fluxos podem falhar fora do que foi validado no Samsung |
 | 9 | **Acessibilidade sem verificação real:** nenhum teste com TalkBack/VoiceOver, contraste, Dynamic Type ou multiplataforma (REELIX-015) | Falhas de semântica/contraste podem existir |
 | 10 | Sem formatação/analisadores: nenhum `.editorconfig`, `dotnet format` nem Prettier; lint só no mobile | Estilo e avisos de compilador não são gates |
 | 11 | Sem `global.json`: o `dotnet` local usa o SDK mais recente (hoje 11.0.100, preview), enquanto a CI usa .NET 10 | Um teste pode passar local e falhar na CI (ou o inverso) |
-| 12 | 118 testes dependem de Docker, e as fábricas de teste alteram variáveis de ambiente (estado global) com as classes rodando em paralelo (nenhuma desativação de paralelismo configurada) | Falha confusa sem Docker; fábricas novas precisam sobrescrever a connection string por configuração em memória (`TESTING.md` §2.3) |
+| 12 | 169 testes dependem de Docker (marcados `Category=Integration`, filtráveis desde a `0021`; as fábricas não mexem mais em variáveis de ambiente) | Sem Docker, a integração só roda no CI |
 | 13 | Só existe o ambiente `Development` (migrations validadas apenas nele e em PostgreSQL descartável); sem staging | Novo ambiente exige repetir inventário, aplicação e smoke test |
 | 14 | Sem observabilidade (métricas, tracing, crash reporting, alertas) e sem teste de carga/performance | Problemas em runtime só aparecem por log; capacidade não medida |
 | 15 | Artefatos gerados versionados no Git: `backend/Reelix.UnitTests/TestResults/backend-tests.trx` e `artifacts/reelix-migrations.sql` | Ruído em diffs e risco de TRX/SQL desatualizado ser tomado como evidência |

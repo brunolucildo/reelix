@@ -55,7 +55,9 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 | Banco                  | PostgreSQL (Supabase gerenciado em `Development`)                          | — (17 nos testes)           | RLS ligado nas tabelas; a API usa a própria connection string                               |
 | Identidade             | Supabase Auth + `Microsoft.AspNetCore.Authentication.JwtBearer`            | 10.0.13                     | JWKS por padrão; `Supabase:JwtSecret` só para legado HS256; ADR 0003                        |
 | Documentação da API    | `Microsoft.AspNetCore.OpenApi` + Swashbuckle                               | 10.0.13 / 10.3.1            | Só em `Development`                                                                         |
-| Testes backend         | xUnit, `Mvc.Testing`, Testcontainers PostgreSQL, coverlet                  | 2.9.3 / 10.0.13 / 4.16.0 / 6.0.4 | `backend/Reelix.UnitTests`; ver `TESTING.md`; ADR 0009                                 |
+| Testes backend         | xUnit, `Mvc.Testing`, Testcontainers PostgreSQL, coverlet, `Microsoft.Extensions.TimeProvider.Testing` | 2.9.3 / 10.0.13 / 4.16.0 / 6.0.4 / 10.10.0 | `backend/Reelix.UnitTests` (unidade e `Category=Integration`), `Reelix.TestSupport` (`TestJwt`); piso de cobertura 97% no CI (`scripts/coverage-gate.py`); ver `TESTING.md`; ADR 0009 |
+| Testes de arquitetura  | xUnit + Mono.Cecil                                                         | 2.9.3 / 0.11.6              | `backend/Reelix.ArchitectureTests`: camadas, handler 1:1, relógio, fronteiras de módulo; ADR 0020 |
+| Host de E2E            | `WebApplicationFactory` com Kestrel + Testcontainers                       | 10.0.13 / 4.16.0            | `backend/Reelix.E2EHost`: API real, banco em contêiner, JWT HS256, catálogo determinístico; consumido pela `0023` |
 | Mobile                 | Expo SDK 58, React Native, React                                           | `~58.0.23` / 0.88.1 / 19.3.0 | `mobile/`, npm; ADR 0002                                                                   |
 | Navegação              | Expo Router (typed routes, React Compiler)                                 | `~58.0.30`                  | Rotas em `mobile/src/app`; `Stack.Protected` por sessão                                     |
 | Dados no cliente       | TanStack Query + zod                                                       | 5.105 / 4.6                 | Validação de toda resposta; ADR 0008                                                        |
@@ -75,8 +77,6 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 | ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- | ------------------ |
 | Testes mobile (unidade/componente) | Jest (`jest-expo`) + React Native Testing Library | Hooks, componentes e fluxos críticos sem rede                  | Specs de testes    |
 | E2E                            | Playwright sobre o Expo web                 | Fluxos de entrada, busca, tracking e listas                            | Specs de testes    |
-| Testes de arquitetura          | Projeto xUnit com análise de dependências   | Guardar a regra de dependência e as fronteiras de módulo               | Specs de testes    |
-| Cobertura                      | coverlet (já referenciado) e piso no CI     | Evitar queda silenciosa de cobertura                                   | Specs de testes    |
 | Observabilidade                | A definir (REELIX-016)                      | Métricas, traces, alertas e crash reporting                            | Decisão pendente   |
 | Hospedagem da API              | A definir                                   | API e workers continuamente ativos; pré-requisito de push e alertas    | Decisão pendente   |
 | Widgets Android                | `expo-widgets` (candidato)                  | Episódios pendentes e próximas estreias (REELIX-013)                   | Spec 0012          |
@@ -112,7 +112,7 @@ O app nunca fala com o banco nem com os provedores de catálogo: tudo passa pela
 | `mobile/src/app`          | `components`, `hooks`, `providers`, `services`, `theme`, `schemas` | Backend, `service_role`, segredos de servidor      |
 | `mobile/src/services`     | `schemas`/zod, `supabase`, `api-url`                  | Componentes de UI                                            |
 
-A verificação **mecânica** dessas regras (testes de arquitetura) ainda não existe; hoje ela depende de revisão (`code-review`) e da auditoria da skill `refactor-slices`.
+A verificação **mecânica** dessas regras existe desde a spec `0021`: `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`) reprova o CI quando uma camada, um handler, o relógio ou uma fronteira de módulo é violado (regras em `TESTING.md` §7.5). A revisão (`code-review`) e a auditoria da skill `refactor-slices` continuam para o que as regras não expressam.
 
 ### 4.2 Backend: camadas hoje e alvo
 
