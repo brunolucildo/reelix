@@ -2,7 +2,7 @@
 
 > **Público:** quem vai validar uma mudança antes de declará-la pronta.
 > **Regra de ouro:** só reporte o que você executou e viu. Não existe "deve passar".
-> **Verificado contra o código em:** 2026-11-19, commit `1baace9` (`.github/workflows/ci.yml`, `mobile/package.json`, `mobile/eslint.config.js`, `backend/Reelix.UnitTests/`, `.specs/0001-authentication.md`, `.specs/0003-catalog.md`, `README.md`).
+> **Verificado contra o código em:** 2026-11-19, commit `1baace9`; E2E em 2026-11-29 (spec `0023`, `e2e/`) (`.github/workflows/ci.yml`, `mobile/package.json`, `mobile/eslint.config.js`, `backend/Reelix.UnitTests/`, `.specs/0001-authentication.md`, `.specs/0003-catalog.md`, `README.md`).
 > **Leitura relacionada:** `TESTING.md` (como os testes funcionam e a estratégia-alvo), `DESIGN.md` (UX e padrões de tela), `../.specs/0001-authentication.md` (anexo de configuração: Supabase, variáveis e deep links), `../.specs/0003-catalog.md` (anexo de catálogo: provedores e Swagger).
 
 ## 1. Estado atual
@@ -16,10 +16,10 @@
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
 | Testes backend | xUnit 2.9.3: **873 testes, 873 aprovados** (2026-11-29, spec `0021`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 847, dos quais 678 rodam sem Docker (`--filter "Category!=Integration"`) e 169 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
 | Testes mobile | Jest 30 + `jest-expo` + React Native Testing Library 14 (spec `0022`): **88 testes, 88 aprovados** (2026-11-29, ~6 s, sem rede nem `.env`); `npm test` e `npm run test:coverage` em `mobile/` (`TESTING.md` §7.3) |
-| Testes E2E | **Ausentes** (`0023`). O host de backend para eles existe: `backend/Reelix.E2EHost` (`TESTING.md` §7.4) |
+| Testes E2E | Playwright 1.63 + axe sobre o build web do app contra `backend/Reelix.E2EHost` (spec `0023`): **21 testes, 21 aprovados** (2026-11-29, ~1 min local com 2 workers, um deles uma falha esperada documentada, dívida 18); `npm run test:e2e` em `e2e/` (`TESTING.md` §7.4). Estabilidade: 420/420 em 20 execuções seguidas, 0 instável (2026-11-29) |
 | Testes de arquitetura | `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`): 9 regras com sonda, allowlist vazia (`TESTING.md` §7.5) |
 | Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29); piso 27/27/21/20 no `coverageThreshold` do `jest.config.js` |
-| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm run test:coverage -- --ci` com piso e `coverage/` como artefato, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
+| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm run test:coverage -- --ci` com piso e `coverage/` como artefato, `npm audit --audit-level=high`) e job `e2e` (Playwright com Chromium em cache, `playwright-report/` e `test-results/` como artefato mesmo na falha). `main` exige PR e os checks `backend` e `mobile` |
 | Acessibilidade | Só manual e **parcial**: há 103 `accessibilityLabel` e 164 `accessibilityRole` no código e 0 `testID`; nenhuma verificação com TalkBack/VoiceOver, contraste, Dynamic Type ou validação multiplataforma foi registrada (REELIX-015) |
 
 > **Importante:** `lint` e `tsc` **não são testes de comportamento**. Para o mobile, a única verificação funcional hoje é a manual (§5).
@@ -84,7 +84,7 @@ A inspeção visual em navegador não foi possível naquela auditoria: a URL com
 | Dispositivo ou emulador Android | APK EAS de development (perfil `development` em `mobile/eas.json`) ou Expo Go, quando as bibliotecas nativas permitirem. `adb` **não** está instalado na máquina atual |
 | Navegador (opcional) | Expo web via `npm run web`; origens CORS de desenvolvimento liberadas: `localhost` e `127.0.0.1` nas portas 8081 e 8087 |
 | Leitor de tela | TalkBack no Android (VoiceOver só se houver build iOS, hoje fora de escopo) |
-| Playwright | **Não instalado** e sem uso no projeto (ver `TESTING.md` §7) |
+| Playwright | Só para o E2E: `cd e2e && npm ci && npm run install:browsers`, mais `dotnet dev-certs https` uma vez (`TESTING.md` §7.4) |
 
 **Como não usar credenciais reais**
 
@@ -111,6 +111,7 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
 | 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
 | 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
+| 7c | `npm run test:e2e` (em `e2e/`; Docker ativo) | Playwright sobre o build web contra API e PostgreSQL de teste: jornadas, erro, isolamento, login simulado e axe em 10 telas (spec `0023`) | Todos passam. Obrigatório quando a mudança toca telas, navegação, sessão ou contrato HTTP usado pelo app; o CI roda sempre |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 
@@ -122,7 +123,7 @@ Outros comandos úteis (todos existem hoje):
 | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` | Tudo o que não exige Docker (unidade e arquitetura) |
 | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category=Integration"` | Só os testes com PostgreSQL via Testcontainers (exigem Docker) |
 | `dotnet test backend/Reelix.ArchitectureTests --configuration Release` | Só as regras de arquitetura (sem Docker) |
-| `dotnet run --project backend/Reelix.E2EHost --urls http://127.0.0.1:5135` | Sobe o host de E2E (Docker): API real, banco novo em contêiner, JWT HS256 e catálogo do stub; `GET /e2e/ready` responde 200 quando pronto; Ctrl+C remove o contêiner |
+| `dotnet run --project backend/Reelix.E2EHost --urls https://localhost:5135` | Sobe o host de E2E (Docker): API real, banco novo em contêiner, JWT HS256 e catálogo do stub; `GET /e2e/ready` responde 200 quando pronto; Ctrl+C remove o contêiner |
 | `dotnet test Reelix.sln --configuration Release --no-restore --logger "trx;LogFileName=backend-tests.trx"` | Gera TRX como a CI (o arquivo é gravado em `backend/Reelix.UnitTests/TestResults/`) |
 | `dotnet tool restore` | Restaura `dotnet-ef` 10.0.13 |
 | `dotnet tool run dotnet-ef migrations script --idempotent --no-build --configuration Release --project backend/Reelix.Infrastructure/Reelix.Infrastructure.csproj --startup-project backend/Reelix.Api/Reelix.Api.csproj --output artifacts/reelix-migrations.sql` | Gera o script idempotente (a CI faz o mesmo; **não conecta ao banco**; usa `Supabase__Url=https://migration-script.invalid` e uma connection string fictícia, como o workflow) |
@@ -140,7 +141,6 @@ Alvo de **specs futuras**. Não rode nem cite estes comandos como existentes: **
 
 | Gate previsto | Estado hoje | Onde está o plano |
 | --- | --- | --- |
-| `npm run test:e2e` (Playwright sobre o Expo web) | Não existe: Playwright não está instalado | `TESTING.md` §7.4 |
 | Teste de contrato OpenAPI | Não existe | `DEVELOPMENT.md` §9 |
 | `dotnet package list --vulnerable` falhando o job | Existe, mas **informativo** | §6 |
 
@@ -297,7 +297,7 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | # | Problema | Impacto |
 | --- | --- | --- |
 | 1 | ~~Sem testes automatizados do app mobile~~ **Resolvido (`0022`):** Jest + RNTL, 88 testes e piso de cobertura no CI; a cobertura ainda é baixa (27% de linhas) e o nativo segue manual | Telas fora dos fluxos testados (busca, título, Amigos, notificações, perfil) ainda dependem do roteiro manual |
-| 2 | **Sem E2E** (Playwright não instalado; o host de backend existe desde a `0021`) | A jornada app + API + banco só é exercitada à mão |
+| 2 | ~~Sem E2E~~ **Resolvido (`0023`):** Playwright sobre o build web, 21 testes no job `e2e` | O nativo (deep link, SecureStore, push, TalkBack) segue manual |
 | 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,24%, piso 97% no CI | — |
 | 4 | **Sem teste de contrato OpenAPI** (os de arquitetura existem desde a `0021`) | Contrato HTTP não é verificado por máquina |
 | 5 | ~~Workers sem teste~~ **Resolvido (`0021`):** `Workers/WorkerLoopTests` | — |
@@ -311,8 +311,11 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | 13 | Só existe o ambiente `Development` (migrations validadas apenas nele e em PostgreSQL descartável); sem staging | Novo ambiente exige repetir inventário, aplicação e smoke test |
 | 14 | Sem observabilidade (métricas, tracing, crash reporting, alertas) e sem teste de carga/performance | Problemas em runtime só aparecem por log; capacidade não medida |
 | 15 | Artefatos gerados versionados no Git: `backend/Reelix.UnitTests/TestResults/backend-tests.trx` e `artifacts/reelix-migrations.sql` | Ruído em diffs e risco de TRX/SQL desatualizado ser tomado como evidência |
-| 16 | O Expo web não foi verificado visualmente; `Alert.alert` é no-op no RN Web | O web não serve para validar fluxos com confirmação nativa |
+| 16 | ~~Expo web não verificado~~ **Resolvido (`0020` e `0023`):** o app não usa mais `Alert.alert` (`ConfirmDialog`) e o E2E roda no build web, com confirmações | O web não prova comportamento nativo |
 | 17 | Aviso `NU1900` local (feed privado do Azure DevOps na configuração NuGet da máquina) | Ruído no restore local; não afeta a CI |
+| 18 | **Login no web cai em "Unmatched Route"** (achado do E2E, `0023`): com a sessão criada na tela de entrada, o `Stack.Protected` navega para `/(tabs)`, que nenhuma rota atende; a sessão fica salva e abrir `/home` funciona | No web, quem entra pela tela vê uma página de erro; `e2e/tests/sign-in.spec.ts` está com `test.fail` até a correção (o nativo não foi verificado) |
+| 19 | Checkbox e switch no web sem `aria-checked` (`IconAction`, `Switch` do RN Web): o estado só aparece no rótulo | Leitor de tela no web não anuncia marcado/desmarcado de forma padrão; os testes verificam pelo rótulo |
+| 20 | Violações do axe nas telas principais (lista nomeada em `e2e/support/axe-exceptions.ts`): `document-title` em todas, `aria-required-attr`, `label`, `nested-interactive` e `label-content-name-mismatch` em algumas; fora da lista, os esqueletos de carregamento (`SectionState`) põem `aria-label` numa `View` sem papel (`aria-prohibited-attr`, visto na Início enquanto carrega; o teste espera o fim do carregamento) | Acessibilidade no web abaixo do WCAG; cada exceção some quando a spec de correção a resolver (exceção obsoleta reprova o teste) |
 
 ## 7. Template de evidência
 

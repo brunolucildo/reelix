@@ -8,7 +8,7 @@
 
 **Reelix** é um aplicativo para descobrir e acompanhar filmes e séries, registrar o que se assistiu, organizar títulos em listas e compartilhar atividades autorizadas com amigos. O repositório reúne o app mobile (React Native + Expo, em `mobile/`) e uma API ASP.NET Core (.NET 10, em `backend/`) em monólito modular com Clean Architecture; a identidade é do Supabase Auth e os dados da conta Reelix ficam em PostgreSQL.
 
-**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, **testes E2E**. O backend tem 873 testes xUnit que passam (2026-11-29), com testes de arquitetura, piso de cobertura no CI e um host de E2E (spec `0021`). O backend segue a arquitetura-alvo desde a spec `0016` (`ARCHITECTURE.md` §4.2: um caso de uso por fluxo, fronteiras por port do dono); o mobile concluiu a trilha de design (`0019` e `0020`: tokens, primitivos, navegação por abas e telas redesenhadas) os testes do backend (`0021`) e do mobile (`0022`) existem; falta o E2E (`0023`). Confira o estado de cada parte em `ARCHITECTURE.md` §6 antes de presumir o alvo.
+**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, E2E nativo. O backend tem 873 testes xUnit que passam (2026-11-29), com testes de arquitetura, piso de cobertura no CI e um host de E2E (spec `0021`). O backend segue a arquitetura-alvo desde a spec `0016` (`ARCHITECTURE.md` §4.2: um caso de uso por fluxo, fronteiras por port do dono); o mobile concluiu a trilha de design (`0019` e `0020`: tokens, primitivos, navegação por abas e telas redesenhadas) os testes do backend (`0021`), do mobile (`0022`) e o E2E Playwright sobre o build web (`0023`, pasta `e2e/`) existem. Confira o estado de cada parte em `ARCHITECTURE.md` §6 antes de presumir o alvo.
 
 ## 2. Leia antes de trabalhar
 
@@ -40,7 +40,7 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | só integração (Docker)         | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category=Integration"`                                                                                |
 | só arquitetura                 | `dotnet test backend\Reelix.ArchitectureTests --configuration Release`                                                                                                        |
 | cobertura com piso             | testes com `--settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults\<nome>`, depois `python3 scripts/coverage-gate.py --min 97 <relatórios>` (`TESTING.md` §7.6) |
-| host de E2E (Docker)           | `dotnet run --project backend\Reelix.E2EHost --urls http://127.0.0.1:5135` (`GET /e2e/ready`; `TESTING.md` §7.4)                                                            |
+| host de E2E (Docker)           | `dotnet run --project backend\Reelix.E2EHost --urls https://localhost:5135` (`GET /e2e/ready`; `TESTING.md` §7.4)                                                           |
 | subir a API (perfil `http`)    | `dotnet run --project backend\Reelix.Api\Reelix.Api.csproj --launch-profile http`                                                                                             |
 | segredos locais                | `dotnet user-secrets set "<chave>" "<valor>" --project backend\Reelix.Api\Reelix.Api.csproj`                                                                                  |
 | restaurar ferramentas          | `dotnet tool restore`                                                                                                                                                         |
@@ -67,11 +67,22 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | auditar telas (manifesto, capturas, greps da `0020`) | `npm run design:audit` |
 | regenerar `design-tokens.json`  | `npm run tokens:sync`                   |
 
-Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`).
+**E2E** (dentro de `e2e/`; Docker ativo, `npm ci` feito em `mobile/`):
 
-**Não existem** (não invente): `npm run test:e2e`, `npm run typecheck`, scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado. O E2E é alvo da spec `0023` (`ARCHITECTURE.md` §3.2).
+| Objetivo                              | Comando                                  |
+| ------------------------------------- | ---------------------------------------- |
+| instalar                              | `npm ci`                                 |
+| instalar o Chromium (uma vez)         | `npm run install:browsers`               |
+| certificado HTTPS do host (uma vez)   | `dotnet dev-certs https`                 |
+| rodar a suíte (sobe API, banco e web) | `npm run test:e2e`                       |
+| modo interativo / relatório HTML      | `npm run test:e2e:ui` / `npm run test:e2e:report` |
+| checar tipos                          | `npm run typecheck`                      |
 
-**Baseline em 2026-11-29** (após as specs `0013` a `0021`): `dotnet test Reelix.sln --configuration Release` passa (873 testes, 0 falhas, com Docker: 26 de arquitetura, 678 sem Docker e 169 `Category=Integration`); cobertura do backend 97,24% sem migrations (piso 97% no CI); `npm run lint`, `npx tsc --noEmit` e `npm run test:coverage` (88 testes, piso 27/27/21/20) passam em `mobile/`. Evidências e limites em `QA.md` §1.
+Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`; o E2E usa `https://localhost:5135` e a web em `http://localhost:8087`).
+
+**Não existem** (não invente): `npm run typecheck` em `mobile/` (existe só em `e2e/`), scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado, E2E nativo.
+
+**Baseline em 2026-11-29** (após as specs `0013` a `0023`): `dotnet test Reelix.sln --configuration Release` passa (873 testes, 0 falhas, com Docker: 26 de arquitetura, 678 sem Docker e 169 `Category=Integration`); cobertura do backend 97,24% sem migrations (piso 97% no CI); `npm run lint`, `npx tsc --noEmit` e `npm run test:coverage` (88 testes, piso 27/27/21/20) passam em `mobile/`; `npm run test:e2e` passa em `e2e/` (21 testes). Evidências e limites em `QA.md` §1.
 
 ## 4. Regras não negociáveis
 
@@ -147,9 +158,10 @@ backend/Reelix.Domain           # entidades e regras
 backend/Reelix.Infrastructure   # EF Core, repositórios, provedores, migrations
 backend/Reelix.UnitTests        # xUnit (unidade, modelo EF, HTTP e Testcontainers)
 mobile/                         # app Expo/React Native (src/app, components, services, theme, assets/brand)
+e2e/                            # Playwright sobre o build web do app contra o Reelix.E2EHost (spec 0023)
 Reelix.sln                      # solução .NET
 artifacts/                      # script de migrations gerado (revisão manual)
-.github/workflows/ci.yml        # CI (backend + mobile)
+.github/workflows/ci.yml        # CI (backend + mobile + e2e)
 .claude/skills/                 # skills carregadas pelo Claude Code
 .claude/agents/                 # agentes próprios (code-reviewer)
 .docs/                          # documentação canônica do projeto

@@ -168,7 +168,7 @@ Abordagem TDD quando fizer sentido: escreva o teste do comportamento antes ou ju
 | Arquitetura .NET          | xUnit + Mono.Cecil                      | `dotnet test backend/Reelix.ArchitectureTests --configuration Release` | `backend/Reelix.ArchitectureTests`           | Existe (26)       |
 | Cobertura .NET            | coverlet + `scripts/coverage-gate.py`   | ver `TESTING.md` §7.6                             | `coverage.runsettings`                       | Existe (piso 97%) |
 | Unitário/componente mobile | Jest (`jest-expo`) + RNTL               | `npm test` / `npm run test:coverage` (em `mobile/`) | `mobile/src/**/*.test.ts(x)`; telas em `src/__tests__/screens/` | Existe (88, piso 27%) |
-| E2E                       | Playwright sobre o Expo web             | `npm run test:e2e`                                | pasta de E2E a definir pela spec             | **Futuro**        |
+| E2E                       | Playwright sobre o build web do Expo + axe | `npm run test:e2e` (em `e2e/`)                 | `e2e/tests/*.spec.ts`; suporte em `e2e/support/` | Existe (21)       |
 
 Regras:
 

@@ -1,12 +1,12 @@
 # TESTING.md — Como os testes funcionam e como a arquitetura é exercitada
 
 > **Público:** quem avalia a estratégia de testes e quem vai escrever testes novos.
-> **Verificado contra o código em:** 2026-11-29, spec `0021` (`backend/Reelix.UnitTests/`, `backend/Reelix.ArchitectureTests/`, `backend/Reelix.TestSupport/`, `backend/Reelix.E2EHost/`, `coverage.runsettings`, `scripts/coverage-gate.py`, `.github/workflows/ci.yml`, `mobile/package.json`).
+> **Verificado contra o código em:** 2026-11-29, specs `0021` a `0023` (`e2e/`, `backend/Reelix.UnitTests/`, `backend/Reelix.ArchitectureTests/`, `backend/Reelix.TestSupport/`, `backend/Reelix.E2EHost/`, `coverage.runsettings`, `scripts/coverage-gate.py`, `.github/workflows/ci.yml`, `mobile/package.json`).
 > **Leitura relacionada:** `QA.md` (gates, baseline e registro de cada verificação), `ARCHITECTURE.md` §3.2 (stack-alvo de testes), `../.specs/0001-authentication.md` (variáveis e Supabase), `../.specs/0003-catalog.md` (provedores de catálogo).
 
-`QA.md` diz **o que rodar** e **o que já foi verificado**. Este documento mostra **como** os testes funcionam: que peças da arquitetura cada camada usa de verdade e quais substitui, como o ambiente é montado, que convenções seguir e o que ainda não existe (mobile e o E2E em si), com a estratégia-alvo para cada lacuna.
+`QA.md` diz **o que rodar** e **o que já foi verificado**. Este documento mostra **como** os testes funcionam: que peças da arquitetura cada camada usa de verdade e quais substitui, como o ambiente é montado, que convenções seguir e o que ainda não existe, com a estratégia-alvo para cada lacuna.
 
-**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 873 testes em 2026-11-29: 26 de arquitetura, 678 de unidade que rodam sem Docker e 169 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,24%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (88 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). O host de E2E (`Reelix.E2EHost`) existe; a suíte Playwright é da spec `0023`.
+**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 873 testes em 2026-11-29: 26 de arquitetura, 678 de unidade que rodam sem Docker e 169 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,24%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (88 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). No topo, Playwright sobre o build web do app contra a API real e um PostgreSQL em contêiner (`e2e/`, 21 testes: jornadas, erro, isolamento, login simulado e axe em 10 telas; spec `0023`).
 
 ## 1. O princípio: quanto mais alto o teste, mais componentes reais
 
@@ -36,7 +36,7 @@ Os testes vivem em dois projetos xUnit, mais duas bibliotecas de apoio (spec `00
 | `backend/Reelix.UnitTests` | Domínio, casos de uso, adaptadores, modelo EF, HTTP in-memory e HTTP + Postgres. Os testes que sobem contêiner têm `[Trait("Category", "Integration")]` | Só os `Integration` |
 | `backend/Reelix.ArchitectureTests` | Regras de camada e de forma sobre os 4 assemblies de produção (Mono.Cecil, ADR `0020`) | Não |
 | `backend/Reelix.TestSupport` (biblioteca, sem xUnit) | `TestJwt`: tokens RSA ou HS256 e a configuração do `JwtBearerOptions` que confia só neles | — |
-| `backend/Reelix.E2EHost` (executável) | A API real para o E2E da `0023`: banco em contêiner, JWT HS256, catálogo determinístico (§7.4) | Sim |
+| `backend/Reelix.E2EHost` (executável) | A API real para o E2E (`e2e/`): banco em contêiner, JWT HS256, catálogo determinístico (§7.4) | Sim |
 
 ### 1.1 Quem é real e quem é substituído, por camada
 
@@ -176,7 +176,7 @@ Para concorrência, `ConcurrentMovieTrackingMarks_KeepOneRecordPerAccountAndTitl
 | Lacuna | Evidência | Impacto |
 | --- | --- | --- |
 | ~~Sem testes mobile~~ | **Resolvido (`0022`):** Jest + jest-expo + RNTL, 88 testes, piso de cobertura no CI (§7.3) | — |
-| **Sem E2E** | Nenhum Playwright/Detox/Maestro no repositório. O backend para ele existe desde a `0021` (`Reelix.E2EHost`, §7.4); a suíte é da `0023` | A jornada completa (app + API + banco) só é exercitada à mão |
+| ~~Sem E2E~~ **Resolvido (`0023`):** Playwright sobre o build web (§7.4) | O nativo (deep link, SecureStore, push) segue manual |
 | ~~Sem testes de arquitetura~~ | **Resolvido (`0021`):** `Reelix.ArchitectureTests`, 9 regras, allowlist vazia (§7.5) | — |
 | ~~Cobertura não medida~~ | **Resolvido (`0021`):** 97,24% de linhas sem migrations, piso de 97% no CI (§7.6) | — |
 | ~~Workers sem teste~~ | **Resolvido (`0021`):** `Workers/WorkerLoopTests` com relógio falso | — |
@@ -202,7 +202,7 @@ flowchart TB
 | HTTP + Postgres (backend) | xUnit + Testcontainers | **Existe** | Ampliar rotas e cenários concorrentes |
 | Arquitetura (backend) | xUnit + Mono.Cecil, `Reelix.ArchitectureTests` (ADR `0020`) | **Existe** | §7.5 |
 | Unidade e componente (mobile) | Jest com `jest-expo` + React Native Testing Library; `npm test` | **Existe** (§7.3) | Ampliar: telas de busca, título, Amigos, notificações e perfil |
-| E2E | Playwright sobre o Expo web (script `npm run test:e2e`) | Proposta | Login, onboarding, busca, marcar como assistido, lista, logout |
+| E2E | Playwright sobre o build web do Expo (`e2e/`, `npm run test:e2e`) | **Existe** (`0023`, 21 testes) | Sessão, busca, marcar como assistido, coleções, perfil e privacidade, saída, erro e isolamento, login simulado, axe |
 | Cobertura | `coverlet.collector` + `scripts/coverage-gate.py` (backend); `coverageThreshold` do Jest (mobile) | **Existe** (backend 97%; mobile 27/27/21/20, §7.3) | Subir os pisos com a medição |
 
 ### 7.3 Mobile: Jest + jest-expo + React Native Testing Library (spec `0022`)
@@ -225,7 +225,7 @@ flowchart TB
 | `fake-fetch.ts` | `onRequest(método, caminho, resposta)` registra a resposta de uma rota (caminho com query string; várias respostas são usadas em ordem); `sentRequests()` mostra o que o app enviou (método, URL, cabeçalhos, corpo); `failNetwork()` simula falta de rede. **Rota não registrada reprova o teste** no `afterEach`, então nenhuma chamada passa despercebida nem sai da máquina. Sem MSW (premissa da spec): o app usa o `fetch` global |
 | `supabase-mock.ts` | `signInTestUser()`, `clearTestSession()` e os métodos de `supabase.auth` como `jest.fn` (ex.: `supabase.auth.signUp.mockResolvedValueOnce(...)`) |
 | `render.tsx` | `renderWithProviders` e `renderHookWithProviders`: `QueryClient` novo por teste (sem retry, sem timers de GC), `ToastProvider` e `AuthProvider` reais; começa com sessão (`signedIn: false` para telas de entrada) |
-| `router-mock.tsx` | `mockRouter` (spy de `push`/`replace`/`back`), `setSearchParams` para parâmetros de rota; `Link` vira um link pressionável e `Redirect` registra `replace`. Navegação real fica para o E2E (`0023`) |
+| `router-mock.tsx` | `mockRouter` (spy de `push`/`replace`/`back`), `setSearchParams` para parâmetros de rota; `Link` vira um link pressionável e `Redirect` registra `replace`. Navegação real fica para o E2E (§7.4) |
 | `toast.ts` | `errorToastText()`/`queryErrorToast()`: o toast de erro é uma `View` com papel `alert` (não "acessível" para não engolir o botão "Fechar aviso"), então o teste sobe do título até o contêiner com esse papel |
 
 **Convenções:**
@@ -240,49 +240,71 @@ flowchart TB
 
 **Cobertura:** linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29). O piso do `coverageThreshold` é a medição arredondada para baixo (27/27/21/20) e reprova o `npm run test:coverage`; suba-o quando a cobertura subir. Meta (não piso) de 80% de linhas em `src/services`, `src/lib`, hooks e `components/ui`: `lib` está em 88,8%; os outros grupos ainda estão abaixo.
 
-### 7.4 E2E: Playwright sobre o Expo web (host pronto na `0021`; suíte na `0023`)
+### 7.4 E2E: Playwright sobre o Expo web (spec `0023`)
 
-**Host de E2E (spec `0021`, existe):** `dotnet run --project backend/Reelix.E2EHost --urls http://127.0.0.1:5135` (Docker ativo) sobe um PostgreSQL 17 novo em contêiner, aplica as migrations e serve o `Program` real em `Development` até Ctrl+C/SIGTERM, quando remove o contêiner. Ele:
+**O que é:** a pasta `e2e/` (pacote npm próprio, fora do app) roda `@playwright/test` 1.63.0 com Chromium contra a pilha inteira: o app no **build web de produção** e a API real no `backend/Reelix.E2EHost` (PostgreSQL 17 novo em contêiner, JWT HS256, catálogo do stub). Nada sai da máquina: nem Supabase nem TMDB. ADR `0022`.
 
-- aceita JWT HS256 assinado com `Supabase__JwtSecret` (emissor `{Supabase__Url}/auth/v1`; ambos por variável de ambiente, com padrões locais `http://127.0.0.1:54321` e um segredo só de teste) sem baixar metadados do Supabase;
-- troca o catálogo por um stub determinístico (`StubCatalog`): busca com `e2e` devolve os filmes `900001` ("Farol de Areia") e `900002` ("Órbita Lenta") e a série `900101` ("Cidade Submersa", temporada 1 com os episódios `9001011` e `9001012`), todos do provedor `tmdb`, sem pôster; gêneros, detalhe, temporada e descoberta (popular e próximas devolvem os títulos do tipo) também vêm do stub;
-- mantém push e OpenAI desligados (nenhuma requisição sai da máquina), libera CORS para `http://localhost:8081` (`E2E__AllowedOrigin` muda) e responde `GET /e2e/ready` com 200 quando está pronto;
-- recusa servir se a API não estiver usando o banco do contêiner.
+```bash
+cd e2e
+npm ci
+npm run install:browsers   # uma vez: Chromium e dependências do sistema
+dotnet dev-certs https     # uma vez: certificado HTTPS de desenvolvimento do .NET
+npm run test:e2e           # sobe API + banco + web, roda a suíte e derruba tudo
+npm run test:e2e:report    # abre o relatório HTML (capturas do axe e traces de falha)
+```
 
-Isso resolve os riscos 1, 2, 3 e 6 da tabela abaixo; os demais continuam para a `0023`.
-
-**Por que web:** `react-native-web ~0.21.4` e o script `npm run web` existem, `accessibilityLabel`/`accessibilityRole` viram `aria-label`/`role` e permitem seletores semânticos do Playwright. Limite: **não prova nada do nativo** (deep link, SecureStore, push, TalkBack), que continuam no checklist manual (`QA.md` §5).
-
-**Estratégia de autenticação sugerida (hipótese, ainda não montada nem testada):**
+Exige Docker ativo, .NET 10 e Node 22, e `npm ci` já feito em `mobile/`. Local, `retries` é 0 e os servidores já no ar são reutilizados; no CI (`CI=1`), `retries` 1 e 2 workers.
 
 ```mermaid
 flowchart LR
-  PW["Playwright"] -->|"localStorage['reelix-auth-session'] = sessão com JWT HS256"| WEB["Expo web (porta 8081 ou 8087)"]
-  WEB -->|"Authorization: Bearer"| API["Reelix.Api real<br/>(Development, porta 5035)"]
-  API --> PGC[("PostgreSQL 17<br/>Testcontainers / Docker")]
-  API -. "catálogo" .-> STUB["stub (a definir)"]
+  PW["Playwright (e2e/)"] -->|"localStorage['reelix-auth-session'] = sessão com JWT HS256"| WEB["build web de produção<br/>expo export + expo serve :8087"]
+  PW -->|"page.route: **/auth/v1/**"| SB["Supabase simulado<br/>(no navegador)"]
+  WEB -->|"Authorization: Bearer"| API["Reelix.E2EHost<br/>https://localhost:5135"]
+  API --> PGC[("PostgreSQL 17<br/>Testcontainers")]
+  API -. "catálogo" .-> STUB["StubCatalog<br/>900001, 900002, 900101"]
 ```
 
-1. **Banco:** contêiner `postgres:17-alpine` descartável, criado no `globalSetup` do Playwright (Testcontainers para Node ou `docker run`). Como `Program.cs` **não executa migration**, o `globalSetup` precisa aplicar o schema: `dotnet tool run dotnet-ef database update` com `ConnectionStrings__Reelix` apontando para o contêiner, ou o script idempotente (`dotnet-ef migrations script --idempotent`, o mesmo gerado pela CI) via `psql`.
-2. **API:** `dotnet run --project backend/Reelix.Api/Reelix.Api.csproj --launch-profile http` (Development) com variáveis `ConnectionStrings__Reelix` (contêiner), `Supabase__Url`, `Supabase__JwtSecret` (segredo aleatório de teste, gerado a cada execução, **nunca** o segredo real) e `Cors__AllowedOrigins__0` com a origem do Expo web (o `appsettings.Development.json` já libera `localhost`/`127.0.0.1` nas portas 8081 e 8087).
-3. **Token:** o teste assina um JWT HS256 com o mesmo `Supabase__JwtSecret` (`iss = {Supabase__Url}/auth/v1`, `aud = authenticated`, `sub` = GUID de teste).
-4. **Sessão no app:** antes de abrir a página, `page.addInitScript` grava no `localStorage` a chave `reelix-auth-session` (valor de `storageKey` em `src/services/supabase.ts`; no web o armazenamento é `localStorage`) com o objeto de sessão do supabase-js (`access_token`, `refresh_token`, `expires_at`, `token_type`, `user`). O fluxo de login pela tela fica num teste separado, contra um Supabase de desenvolvimento.
-5. **Catálogo:** determinismo exige um stub de TMDB/OMDb (ver riscos).
+**Como sobe (`e2e/playwright.config.ts`, `webServer`):**
 
-**Riscos e pontos a validar antes de adotar** (descobertos na leitura do código, não testados):
+1. **API:** `dotnet run --project backend/Reelix.E2EHost -- --urls https://localhost:5135` com `Supabase__Url` e `Supabase__JwtSecret` (segredo aleatório por execução, gerado em `support/env.ts`, nunca o real) e `E2E__AllowedOrigin=http://localhost:8087`; pronta quando `GET /e2e/ready` responde 200. HTTPS porque o build de produção do app só aceita API HTTPS (`src/services/api-url.ts`); o certificado é o de desenvolvimento do .NET e o navegador e as requisições dos testes o aceitam (`ignoreHTTPSErrors`) sem confiar nele no sistema.
+2. **Web:** em `mobile/`, `npx expo export -p web --output-dir ../e2e/.web-build` com as `EXPO_PUBLIC_*` do E2E (`EXPO_NO_DOTENV=1`, então o `mobile/.env` não entra) e `npx expo serve ../e2e/.web-build --port 8087`. Por que não o Metro de desenvolvimento: ele cresce ~200 MB por carregamento de página e ficou sem memória depois de algumas dezenas de páginas; e o export `--dev` dá o mesmo nome a todos os chunks de rota (os dois `_layout` se sobrescrevem e o app quebra com "Requiring unknown module"). O build de produção é o que vai ao ar, não precisa de aquecimento e sobe em ~1 min.
 
-| # | Ponto | Por quê |
+**Sessão e Supabase:** cada teste ganha uma conta nova (fixture `user`: `sub` aleatório, onboarding concluído por `POST /api/v1/onboarding/complete`). `openAs(path)` grava a sessão do supabase-js em `localStorage['reelix-auth-session']` uma vez por aba (um recarregamento depois de sair vê o que o app deixou) e abre a rota. A fixture automática `authCalls` intercepta `**/auth/v1/**`: só o `POST /auth/v1/logout` é aceito (204); qualquer outra chamada (refresh, `getUser`) responde 500 e reprova o teste. O login pela tela (`sign-in.spec.ts`) responde `/auth/v1/token` no próprio teste.
+
+**Jornadas (`e2e/tests/`):**
+
+| Arquivo | Requisito | O que prova |
 | --- | --- | --- |
-| 1 | **Resolvido pelo `Reelix.E2EHost` (`0021`).** **`Authority` é sempre definida** (`Program.cs`, `options.Authority = issuer`) | Mesmo com `Supabase__JwtSecret`, o handler tenta baixar metadados OIDC de `{Supabase__Url}/auth/v1/.well-known/openid-configuration`. Os testes xUnit evitam isso zerando `Authority`/`ConfigurationManager` via `PostConfigure`. No E2E é preciso ou um `Supabase__Url` alcançável (projeto de desenvolvimento) ou um servidor local mínimo que responda o documento de metadados (em Development, `Supabase__Url` pode ser `http://` e `RequireHttpsMetadata` é falso) |
-| 2 | **Resolvido pelo `Reelix.E2EHost` (`0021`).** **Endereços de TMDB/OMDb são fixos em código** (`DependencyInjection.cs`) | Não dá para apontar o catálogo para um stub só com variável de ambiente. Alternativas: (a) expor a base URL por configuração (mudança de código); (b) um host de teste dedicado em .NET que reutilize os fakes do xUnit e `PostConfigure<JwtBearerOptions>` (resolve também o risco 1); (c) usar TMDB real com token de desenvolvimento (não determinístico, depende de rede e cota) |
-| 3 | **Resolvido pelo `Reelix.E2EHost` (`0021`).** **User Secrets do desenvolvedor vazam para a API de E2E** | Em Development a API lê os User Secrets (inclui credenciais TMDB/OMDb e a connection string do Supabase). Variáveis de ambiente prevalecem, mas o E2E deve **sempre** definir `ConnectionStrings__Reelix` e conferir que o host não é o do Supabase antes de rodar (a semeadura será por SQL) |
-| 4 | **`app.json` tem `web.output: "server"`** | Confirmar se `expo start --web` em dev e o modo escolhido para o CI (`expo export -p web` + servidor estático/`expo serve`) funcionam com renderização no servidor e `localStorage` ausente nela |
-| 5 | **Sessão injetada vs. refresh** | `supabase-js` tem `autoRefreshToken: true`; se `expires_at` estiver vencido ou o formato divergir, tentará falar com `EXPO_PUBLIC_SUPABASE_URL`. O `signOut({ scope: 'local' })` também pode chamar o servidor. Validar com `EXPO_PUBLIC_SUPABASE_URL` apontando para o mesmo servidor de metadados/stub |
-| 6 | **Resolvido pelo `Reelix.E2EHost` (`0021`).** **Workers rodam junto com a API** | `CommentModerationWorker`, `SocialNotificationWorker` e `NotificationDeliveryWorker` sobem no `Program`; push e OpenAI estão desativados por padrão, mas o E2E não deve habilitá-los |
-| 7 | **Resolvido (`0020`).** `Alert.alert` no web | O app não usa mais `Alert.alert`: toda confirmação é `ConfirmDialog`, que funciona no web |
-| 8 | **Portas e CORS** | O `webServer` do Playwright deve usar 8081 ou 8087 (ou definir `Cors__AllowedOrigins__N`); a 5035 já é a da API local do desenvolvedor, então o E2E deve usar porta própria (`--urls`) e `EXPO_PUBLIC_API_URL` correspondente |
+| `session.spec.ts` | R3 | Home autenticada sem chamar o Supabase; token com outro segredo → API 401 e o app volta à entrada |
+| `tracking.spec.ts` | R5 | Busca `e2e` (filmes e séries), marca "Farol de Areia" como assistido e o vê no histórico |
+| `collections.spec.ts` | R6 | Favorito, Quero assistir e lista nova; remover desfaz, com confirmação |
+| `profile.spec.ts` | R7, R8 | Perfil visível aparece para outra conta e some ao ocultar; sair apaga a sessão e protege `/home` |
+| `errors.spec.ts` | R9 | API fora do ar (`page.route` abortando `**/api/v1/**`): erro na Home, toast e "Tentar novamente" que recarrega; outra conta vê histórico, favoritos, Quero assistir e listas vazios |
+| `sign-in.spec.ts` | R11 | Login pela tela com Supabase simulado; credencial recusada (400) mostra o toast e fica na entrada |
+| `accessibility.spec.ts` | R10 | axe (`@axe-core/playwright` 4.14.0) em 10 telas: 0 violação serious/critical fora de `support/axe-exceptions.ts`; exceção que não acontece mais reprova; a captura de cada tela vai para o relatório |
 
-**Isolamento sugerido:** o E2E sobe API e banco **novos** a cada execução (nunca reutilizar a API de desenvolvimento), limpa tudo derrubando o contêiner e semeia por SQL o mínimo (conta, referência de catálogo). Nada de rodar contra o Supabase compartilhado.
+**Achados registrados, sem mudar o app** (a spec proíbe mudar o app para o teste passar; ver `QA.md` §6, dívidas 18 a 20):
+
+- Login no web leva a `/(tabs)` ("Unmatched Route") em vez da Home; o teste de login de sucesso está marcado com `test.fail` até a correção.
+- Checkbox e switch no web não expõem `aria-checked`: o estado só aparece no rótulo ("Adicionar aos favoritos" → "Remover dos favoritos"), e é por ele que os testes verificam.
+- O axe acha `document-title` em todas as telas e `aria-required-attr`, `label`, `nested-interactive` e `label-content-name-mismatch` em algumas; todas estão na lista nomeada, com motivo e dono. Os esqueletos de carregamento também violam `aria-prohibited-attr`; o teste espera o carregamento terminar (nenhum rótulo "Carregando…"/"Preparando…") para medir sempre a tela pronta.
+
+**Estabilidade (R12):** esperas só por asserção com auto-espera (`grep -rn "waitForTimeout" e2e --include=*.ts` não acha nada); `trace`, `video` e captura retidos só em falha; viewport 390×844, `pt-BR`, `America/Sao_Paulo`, movimento reduzido. Medição: 20 execuções seguidas da suíte (`--repeat-each=20`, 2 workers, `retries` 0) em 2026-11-29: **420 de 420** aprovados, 0 instável, 9,8 min. A primeira medição achou uma corrida no próprio teste do axe (ele às vezes media os esqueletos de carregamento); desde então cada tela espera um sinal de pronta antes do axe.
+
+**Riscos da hipótese anterior, resolvidos:**
+
+| # | Ponto | Como ficou |
+| --- | --- | --- |
+| 1 | `Authority` sempre definida | `Reelix.E2EHost` (`0021`) valida HS256 sem `Authority` |
+| 2 | Endereços de TMDB/OMDb fixos | `StubCatalog` no host (`0021`) |
+| 3 | User Secrets do desenvolvedor | O host recusa servir fora do banco do contêiner (`0021`) |
+| 4 | `web.output: "server"` | Funciona com `expo export` + `expo serve`; a renderização no servidor não toca o `localStorage` (a sessão é lida no navegador) |
+| 5 | Sessão injetada vs. refresh | `expires_at` um dia à frente e `user` preenchido: o supabase-js não renova nem consulta o usuário (provado por `authCalls` vazio); o logout local chama `/auth/v1/logout`, respondido no navegador |
+| 6 | Workers junto com a API | Desligados no host (`0021`) |
+| 7 | `Alert.alert` no web | `ConfirmDialog` (`0020`) |
+| 8 | Portas e CORS | API 5135 (nunca a 5035 do desenvolvedor), web 8087, `E2E__AllowedOrigin` |
+
+**Limite:** o web não prova nada do nativo (deep link, SecureStore, push, TalkBack); isso segue no checklist manual (`QA.md` §5).
 
 ### 7.5 Testes de arquitetura (spec `0021`)
 
@@ -320,7 +342,8 @@ Medição de 2026-11-29: **97,24%** (Api 96,5%, Application 99,4%, Domain 95,3%,
 | Local (antes de integrar) | `dotnet restore`, `dotnet build`, `dotnet test` (backend; sem Docker: `--filter "Category!=Integration"`) e `npm run lint`, `npx tsc --noEmit`, `npm audit --audit-level=high` (mobile); a ordem e os critérios estão em `QA.md` §3 |
 | **CI no GitHub** (`.github/workflows/ci.yml`; `pull_request`, `push`, `workflow_dispatch`) — job `backend` | Gitleaks (histórico completo); `dotnet restore` com NU1903/NU1904 como erro; `dotnet build`; **testes de arquitetura primeiro** (falha rápida); testes de unidade (`Category!=Integration`) e de integração (`Category=Integration`, Testcontainers), ambos com cobertura; **piso de cobertura** (`scripts/coverage-gate.py --min 97`, resumo no job); TRX, Cobertura e resumo como artefato de 7 dias; script idempotente de migrations (artefato de 14 dias); `dotnet package list --vulnerable` (informativo) |
 | CI — job `mobile` (Node 22) | `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage -- --ci` (com piso; `coverage/` como artefato de 7 dias), `npm audit --audit-level=high` |
-| Proteção de `main` | PR obrigatório e checks `backend` e `mobile` verdes, com branch atualizada (registro da fotografia de 2026-11-04, atualizada até 2026-11-05; ver `QA.md` §1.2) |
-| **Ainda inexistente** | E2E (`0023`), teste de contrato OpenAPI |
+| CI — job `e2e` (.NET 10 e Node 22, `timeout-minutes` 20) | `dotnet dev-certs https`, build do `Reelix.E2EHost`, `npm ci` em `mobile/` e `e2e/`, Chromium com cache de `~/.cache/ms-playwright` por versão do Playwright, `npm run test:e2e` (2 workers, 1 retry); `playwright-report/` e `test-results/` como artefato de 7 dias, mesmo na falha |
+| Proteção de `main` | PR obrigatório e checks `backend` e `mobile` verdes (incluir o `e2e` nas regras de proteção é decisão do dono do repositório), com branch atualizada (registro da fotografia de 2026-11-04, atualizada até 2026-11-05; ver `QA.md` §1.2) |
+| **Ainda inexistente** | Teste de contrato OpenAPI; E2E nativo |
 
 O runner `ubuntu-latest` tem Docker, então os testes de integração rodam no job `backend`. O aviso `NU1900` visto localmente vem de um feed privado na configuração NuGet da máquina e não afeta o CI, que restaura só de `nuget.org`.
