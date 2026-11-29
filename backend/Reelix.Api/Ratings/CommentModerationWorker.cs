@@ -5,7 +5,8 @@ namespace Reelix.Api.Ratings;
 public sealed class CommentModerationWorker(
     IServiceScopeFactory scopeFactory,
     ICommentModerationConfiguration configuration,
-    ILogger<CommentModerationWorker> logger) : BackgroundService
+    ILogger<CommentModerationWorker> logger,
+    TimeProvider clock) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -35,8 +36,7 @@ public sealed class CommentModerationWorker(
             await Task.Delay(
                 configuration.IsEnabled
                     ? TimeSpan.FromSeconds(30)
-                    : TimeSpan.FromMinutes(1),
-                stoppingToken);
+                    : TimeSpan.FromMinutes(1), clock, stoppingToken);
         }
     }
 }

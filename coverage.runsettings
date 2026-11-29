@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Line coverage of the backend (spec 0021, R10): production assemblies only, without EF
+     migrations and compiler-generated OpenAPI code. Used by the CI with the XPlat Code Coverage
+     collector; see .docs/TESTING.md for the command. -->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Include>[Reelix.Api]*,[Reelix.Application]*,[Reelix.Domain]*,[Reelix.Infrastructure]*</Include>
+          <Exclude>[Reelix.Infrastructure]Reelix.Infrastructure.Persistence.Migrations.*,[Reelix.Api]Microsoft.AspNetCore.OpenApi.Generated.*,[Reelix.Api]System.Runtime.CompilerServices.*</Exclude>
+          <ExcludeByFile>**/Migrations/*.cs</ExcludeByFile>
+          <ExcludeByAttribute>GeneratedCodeAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
