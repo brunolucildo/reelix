@@ -1,3 +1,8 @@
+/**
+ * Single source of design tokens for the app. `assets/brand/docs/design-tokens.json` is generated
+ * from this file (`npm run tokens:sync`) and `npm run tokens:check` fails when they diverge or when a
+ * required color pair falls below WCAG AA. Never hard-code a color, size or duration outside `src/theme`.
+ */
 export const colors = {
   brand: '#FF2D55',
   brandSecondary: '#FF6688',
@@ -7,13 +12,19 @@ export const colors = {
   surface: '#1A1A1E',
   surfaceElevated: '#2A2A2E',
   border: '#2A2A2E',
+  borderStrong: '#707078',
   textPrimary: '#FFFFFF',
   textSecondary: '#B8B8BD',
-  error: '#FF6688',
+  onBrand: '#080B0F',
+  neutral: '#E5E7EB',
+  error: '#FF7A59',
   success: '#9ADDAA',
   warning: '#FBBF24',
   info: '#38BDF8',
   white: '#FFFFFF',
+  shadow: '#000000',
+  overlayScrim: '#080B0FB8',
+  notificationLight: '#27D17F',
 } as const;
 
 export const spacing = {
@@ -34,6 +45,28 @@ export const typography = {
   eyebrow: 11,
 } as const;
 
+/** Line height per `typography` role. */
+export const lineHeights = {
+  display: 40,
+  title: 36,
+  section: 24,
+  body: 22,
+  bodySmall: 20,
+  caption: 18,
+  eyebrow: 16,
+} as const;
+
+export const letterSpacings = {
+  tight: -0.8,
+  normal: 0,
+  wide: 1,
+} as const;
+
+/** Upper bound for the system font scale on controls and headings; body text scales freely. */
+export const textScale = {
+  maxFontSizeMultiplier: 1.5,
+} as const;
+
 export const radii = {
   extraSmall: 4,
   small: 8,
@@ -42,15 +75,105 @@ export const radii = {
   pill: 999,
 } as const;
 
+export const borderWidths = {
+  thin: 1,
+  thick: 2,
+} as const;
+
+/** Opacity of a whole control in a given state. */
+export const opacities = {
+  pressed: 0.75,
+  disabled: 0.55,
+  muted: 0.35,
+} as const;
+
+export const elevation = {
+  raised: {
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.24,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
+  },
+  overlay: {
+    shadowColor: colors.shadow,
+    shadowOpacity: 0.4,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 12,
+  },
+} as const;
+
+export const zIndices = {
+  base: 0,
+  raised: 1,
+  overlay: 2,
+  toast: 1000,
+} as const;
+
+export const motion = {
+  duration: {
+    fast: 150,
+    base: 180,
+    exit: 200,
+    entrance: 220,
+    /** One half-cycle of the `Skeleton` pulse. */
+    pulse: 900,
+  },
+  /** Cubic-bezier control points; `standard` is the ease-in-out curve the app already used. */
+  easing: {
+    standard: [0.42, 0, 0.58, 1],
+  },
+} as const;
+
+export const focusRing = {
+  color: colors.brandSecondary,
+  width: 2,
+} as const;
+
 export const dimensions = {
+  minimumTouchTarget: 44,
+  comfortableTouchTarget: 48,
+  controlHeight: 54,
+  compactControlHeight: 44,
+  textAreaMinHeight: 104,
+  toggleRowMinHeight: 72,
+  statCardMinHeight: 92,
+  inlineActionMinWidth: 76,
   posterWidth: 120,
   posterHeight: 180,
-  minimumTouchTarget: 44,
-  drawerWidth: 320,
+  rowPosterWidth: 64,
+  rowPosterHeight: 96,
+  thumbnailPosterWidth: 52,
+  thumbnailPosterHeight: 76,
   avatarSize: 56,
+  drawerWidth: 320,
   logoWidth: 120,
   logoHeight: 36,
+  heroLogoMaxWidth: 280,
+  heroLogoHeight: 88,
+  attributionLogoWidth: 150,
+  attributionLogoHeight: 38,
+  formMaxWidth: 440,
+  toastMaxWidth: 480,
+  contentMaxWidth: 620,
+  dialogMaxWidth: 640,
+  illustrationWidth: 200,
+  illustrationHeight: 150,
+  badgeSize: 18,
+  checkboxSize: 22,
+  dotSize: 8,
+  accentBarWidth: 40,
+  accentBarHeight: 4,
+  progressBarHeight: 6,
+  indicatorWidth: 4,
   iconSize: 24,
+} as const;
+
+export const iconSizes = {
+  small: 16,
+  medium: 24,
+  large: 32,
 } as const;
 
 export const fontFamily = {

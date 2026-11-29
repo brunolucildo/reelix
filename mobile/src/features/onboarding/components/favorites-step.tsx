@@ -1,15 +1,16 @@
-import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 import { onboardingStyles as shared } from '@/features/onboarding/components/onboarding-styles';
 import { TitleResult } from '@/features/onboarding/components/title-result';
 import { MAX_FAVORITES } from '@/features/onboarding/schemas';
 import type { OnboardingFlowState } from '@/features/onboarding/hooks/use-onboarding-flow';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, spacing } from '@/theme/tokens';
 
 /** Steps "favoriteMovies" and "favoriteSeries": search the catalog and pick up to 10 titles (optional). */
 export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
-  const [focused, setFocused] = useState(false);
   const { favoriteType, search, searchText, submittedSearch, favoriteIds, isBusy } = flow;
   const canSearch = searchText.trim().length >= 2 && !search.isFetching;
 
@@ -21,31 +22,18 @@ export function FavoritesStep({ flow }: { flow: OnboardingFlowState }) {
       </Text>
       <Text style={shared.secondaryText}>Escolha até {MAX_FAVORITES}. Esta etapa é opcional.</Text>
       <View style={styles.searchRow}>
-        <TextInput
-          accessibilityLabel={`Buscar ${favoriteType === 'movie' ? 'filmes' : 'séries'}`}
+        <Input
+          hideLabel
+          label={`Buscar ${favoriteType === 'movie' ? 'filmes' : 'séries'}`}
           autoCapitalize="sentences"
-          onBlur={() => setFocused(false)}
           onChangeText={flow.setSearchText}
-          onFocus={() => setFocused(true)}
           onSubmitEditing={flow.submitSearch}
           placeholder="Buscar no catálogo"
-          placeholderTextColor={colors.textSecondary}
           returnKeyType="search"
-          style={[styles.searchInput, focused ? styles.searchInputFocused : null]}
+          style={styles.searchInput}
           value={searchText}
         />
-        <Pressable
-          accessibilityRole="button"
-          disabled={!canSearch}
-          onPress={flow.submitSearch}
-          style={({ pressed }) => [
-            styles.searchButton,
-            !canSearch ? styles.disabled : null,
-            pressed && canSearch ? shared.pressed : null,
-          ]}
-        >
-          <Text style={styles.searchButtonLabel}>Buscar</Text>
-        </Pressable>
+        <Button label="Buscar" fullWidth={false} disabled={!canSearch} onPress={flow.submitSearch} />
       </View>
       {search.isFetching ? (
         <View accessibilityLiveRegion="polite" style={styles.loadingRow}>
@@ -93,35 +81,6 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    minHeight: 52,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  searchInputFocused: {
-    borderColor: colors.brandSecondary,
-  },
-  searchButton: {
-    minHeight: 52,
-    minWidth: 84,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.small,
-    paddingHorizontal: 12,
-    backgroundColor: colors.brand,
-  },
-  disabled: {
-    opacity: 0.5,
-  },
-  searchButtonLabel: {
-    color: colors.white,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
   },
   loadingRow: {
     flexDirection: 'row',

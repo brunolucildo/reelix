@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   title: CatalogTitle;
@@ -41,25 +41,25 @@ export function TitleResult({ title, selected, onPress }: Props) {
 
 const styles = StyleSheet.create({
   row: {
-    minHeight: 96,
+    minHeight: dimensions.rowPosterHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.small,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.small,
-    padding: 8,
+    padding: spacing.small,
     backgroundColor: colors.surface,
   },
   rowSelected: {
     borderColor: colors.brand,
   },
   pressed: {
-    opacity: 0.78,
+    opacity: opacities.pressed,
   },
   poster: {
-    width: 52,
-    height: 76,
+    width: dimensions.thumbnailPosterWidth,
+    height: dimensions.thumbnailPosterHeight,
     borderRadius: radii.extraSmall,
     backgroundColor: colors.surfaceElevated,
   },

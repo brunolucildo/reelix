@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 
 import { AuthInput } from '@/features/auth/components/auth-input';
 import { FormMessage } from '@/features/auth/components/form-message';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { useToast } from '@/providers/toast-provider';
 import { resetPasswordSchema, type ResetPasswordValues } from '@/features/auth/schemas';
 import { getAuthFailureMessage } from '@/services/auth-errors';
@@ -41,16 +41,16 @@ export function ResetPasswordForm({ completed, onCompleted }: ResetPasswordFormP
     return (
       <View style={{ gap: spacing.medium }}>
         <FormMessage message="Senha alterada com sucesso." tone="success" />
-        <PrimaryButton label="Continuar" onPress={() => router.replace('/home')} />
+        <Button label="Continuar" onPress={() => router.replace('/home')} />
       </View>
     );
   }
 
   return (
     <View style={{ gap: spacing.medium }}>
-      <AuthInput control={form.control} label="Nova senha (mínimo 8 caracteres)" name="password" placeholder="Nova senha" autoComplete="new-password" secureTextEntry />
-      <AuthInput control={form.control} label="Confirme a nova senha" name="confirmPassword" placeholder="Repita a nova senha" autoComplete="new-password" secureTextEntry returnKeyType="done" />
-      <PrimaryButton label="Atualizar senha" loading={form.formState.isSubmitting} onPress={() => void submit()} />
+      <AuthInput control={form.control} label="Nova senha (mínimo 8 caracteres)" name="password" placeholder="Nova senha" autoComplete="new-password" autoCapitalize="none" textContentType="newPassword" secureTextEntry />
+      <AuthInput control={form.control} label="Confirme a nova senha" name="confirmPassword" placeholder="Repita a nova senha" autoComplete="new-password" autoCapitalize="none" textContentType="newPassword" secureTextEntry returnKeyType="done" />
+      <Button label="Atualizar senha" loading={form.formState.isSubmitting} onPress={() => void submit()} />
     </View>
   );
 }

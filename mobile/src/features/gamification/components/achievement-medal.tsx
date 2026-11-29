@@ -8,6 +8,7 @@ import FriendMedal from '@/assets/brand/badges/friend.svg';
 import LegendMedal from '@/assets/brand/badges/legend.svg';
 import MarathonMedal from '@/assets/brand/badges/marathon.svg';
 import SeriesFanMedal from '@/assets/brand/badges/series-fan.svg';
+import { opacities } from '@/theme/tokens';
 
 type Props = {
   code: string;
@@ -62,6 +63,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   locked: {
-    opacity: 0.35,
+    opacity: opacities.muted,
   },
 });

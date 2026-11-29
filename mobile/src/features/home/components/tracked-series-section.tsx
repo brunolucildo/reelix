@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { useContinueWatchingCard } from '@/features/home/hooks/use-continue-watching';
 import { useTrackedSeries } from '@/features/tracking/hooks/use-tracking';
 import type { TrackedSeriesPage } from '@/features/tracking/api/tracking-api';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   onOpenTracking: () => void;
@@ -171,7 +171,7 @@ const styles = StyleSheet.create({
     fontSize: typography.caption,
     fontFamily: fontFamily.medium,
   },
-  pressed: { opacity: 0.76 },
+  pressed: { opacity: opacities.pressed },
   cards: { gap: spacing.medium, paddingEnd: spacing.medium },
   progressTrack: { height: spacing.small, borderRadius: radii.small, backgroundColor: colors.surfaceElevated, overflow: 'hidden' },
   progressFill: { height: '100%', backgroundColor: colors.brand, borderRadius: radii.small },

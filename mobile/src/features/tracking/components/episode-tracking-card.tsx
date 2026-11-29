@@ -8,7 +8,7 @@ import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
 import EyeIcon from '@/assets/brand/navigation-icons/eye.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
 import SeriesIcon from '@/assets/brand/navigation-icons/series.svg';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography, zIndices } from '@/theme/tokens';
 
 type Props = {
   episode: CatalogSeason['episodes'][number];
@@ -93,14 +93,14 @@ const styles = StyleSheet.create({
     width: dimensions.posterWidth * 2,
     gap: spacing.small,
     padding: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.medium,
     backgroundColor: colors.surface,
   },
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.small, backgroundColor: colors.surfaceElevated },
   imageFallback: { alignItems: 'center', justifyContent: 'center' },
-  actions: { flexDirection: 'row', gap: spacing.small, marginTop: 'auto', zIndex: 1 },
+  actions: { flexDirection: 'row', gap: spacing.small, marginTop: 'auto', zIndex: zIndices.raised },
   copy: { gap: spacing.extraSmall },
   title: {
     color: colors.textPrimary,

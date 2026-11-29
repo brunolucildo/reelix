@@ -1,14 +1,14 @@
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BackButton } from '@/components/navigation/back-button';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { AchievementCard } from '@/features/gamification/components/achievement-card';
 import { ActivityHistorySection } from '@/features/gamification/components/activity-history-section';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import { PrivacyRankingSection } from '@/features/gamification/components/privacy-ranking-section';
 import { StatisticsSummary } from '@/features/gamification/components/statistics-summary';
 import { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 export default function GamificationScreen() {
   const {
@@ -29,7 +29,7 @@ export default function GamificationScreen() {
     return (
       <View style={styles.centered}>
         <Text accessibilityRole="header" style={styles.title}>Conquistas e estatísticas</Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void dashboard.refetch()} />
+        <Button label="Tentar novamente" onPress={() => void dashboard.refetch()} />
         <BackButton />
       </View>
     );
@@ -41,7 +41,7 @@ export default function GamificationScreen() {
         <BackButton />
         <Text accessibilityRole="header" style={styles.title}>Conquistas e estatísticas</Text>
         {dashboard.isError ? (
-          <PrimaryButton label="Atualizar conquistas" onPress={() => void dashboard.refetch()} variant="secondary" />
+          <Button label="Atualizar conquistas" onPress={() => void dashboard.refetch()} variant="secondary" />
         ) : null}
         <Text style={shared.body}>
           Progresso calculado a partir dos seus registros de acompanhamento.
@@ -57,7 +57,7 @@ export default function GamificationScreen() {
           {periodStatistics.isPending ? (
             <ActivityIndicator color={colors.brand} />
           ) : periodStatistics.isError ? (
-            <PrimaryButton
+            <Button
               label="Tentar novamente"
               onPress={() => void periodStatistics.refetch()}
               variant="secondary"
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 620,
+    maxWidth: dimensions.contentMaxWidth,
     alignSelf: 'center',
     gap: spacing.large,
   },

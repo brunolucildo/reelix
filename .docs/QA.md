@@ -105,6 +105,7 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 5 | `npm run lint` (em `mobile/`) | `expo lint` (ESLint com `eslint-config-expo` flat) | Zero erro |
 | 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
+| 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 

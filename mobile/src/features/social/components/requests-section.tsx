@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { SocialAvatar } from '@/features/social/components/social-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { SocialMutations } from '@/features/social/hooks/use-social-mutations';
@@ -24,13 +25,17 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
 
   return (
     <>
-      <View style={styles.inlineActions}>
-        {(['incoming', 'outgoing'] as const).map((value) => (
-          <Pressable key={value} accessibilityRole="tab" accessibilityState={{ selected: direction === value }} onPress={() => onDirectionChange(value)} style={[styles.actionButton, direction === value && styles.navigationTabActive]}>
-            <Text style={styles.actionText}>{value === 'incoming' ? 'Recebidas' : 'Enviadas'}</Text>
-          </Pressable>
-        ))}
-      </View>
+      <SegmentedControl
+        appearance="underline"
+        stretch={false}
+        accessibilityLabel="Solicitações recebidas ou enviadas"
+        options={[
+          { value: 'incoming', label: 'Recebidas' },
+          { value: 'outgoing', label: 'Enviadas' },
+        ]}
+        value={direction}
+        onChange={onDirectionChange}
+      />
       {direction === 'incoming' ? (
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Solicitações recebidas</Text>
@@ -61,7 +66,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             </View>
           ))}
           {incoming.hasNextPage ? (
-            <PrimaryButton label="Mais solicitações" loading={incoming.isFetchingNextPage} onPress={() => void incoming.fetchNextPage()} variant="secondary" />
+            <Button label="Mais solicitações" loading={incoming.isFetchingNextPage} onPress={() => void incoming.fetchNextPage()} variant="secondary" />
           ) : null}
         </View>
       ) : (
@@ -84,7 +89,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             </View>
           ))}
           {outgoing.hasNextPage ? (
-            <PrimaryButton label="Mais solicitações" loading={outgoing.isFetchingNextPage} onPress={() => void outgoing.fetchNextPage()} variant="secondary" />
+            <Button label="Mais solicitações" loading={outgoing.isFetchingNextPage} onPress={() => void outgoing.fetchNextPage()} variant="secondary" />
           ) : null}
         </View>
       )}

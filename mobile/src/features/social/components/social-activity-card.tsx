@@ -4,11 +4,11 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import FilmIcon from '@/assets/brand/navigation-icons/films.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { SocialActivityData } from '@/features/social/api/social-api';
 import { useActivityTitle } from '@/features/social/hooks/use-activity-title';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, lineHeights, opacities, radii, spacing, typography } from '@/theme/tokens';
 import { formatActivityTime } from '@/lib/format';
 
 export function SocialActivityCard({ activity, compact = false }: { activity: SocialActivityData; compact?: boolean }) {
@@ -48,20 +48,20 @@ export function SocialActivityCard({ activity, compact = false }: { activity: So
       </View>
     </>}
     </Pressable>
-    {title.isError ? <PrimaryButton label="Tentar novamente" onPress={() => void title.refetch()} variant="quiet" /> : null}
+    {title.isError ? <Button label="Tentar novamente" onPress={() => void title.refetch()} variant="quiet" /> : null}
   </View>;
 }
 
 const styles = StyleSheet.create({
-  activity: { width: '100%', maxWidth: dimensions.drawerWidth * 2, alignSelf: 'center', gap: spacing.medium, paddingVertical: spacing.large, borderBottomWidth: 1, borderBottomColor: colors.border },
+  activity: { width: '100%', maxWidth: dimensions.drawerWidth * 2, alignSelf: 'center', gap: spacing.medium, paddingVertical: spacing.large, borderBottomWidth: borderWidths.thin, borderBottomColor: colors.border },
   authorRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, minHeight: dimensions.minimumTouchTarget },
   copy: { flex: 1, minWidth: 0, gap: spacing.small },
   avatar: { width: dimensions.minimumTouchTarget, height: dimensions.minimumTouchTarget, borderRadius: radii.pill, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
   authorName: { color: colors.textPrimary, fontFamily: fontFamily.bold, fontSize: typography.body },
-  secondaryText: { color: colors.textSecondary, fontSize: typography.bodySmall, lineHeight: typography.bodySmall + spacing.small, fontFamily: fontFamily.regular },
+  secondaryText: { color: colors.textSecondary, fontSize: typography.bodySmall, lineHeight: lineHeights.body, fontFamily: fontFamily.regular },
   action: { color: colors.textPrimary, fontSize: typography.bodySmall, fontFamily: fontFamily.medium },
   publication: { flexDirection: 'row', alignItems: 'center', gap: spacing.medium, minHeight: dimensions.minimumTouchTarget },
-  pressed: { opacity: 0.72 },
+  pressed: { opacity: opacities.pressed },
   poster: { width: dimensions.posterWidth, height: dimensions.posterHeight, borderRadius: radii.small, backgroundColor: colors.surface },
   posterFallback: { alignItems: 'center', justifyContent: 'center' },
   title: { color: colors.textPrimary, fontSize: typography.section, fontFamily: fontFamily.bold },

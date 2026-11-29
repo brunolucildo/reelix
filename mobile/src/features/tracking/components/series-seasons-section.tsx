@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { SeasonTabs } from '@/features/catalog/components/season-tabs';
 import { useCatalogSeason, useCatalogSeasons } from '@/features/catalog/hooks/use-catalog-seasons';
@@ -56,7 +56,7 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
       <Text accessibilityRole="header" style={styles.sectionTitle}>Temporadas e episódios</Text>
       {seasons.isPending ? <ActivityIndicator color={colors.brand} /> : null}
       {seasons.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar carregar temporadas"
           variant="secondary"
           onPress={() => void seasons.refetch()}
@@ -75,7 +75,7 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
         </View>
       ) : null}
       {season.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar novamente"
           variant="secondary"
           onPress={() => void season.refetch()}

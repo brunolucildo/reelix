@@ -1,33 +1,39 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { Text } from '@/components/ui/text';
+import { colors, spacing } from '@/theme/tokens';
 
-export function LoadingState({ label }: { label: string }) {
+type Props = {
+  label: string;
+  /** `inline` sits inside a section; `fullscreen` fills and centers on the screen background. */
+  variant?: 'inline' | 'fullscreen';
+  /** Hides the visible text (the spinner keeps the label for screen readers). */
+  hideLabel?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+};
+
+/** Spinner with a message, announced politely. API errors still go to the toast, not here. */
+export function LoadingState({ label, variant = 'inline', hideLabel = false, style, testID }: Props) {
+  const fullscreen = variant === 'fullscreen';
   return (
-    <View accessibilityLiveRegion="polite" style={styles.loading}>
-      <ActivityIndicator accessibilityLabel={label} color={colors.brand} />
-      <Text style={styles.description}>{label}</Text>
+    <View
+      accessibilityLiveRegion="polite"
+      testID={testID}
+      style={[styles.base, fullscreen ? styles.fullscreen : styles.inline, style]}
+    >
+      <ActivityIndicator accessibilityLabel={label} color={colors.brand} size={fullscreen ? 'large' : 'small'} />
+      {hideLabel ? null : (
+        <Text tone="secondary" align="center">
+          {label}
+        </Text>
+      )}
     </View>
   );
 }
 
-/** Retry affordance shown next to the error toast when a request fails. */
-export function RetryState({ onRetry }: { onRetry: () => void }) {
-  return <PrimaryButton label="Tentar novamente" onPress={onRetry} variant="secondary" />;
-}
-
 const styles = StyleSheet.create({
-  loading: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.small,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
-  description: {
-    color: colors.textSecondary,
-    fontFamily: fontFamily.regular,
-    fontSize: typography.body,
-  },
+  base: { alignItems: 'center', justifyContent: 'center', gap: spacing.small },
+  inline: { padding: spacing.medium },
+  fullscreen: { flex: 1, padding: spacing.large, backgroundColor: colors.background },
 });

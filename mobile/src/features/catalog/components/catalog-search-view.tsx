@@ -1,18 +1,15 @@
 import { useState } from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
 import { BackButton } from '@/components/navigation/back-button';
+import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/ui/error-state';
+import { Input } from '@/components/ui/input';
+import { LoadingState } from '@/components/ui/loading-state';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { useCatalogSearch } from '@/features/catalog/hooks/use-catalog-search';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 type ContentType = 'movie' | 'series';
 
@@ -40,67 +37,44 @@ export function CatalogSearchView() {
       <BackButton />
       <Text accessibilityRole="header" style={styles.heading}>Pesquisar catálogo</Text>
 
-      <View accessibilityRole="tablist" style={styles.tabs}>
-        {(['movie', 'series'] as const).map((contentType) => {
-          const selected = type === contentType;
-          return (
-            <Pressable
-              key={contentType}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => {
-                setType(contentType);
-                setSubmittedQuery('');
-              }}
-              style={[styles.tab, selected && styles.selectedTab]}
-            >
-              <Text style={[styles.tabText, selected && styles.selectedTabText]}>
-                {contentType === 'movie' ? 'Filmes' : 'Séries'}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SegmentedControl
+        accessibilityLabel="Tipo de conteúdo"
+        options={[
+          { value: 'movie', label: 'Filmes' },
+          { value: 'series', label: 'Séries' },
+        ]}
+        value={type}
+        onChange={(contentType) => {
+          setType(contentType);
+          setSubmittedQuery('');
+        }}
+      />
 
       <View style={styles.searchRow}>
-        <TextInput
-          accessibilityLabel="Nome do filme ou série"
+        <Input
+          hideLabel
+          label="Nome do filme ou série"
+          error={validationMessage}
           onChangeText={setSearchText}
           onSubmitEditing={submitSearch}
           placeholder="Título para pesquisar"
-          placeholderTextColor={colors.textSecondary}
           returnKeyType="search"
           style={styles.input}
           value={searchText}
         />
-        <Pressable
-          accessibilityRole="button"
-          onPress={submitSearch}
-          style={styles.submitButton}
-        >
-          <Text style={styles.submitText}>Buscar</Text>
-        </Pressable>
+        <Button label="Buscar" fullWidth={false} onPress={submitSearch} />
       </View>
-      {validationMessage ? <Text style={styles.validation}>{validationMessage}</Text> : null}
 
       {submittedQuery.length === 0 ? (
         <Text style={styles.status}>Pesquise filmes ou séries do catálogo.</Text>
       ) : results.isPending ? (
-        <View style={styles.statusRow}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.status}>Buscando títulos...</Text>
-        </View>
+        <LoadingState label="Buscando títulos..." />
       ) : results.isError ? (
-        <View style={styles.statusRow}>
-          <Text style={styles.status}>A pesquisa não está disponível agora.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => void results.refetch()}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </Pressable>
-        </View>
+        <ErrorState
+          message="A pesquisa não está disponível agora."
+          retrying={results.isFetching}
+          onRetry={() => void results.refetch()}
+        />
       ) : results.data.length === 0 ? (
         <Text style={styles.status}>Nenhum título encontrado para essa pesquisa.</Text>
       ) : (
@@ -140,80 +114,18 @@ const styles = StyleSheet.create({
     fontSize: typography.title,
     fontFamily: fontFamily.bold,
   },
-  tabs: {
-    flexDirection: 'row',
-    gap: spacing.small,
-  },
-  tab: {
-    minHeight: dimensions.minimumTouchTarget,
-    minWidth: dimensions.posterWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    backgroundColor: colors.surface,
-  },
-  selectedTab: {
-    backgroundColor: colors.brand,
-  },
-  tabText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  selectedTabText: {
-    color: colors.background,
-  },
   searchRow: {
     flexDirection: 'row',
+    alignItems: 'flex-start',
     gap: spacing.small,
   },
   input: {
     flex: 1,
-    minHeight: dimensions.minimumTouchTarget,
-    paddingHorizontal: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  submitButton: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.brand,
-  },
-  submitText: {
-    color: colors.background,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  validation: {
-    color: colors.error,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.medium,
-  },
-  statusRow: {
-    alignItems: 'flex-start',
-    gap: spacing.small,
   },
   status: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-  },
-  retry: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  retryText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
   },
   results: {
     gap: spacing.medium,

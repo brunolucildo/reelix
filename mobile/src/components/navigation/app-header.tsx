@@ -1,9 +1,10 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { UserDrawer } from '@/components/navigation/user-drawer';
+import { Badge } from '@/components/ui/badge';
 import { useUnreadCount } from '@/features/notifications/hooks/use-unread-count';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, radii, spacing } from '@/theme/tokens';
 import Logo from '@/assets/brand/logos/logo-white.svg';
 import NotificationsIcon from '@/assets/brand/navigation-icons/notifications.svg';
 import SearchIcon from '@/assets/brand/navigation-icons/search.svg';
@@ -36,11 +37,7 @@ export function AppHeader() {
         style={styles.iconButton}
       >
         <NotificationsIcon width={dimensions.iconSize} height={dimensions.iconSize} />
-        {count > 0 ? (
-          <View style={styles.unreadBadge}>
-            <Text style={styles.unreadCount}>{count > 99 ? '99+' : count}</Text>
-          </View>
-        ) : null}
+        <Badge count={count} style={styles.unreadBadge} />
       </Pressable>
       <UserDrawer />
     </View>
@@ -69,17 +66,5 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     right: 0,
-    minWidth: 18,
-    height: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    paddingHorizontal: spacing.extraSmall,
-    backgroundColor: colors.brand,
-  },
-  unreadCount: {
-    color: colors.background,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.bold,
   },
 });

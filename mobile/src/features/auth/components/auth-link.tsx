@@ -1,7 +1,7 @@
 import { Link } from 'expo-router';
 import { StyleSheet } from 'react-native';
 
-import { colors, fontFamily, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 type AuthLinkProps = {
   href: '/' | '/sign-up' | '/forgot-password';
@@ -22,8 +22,8 @@ const styles = StyleSheet.create({
     color: colors.brandSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.semiBold,
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: spacing.small,
   },
 });

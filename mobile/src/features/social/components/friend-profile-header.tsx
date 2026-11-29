@@ -4,12 +4,12 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FriendsIcon from '@/assets/brand/navigation-icons/friends.svg';
 import MoreIcon from '@/assets/brand/navigation-icons/more.svg';
 import { BackButton } from '@/components/navigation/back-button';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
 import type { FriendProfileData } from '@/features/social/api/social-api';
 import type { FriendProfileTab } from '@/features/social/hooks/use-friend-profile';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 type RelationshipAction = 'send' | 'cancel' | 'accept' | 'decline' | 'remove';
 
@@ -52,10 +52,10 @@ export function FriendProfileHeader({ profile, badges, busy, isActing, onAction,
         {profile.favoritesShared ? <Pressable accessibilityRole="button" accessibilityLabel="Ver favoritos compartilhados" onPress={() => onSelectTab('favorites')} style={styles.stat}><Text style={styles.statValue}>{profile.favorites.length}{profile.favorites.length === 100 ? '+' : ''}</Text><Text style={styles.caption}>Favoritos compartilhados</Text></Pressable> : null}
         {badges?.isPublic ? <Pressable accessibilityRole="button" accessibilityLabel="Ver conquistas públicas" onPress={() => onSelectTab('badges')} style={styles.stat}><Text style={styles.statValue}>{badges.badges.length}</Text><Text style={styles.caption}>Conquistas públicas</Text></Pressable> : null}
       </View>
-      {profile.isSelf ? <PrimaryButton label="Editar meu perfil" variant="secondary" onPress={() => router.push('/profile')} /> : status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Amigos, gerenciar amizade" onPress={onManage} style={styles.friendButton}><FriendsIcon width={dimensions.iconSize} height={dimensions.iconSize} /><Text style={styles.friendLabel}>Amigos</Text></Pressable> : status === 'pending' ? profile.requestSentByMe ? <>
-        <PrimaryButton label="Solicitação enviada" disabled variant="secondary" onPress={() => {}} />
-        <PrimaryButton label="Cancelar solicitação" disabled={busy} loading={isActing} variant="quiet" onPress={() => onAction('cancel')} />
-      </> : <View style={styles.relationshipActions}><View style={styles.grow}><PrimaryButton label="Aceitar" disabled={busy} loading={isActing} onPress={() => onAction('accept')} /></View><View style={styles.grow}><PrimaryButton label="Recusar" disabled={busy} variant="secondary" onPress={() => onAction('decline')} /></View></View> : <PrimaryButton label="Adicionar amigo" disabled={busy} loading={isActing} onPress={() => onAction('send')} />}
+      {profile.isSelf ? <Button label="Editar meu perfil" variant="secondary" onPress={() => router.push('/profile')} /> : status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Amigos, gerenciar amizade" onPress={onManage} style={styles.friendButton}><FriendsIcon width={dimensions.iconSize} height={dimensions.iconSize} /><Text style={styles.friendLabel}>Amigos</Text></Pressable> : status === 'pending' ? profile.requestSentByMe ? <>
+        <Button label="Solicitação enviada" disabled variant="secondary" onPress={() => {}} />
+        <Button label="Cancelar solicitação" disabled={busy} loading={isActing} variant="quiet" onPress={() => onAction('cancel')} />
+      </> : <View style={styles.relationshipActions}><View style={styles.grow}><Button label="Aceitar" disabled={busy} loading={isActing} onPress={() => onAction('accept')} /></View><View style={styles.grow}><Button label="Recusar" disabled={busy} variant="secondary" onPress={() => onAction('decline')} /></View></View> : <Button label="Adicionar amigo" disabled={busy} loading={isActing} onPress={() => onAction('send')} />}
     </>
   );
 }
@@ -64,14 +64,14 @@ const styles = StyleSheet.create({
   toolbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small },
   iconButton: { width: dimensions.minimumTouchTarget, minHeight: dimensions.minimumTouchTarget, alignItems: 'center', justifyContent: 'center' },
   profileHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.large },
-  avatarRing: { borderWidth: 2, borderColor: colors.brand, borderRadius: radii.pill, padding: spacing.extraSmall },
+  avatarRing: { borderWidth: borderWidths.thick, borderColor: colors.brand, borderRadius: radii.pill, padding: spacing.extraSmall },
   identity: { flex: 1, minWidth: 0, gap: spacing.small },
   eyebrow: { color: colors.textSecondary, fontSize: typography.caption, fontFamily: fontFamily.medium },
   statistics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.large },
   stat: { minHeight: dimensions.minimumTouchTarget, flexBasis: dimensions.posterWidth, flexGrow: 1, gap: spacing.extraSmall },
   statValue: { color: colors.textPrimary, fontFamily: fontFamily.bold, fontSize: typography.section },
   caption: { color: colors.textSecondary, fontFamily: fontFamily.regular, fontSize: typography.caption },
-  friendButton: { minHeight: dimensions.minimumTouchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small, backgroundColor: colors.surface, borderRadius: radii.small, borderWidth: 1, borderColor: colors.border },
+  friendButton: { minHeight: dimensions.minimumTouchTarget, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.small, backgroundColor: colors.surface, borderRadius: radii.small, borderWidth: borderWidths.thin, borderColor: colors.border },
   friendLabel: { color: colors.textPrimary, fontFamily: fontFamily.semiBold, fontSize: typography.bodySmall },
   relationshipActions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
   grow: { flex: 1, minWidth: dimensions.posterWidth },
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
   body: {
     color: colors.textSecondary,
     fontSize: typography.body,
-    lineHeight: spacing.large,
+    lineHeight: lineHeights.section,
     fontFamily: fontFamily.regular,
   },
 });

@@ -1,8 +1,7 @@
 import { ActivityIndicator, Text, View } from 'react-native';
 
-import { Pager } from '@/components/ui/pager';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { SmallButton } from '@/components/ui/small-button';
+import { Pagination } from '@/components/ui/pagination';
+import { Button } from '@/components/ui/button';
 import { listsStyles as styles } from '@/features/lists/components/lists-styles';
 import { ReferenceCarousel } from '@/features/lists/components/reference-carousel';
 import type { ListMutations } from '@/features/lists/hooks/use-list-mutations';
@@ -27,14 +26,14 @@ export function CollectionSection({ screen, mutations }: Props) {
         {data ? ` · ${data.totalCount}` : ''}
       </Text>
       {!isFavorites ? (
-        <SmallButton
+        <Button size="sm" variant="secondary" fullWidth={false}
           label={`Ordenar: ${oldestFirst ? 'mais antigas' : 'mais recentes'}`}
           onPress={screen.toggleOrder}
         />
       ) : null}
       {collection.isPending ? <ActivityIndicator color={colors.brand} /> : null}
       {collection.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar novamente"
           onPress={() => void collection.refetch()}
           variant="secondary"
@@ -53,7 +52,7 @@ export function CollectionSection({ screen, mutations }: Props) {
           : mutations.removeFromWatchlist(reference.titleId))}
       />
       {data ? (
-        <Pager
+        <Pagination
           page={data.page}
           pageSize={data.pageSize}
           totalCount={data.totalCount}

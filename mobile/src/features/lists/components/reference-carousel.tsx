@@ -2,7 +2,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
 
-import { SmallButton } from '@/components/ui/small-button';
+import { Button } from '@/components/ui/button';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { MediaTitleRow } from '@/features/catalog/components/media-title-row';
 import type { TitleReference } from '@/features/lists/api/lists-api';
@@ -60,7 +60,7 @@ export function ReferenceCarousel({
             ) : (
               <View style={styles.titleCopy}>
                 <Text style={styles.muted}>Detalhes indisponíveis no catálogo.</Text>
-                <SmallButton
+                <Button size="sm" variant="secondary" fullWidth={false}
                   label="Tentar carregar detalhes"
                   onPress={() => void details[index]?.refetch()}
                 />

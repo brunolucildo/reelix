@@ -1,14 +1,19 @@
 import { Image } from 'expo-image';
 import { useState } from 'react';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 
 import {
   type CalendarEpisode,
   type CalendarFilter,
   useUpcomingCalendar,
 } from '@/features/home/hooks/use-upcoming-calendar';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 import { formatDateMedium, localDateKey } from '@/lib/format';
 
 export function UpcomingCalendarSection() {
@@ -18,48 +23,27 @@ export function UpcomingCalendarSection() {
   return (
     <View style={styles.section}>
       <Text accessibilityRole="header" style={styles.heading}>Calendário</Text>
-      <View accessibilityRole="tablist" style={styles.filters}>
-        {([
-          ['all', 'Todos'],
-          ['premiere', 'Estreia'],
-          ['final', 'Final'],
-        ] as const).map(([value, label]) => {
-          const selected = filter === value;
-          return (
-            <Pressable
-              key={value}
-              accessibilityRole="tab"
-              accessibilityState={{ selected }}
-              onPress={() => setFilter(value)}
-              style={[styles.filter, selected && styles.selectedFilter]}
-            >
-              <Text style={[styles.filterText, selected && styles.selectedFilterText]}>{label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <SegmentedControl
+        accessibilityLabel="Filtrar calendário"
+        options={[
+          { value: 'all', label: 'Todos' },
+          { value: 'premiere', label: 'Estreia' },
+          { value: 'final', label: 'Final' },
+        ]}
+        value={filter}
+        onChange={setFilter}
+      />
       {loading ? (
-        <View style={styles.status}>
-          <ActivityIndicator color={colors.brand} />
-          <Text style={styles.statusText}>Buscando próximos episódios...</Text>
-        </View>
+        <LoadingState label="Buscando próximos episódios..." style={styles.status} />
       ) : failed ? (
-        <View style={styles.status}>
-          <Text style={styles.statusText}>Não foi possível carregar o calendário.</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={retry}
-            style={styles.retry}
-          >
-            <Text style={styles.retryText}>Tentar novamente</Text>
-          </Pressable>
-        </View>
+        <ErrorState message="Não foi possível carregar o calendário." onRetry={retry} style={styles.status} />
       ) : visibleEpisodes.length === 0 ? (
-        <Text style={styles.statusText}>
-          {episodes.length === 0
+        <EmptyState
+          title={episodes.length === 0 ? 'Nenhum episódio com data confirmada' : 'Nenhum episódio neste filtro'}
+          description={episodes.length === 0
             ? 'Não há próximos episódios com data confirmada nas suas séries.'
             : 'Não há episódios para este filtro.'}
-        </Text>
+        />
       ) : (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.cards}>
           {visibleEpisodes.map((episode) => {
@@ -133,22 +117,6 @@ const styles = StyleSheet.create({
     fontSize: typography.section,
     fontFamily: fontFamily.bold,
   },
-  filters: { flexDirection: 'row', gap: spacing.small },
-  filter: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.surfaceElevated,
-    borderRadius: radii.pill,
-  },
-  selectedFilter: { backgroundColor: colors.brand, borderColor: colors.brand },
-  filterText: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  selectedFilterText: { color: colors.background },
   cards: { gap: spacing.medium, paddingEnd: spacing.medium },
   episodeCard: {
     width: dimensions.posterWidth * 1.65,
@@ -197,15 +165,5 @@ const styles = StyleSheet.create({
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
   },
-  retry: {
-    minHeight: dimensions.minimumTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.small,
-  },
-  retryText: {
-    color: colors.brandSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.bold,
-  },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: opacities.pressed },
 });

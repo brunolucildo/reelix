@@ -7,6 +7,7 @@ import { Platform } from 'react-native';
 import * as SecureStore from 'expo-secure-store';
 
 import { deactivateNotificationDevice, registerNotificationDevice } from '@/features/notifications/api/notifications-api';
+import { colors } from '@/theme/tokens';
 
 const installationIdKey = 'reelix.push.installation-id';
 const deviceIdKeyPrefix = 'reelix.push.device-id.';
@@ -30,7 +31,7 @@ export async function registerCurrentPushDevice(userId: string): Promise<void> {
       name: 'Notificações',
       importance: AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#27D17F',
+      lightColor: colors.notificationLight,
     });
   }
 

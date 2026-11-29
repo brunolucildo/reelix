@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import type { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
 import { formatDateTimeMedium } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, iconSizes, radii, spacing, typography } from '@/theme/tokens';
 
 type Screen = ReturnType<typeof useGamificationScreen>;
 
@@ -24,7 +24,7 @@ export function ActivityHistorySection({ history, groups, titleById }: Props) {
       {history.isPending ? (
         <ActivityIndicator color={colors.brand} />
       ) : history.isError && !history.data ? (
-        <PrimaryButton
+        <Button
           label="Tentar carregar atividades"
           onPress={() => void history.refetch()}
           variant="secondary"
@@ -79,22 +79,22 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
   },
   row: {
-    minHeight: 56,
+    minHeight: dimensions.avatarSize,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidths.thin,
     borderTopColor: colors.border,
   },
   icon: {
-    width: 32,
+    width: iconSizes.large,
     color: colors.brandSecondary,
     fontSize: typography.body,
     fontFamily: fontFamily.bold,
   },
   poster: {
-    width: 42,
-    height: 62,
+    width: dimensions.thumbnailPosterWidth,
+    height: dimensions.thumbnailPosterHeight,
     borderRadius: radii.small,
     backgroundColor: colors.surfaceElevated,
   },

@@ -2,7 +2,7 @@
 
 > **Público:** quem cria ou altera componentes de UI do app mobile.
 > **Obrigatório** em conjunto com `DESIGN.md`.
-> **Estado:** baseline auditado em 2026-11-19. Existem tokens em `mobile/src/theme/tokens.ts`, Sora carregada no root e uma dúzia de componentes compartilhados; **faltam** primitivos básicos (`Text`, `Screen`, `Card`, `Input`, estados vazio/erro/carregando). A consolidação virá numa spec futura em `.specs/` (a pasta ainda não existe).
+> **Estado:** atualizado em 2026-11-29 pela spec `0019` (design tokens e primitivos de UI). `mobile/src/theme/tokens.ts` é a fonte única de tokens, verificada por `npm run tokens:check`; os primitivos vivem em `mobile/src/components/ui/` e o lint bloqueia literais de design e componentes crus. A refatoração visual das telas é da spec `0020`.
 
 ## 1. Decisão
 
@@ -10,17 +10,18 @@ O design system do Reelix é **React Native `StyleSheet` + tokens em TypeScript*
 
 | Item | Estado |
 | --- | --- |
-| Estilo | `StyleSheet.create` em 40 arquivos de `mobile/src`; sem NativeWind, styled-components nem biblioteca de UI |
-| Tokens | `mobile/src/theme/tokens.ts`: `colors`, `spacing`, `typography`, `radii`, `dimensions`, `fontFamily` (objetos `as const`); espelham parte de `mobile/assets/brand/docs/design-tokens.json` (§3.3) |
+| Estilo | `StyleSheet.create`; sem NativeWind, styled-components nem biblioteca de UI |
+| Tokens | `mobile/src/theme/tokens.ts`: `colors`, `spacing`, `typography`, `lineHeights`, `letterSpacings`, `textScale`, `radii`, `borderWidths`, `opacities`, `elevation`, `zIndices`, `motion`, `focusRing`, `dimensions`, `iconSizes`, `fontFamily` (objetos `as const`). `mobile/assets/brand/docs/design-tokens.json` é **gerado** deles (§3.3) |
+| Verificação de tokens | `npm run tokens:check` (em `mobile/`): falha se o JSON divergir de `tokens.ts`, se `error` não tiver matiz própria ou se um par de contraste ficar abaixo da meta WCAG AA; imprime a tabela par → razão. `npm run tokens:sync` regenera o JSON. Script: `mobile/scripts/check-tokens.mjs` |
+| Lint de design | `mobile/eslint.config.js`: `no-restricted-syntax` falha com hex, `fontWeight` e número diferente de 0/1 em `fontSize`, `lineHeight`, `letterSpacing`, raios, larguras de borda, `padding*`, `margin*`, `gap`, `width`/`height`/`min*`/`max*`, `opacity`, `zIndex`, `elevation`, sombra e `duration` (e em `width`/`height`/`transition`/`hitSlop` de JSX), fora de `src/theme`; `no-restricted-imports` falha com `Alert`, `TextInput`, `Switch` e `Animated` de `react-native` fora de `src/components/ui` |
 | Fontes | Sora em 5 pesos (`@expo-google-fonts/sora`), carregada em `src/app/_layout.tsx` com `useFonts`; sem fallback |
-| Tema | Só escuro (`userInterfaceStyle: "dark"`); sem tokens por tema |
-| Ícones e ilustrações | SVGs do kit `mobile/assets/brand/`, importados como componentes (`react-native-svg` + `react-native-svg-transformer`, `metro.config.js`) |
-| Imagens | `expo-image` (`Image` com `contentFit="cover"`, `transition={150}`) |
-| Componentes compartilhados | Primitivos em `components/ui`: `PrimaryButton`, `IconAction`, `ModalDialog`, `ConfirmDialog`, `UserAvatar`, `ToggleRow`, `Chip`/`SegmentButton`/`TabButton`, `SmallButton`, `Pager`, `LoadingState`/`RetryState`; navegação em `components/navigation` (`AppHeader`, `BackButton`, `UserDrawer`); por feature: `AuthInput`, `AuthLink`, `AuthScreen`, `FormMessage`, `TitlePosterCard`, `MediaTitleRow`, `AchievementMedal`, `AchievementGrid`; `ToastProvider` (§5) |
-| Componentes ausentes | Ver §5.5 |
-| Animação | `Animated` do RN (`useNativeDriver: false`); `react-native-reanimated` instalado sem uso |
+| Tema | Só escuro e retrato (`userInterfaceStyle: "dark"`); sem tokens por tema (premissa P1 da `0019`) |
+| Ícones e ilustrações | SVGs do kit `mobile/assets/brand/`, importados como componentes (`react-native-svg` + `react-native-svg-transformer`, `metro.config.js`); `Icon` registra os ícones de navegação em uso |
+| Imagens | `expo-image` (`Image` com `contentFit="cover"`, `transition` = `motion.duration.fast`, 0 com reduzir movimento) |
+| Componentes compartilhados | 19 arquivos em `components/ui` (§5.1) mais `index.ts`; navegação em `components/navigation`; composições por feature (§5.4); `ToastProvider` (§5.3) |
+| Animação | `react-native-reanimated` (toast, drawer, `Skeleton`) com `motion` e o hook `useReducedMotion` (`src/lib/use-reduced-motion.ts`); `Animated` do RN proibido pelo lint |
 | Compilador | `experiments.reactCompiler: true` e `typedRoutes: true` em `app.json` |
-| Testes de UI | Nenhum arquivo de teste em `mobile/`; nenhum `testID` |
+| Testes de UI | Nenhum arquivo de teste em `mobile/`; os primitivos aceitam `testID` (testes na `0022`/`0023`) |
 | Alias de import | `@/` aponta para `mobile/src/` (`tsconfig.json`) |
 
 Ao instalar ou mudar algo aqui, atualize esta tabela e `DESIGN.md` na mesma mudança.
@@ -29,8 +30,9 @@ Ao instalar ou mudar algo aqui, atualize esta tabela e `DESIGN.md` na mesma muda
 
 | Tipo | Local hoje | Exemplo |
 | --- | --- | --- |
-| Tokens | `mobile/src/theme/tokens.ts` | `colors`, `spacing` |
-| Primitivo compartilhado | `mobile/src/components/ui/<nome>.tsx` | `primary-button.tsx`, `icon-action.tsx`, `modal-dialog.tsx`, `confirm-dialog.tsx`, `toggle-row.tsx` |
+| Tokens | `mobile/src/theme/tokens.ts` | `colors`, `spacing`, `motion` |
+| Primitivo compartilhado | `mobile/src/components/ui/<nome>.tsx` (reexportado por `components/ui/index.ts`) | `button.tsx`, `input.tsx`, `text.tsx` |
+| Hook de movimento | `mobile/src/lib/use-reduced-motion.ts` | `useReducedMotion`, `useMotionDuration` |
 | Navegação compartilhada | `mobile/src/components/navigation/` | `app-header.tsx`, `user-drawer.tsx`, `back-button.tsx` |
 | Componente de feature | `mobile/src/features/<modulo>/components/` | `auth/`, `catalog/`, `gamification/`, `home/`, `lists/`, `ratings/`, `social/`, `tracking/` |
 | Provider com UI | `mobile/src/providers/` | `toast-provider.tsx` |
@@ -41,104 +43,120 @@ Ao instalar ou mudar algo aqui, atualize esta tabela e `DESIGN.md` na mesma muda
 Regras:
 
 - Não ponha componente em `src/app/`: toda pasta e arquivo ali vira rota (Expo Router).
-- Se o componente é usado em mais de uma tela ou feature e não depende de regra de negócio nem de chamada de API, ele é um **primitivo**.
-- **Primitivos** ficam em `mobile/src/components/ui/<nome>.tsx` (spec `0018`): `PrimaryButton`, `IconAction`, `ModalDialog`, `ConfirmDialog`, `UserAvatar`, `ToggleRow`, `Chip`/`SegmentButton`/`TabButton`, `SmallButton`, `Pager`, `LoadingState`/`RetryState`. Onde as cópias antigas diferiam em estilo, o primitivo preserva cada aparência por `variant`/props (`ToggleRow`: `divided`, `plain`, `privacy`; `Pager`: `pages`, `count`); unificar a aparência é da spec `0019`.
+- Se o componente é usado em mais de uma tela ou feature e não depende de regra de negócio nem de chamada de API, ele é um **primitivo** e vive em `components/ui/`.
 - Composição de feature (que conhece o domínio) fica em `features/<modulo>/components/` e acessa dados só por hooks de `features/<modulo>/hooks/`; `components/ui/` nunca importa de `features/`.
-- Arquivo em `kebab-case.tsx`; export nomeado em `PascalCase` (não há `export default` nos componentes atuais; só as telas usam default, por exigência do Expo Router).
+- Dentro de `components/ui/`, um primitivo importa outro pelo caminho do arquivo (`@/components/ui/text`), não pelo `index.ts`, para evitar ciclos.
+- Arquivo em `kebab-case.tsx`; export nomeado em `PascalCase` (só as telas usam `export default`, por exigência do Expo Router).
 
 ## 3. Tokens
 
 ### 3.1 Estrutura
 
-Cinco grupos de design mais dimensões e fonte, todos em `tokens.ts`. Não há camada semântica separada da primitiva: os nomes já são semânticos (`brand`, `surface`, `textPrimary`), e cada token tem um único valor (sem variantes por tema).
+Tudo em `tokens.ts`, um valor por token (sem variantes por tema). Os nomes já são semânticos. Grupos cujo nome singular colide com a propriedade de estilo ficam no plural (`borderWidth: borderWidths.thin`).
 
 | Grupo | Chaves |
 | --- | --- |
-| `colors` | `brand` `#FF2D55`, `brandSecondary` `#FF6688`, `brandSurface` `#35131D`, `background` `#080B0F`, `backgroundTransparent` `#080B0F00`, `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `border` `#2A2A2E`, `textPrimary` `#FFFFFF`, `textSecondary` `#B8B8BD`, `error` `#FF6688`, `success` `#9ADDAA`, `warning` `#FBBF24`, `info` `#38BDF8`, `white` `#FFFFFF` |
+| `colors` | `brand` `#FF2D55`, `brandSecondary` `#FF6688` (foco, links, destaque), `brandSurface` `#35131D`, `background` `#080B0F`, `backgroundTransparent` `#080B0F00`, `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `border` `#2A2A2E` (separador decorativo), `borderStrong` `#707078` (borda de campo e controle), `textPrimary` `#FFFFFF`, `textSecondary` `#B8B8BD`, `onBrand` `#080B0F` (texto sobre `brand`), `neutral` `#E5E7EB` (traço dos ícones do kit), `error` `#FF7A59`, `success` `#9ADDAA`, `warning` `#FBBF24`, `info` `#38BDF8`, `white` `#FFFFFF`, `shadow` `#000000`, `overlayScrim` `#080B0FB8` (72 %), `notificationLight` `#27D17F` (LED do canal Android) |
 | `spacing` | `extraSmall` 4, `small` 8, `medium` 16, `large` 24, `extraLarge` 32 |
 | `typography` | `display` 32, `title` 28, `section` 18, `body` 15, `bodySmall` 14, `caption` 12, `eyebrow` 11 |
+| `lineHeights` | por papel de `typography`: `display` 40, `title` 36, `section` 24, `body` 22, `bodySmall` 20, `caption` 18, `eyebrow` 16 |
+| `letterSpacings` | `tight` -0,8, `normal` 0, `wide` 1 |
+| `textScale` | `maxFontSizeMultiplier` 1,5 (títulos e controles; corpo escala livre) |
 | `radii` | `extraSmall` 4, `small` 8, `medium` 14, `large` 24, `pill` 999 |
-| `dimensions` | `posterWidth` 120, `posterHeight` 180, `minimumTouchTarget` 44, `drawerWidth` 320, `avatarSize` 56, `logoWidth` 120, `logoHeight` 36, `iconSize` 24 |
+| `borderWidths` | `thin` 1, `thick` 2 |
+| `opacities` | `pressed` 0,75, `disabled` 0,55, `muted` 0,35 |
+| `elevation` | `raised` e `overlay`: `shadowColor` (`colors.shadow`), `shadowOpacity`, `shadowRadius`, `shadowOffset` e `elevation` Android (4 e 12) |
+| `zIndices` | `base` 0, `raised` 1, `overlay` 2, `toast` 1000 |
+| `motion` | `duration`: `fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900; `easing.standard` = cubic-bezier(0,42, 0, 0,58, 1) |
+| `focusRing` | `color` = `brandSecondary`, `width` 2 |
+| `dimensions` | alvos: `minimumTouchTarget` 44, `comfortableTouchTarget` 48; controles: `controlHeight` 54, `compactControlHeight` 44, `textAreaMinHeight` 104, `toggleRowMinHeight` 72, `statCardMinHeight` 92, `inlineActionMinWidth` 76; pôster: `posterWidth` 120, `posterHeight` 180, `rowPosterWidth` 64, `rowPosterHeight` 96, `thumbnailPosterWidth` 52, `thumbnailPosterHeight` 76; marca: `logoWidth` 120, `logoHeight` 36, `heroLogoMaxWidth` 280, `heroLogoHeight` 88, `attributionLogoWidth` 150, `attributionLogoHeight` 38; larguras: `drawerWidth` 320, `formMaxWidth` 440, `toastMaxWidth` 480, `contentMaxWidth` 620, `dialogMaxWidth` 640; outros: `avatarSize` 56, `illustrationWidth` 200, `illustrationHeight` 150, `badgeSize` 18, `checkboxSize` 22, `dotSize` 8, `accentBarWidth` 40, `accentBarHeight` 4, `progressBarHeight` 6, `indicatorWidth` 4, `iconSize` 24 |
+| `iconSizes` | `small` 16, `medium` 24, `large` 32 |
 | `fontFamily` | `regular` `Sora_400Regular`, `medium` `Sora_500Medium`, `semiBold` `Sora_600SemiBold`, `bold` `Sora_700Bold`, `extraBold` `Sora_800ExtraBold` |
 
-Papel de cada cor, contraste calculado e tamanhos de texto estão em `DESIGN.md` §2, §3 e §4.
-
-**Ausentes**: token de `lineHeight`, `letterSpacing`, sombra, elevação, duração de animação, `zIndex`, tamanho de ícone além de `iconSize`, e cores semânticas por tema.
+Papel de cada cor e contraste em `DESIGN.md` §2; a tabela de contraste oficial é a saída de `npm run tokens:check`.
 
 ### 3.2 Regras
 
-1. Hex só aparece em `tokens.ts`. Exceções existentes (a corrigir): `shadowColor: '#000000'` em `toast-provider.tsx:135` e `lightColor: '#27D17F'` em `push-registration.ts:33`.
-2. `fontSize` vem de `typography` e `fontFamily` de `fontFamily`; nunca `fontWeight` (não há ocorrência no código; o peso é a família). Exceção existente: `fontSize: 24` no `×` do toast.
-3. Espaçamento (`padding`, `margin`, `gap`) vem de `spacing`. Os 14 valores numéricos de `onboarding.tsx`, `profile.tsx`, `_layout.tsx` e `auth-link.tsx` são dívida, não precedente.
-4. Raio vem de `radii` (dívida: `my-ratings.tsx:110` e `notifications.tsx:352`).
-5. Alvo de toque mínimo é `dimensions.minimumTouchTarget`. Tamanho de pôster, avatar, ícone e logo vêm de `dimensions`. `width`/`height` numéricos soltos (cerca de 90) são dívida; se o valor se repetir, vira token em `dimensions`.
-6. `lineHeight`: calcule a partir de `typography` (`typography.body * 1.6`) ou use um token quando existir. Não adicione literais novos (18 hoje).
-7. Cor nova: entra em `tokens.ts` e, se vier do kit de marca, em `design-tokens.json` na mesma mudança.
-8. Texto sobre `brand` usa `background`, não branco (contraste 5,41:1; branco dá 3,65:1).
-9. `error` e `brandSecondary` têm o mesmo hex: não use a cor como único sinal de erro.
-10. Token sem uso (`info`) pode ficar, mas não é exemplo de uso.
+1. Hex só aparece em `tokens.ts` (lint). `design-tokens.json` nunca é importado pelo código nem editado à mão: mude `tokens.ts` e rode `npm run tokens:sync`.
+2. `fontSize`, `lineHeight` e `letterSpacing` vêm de `typography`, `lineHeights` e `letterSpacings`; o peso é a família (`fontFamily`), nunca `fontWeight` (lint). Prefira o primitivo `Text`.
+3. Espaçamento, raio, borda, opacidade, `zIndex`, sombra, duração e dimensão vêm dos grupos acima. O lint aceita só 0 e 1 literais (reset, `flex`, limites de animação).
+4. Alvo de toque mínimo é `dimensions.minimumTouchTarget`. Medida nova que se repete ou é estrutural vira nome em `dimensions`; medidas próximas reusam o token existente (evite inflar a escala).
+5. Texto sobre `brand` usa `onBrand` (5,41:1); branco dá 3,65:1.
+6. `error` (`#FF7A59`) é distinto de `brandSecondary` (25° de matiz) e de `brand` (23°); ainda assim, erro sempre vem com texto, não só cor.
+7. Borda de campo e de controle usa `borderStrong` (3,53:1 sobre `surface`); `border` é só separador decorativo.
+8. Foco visível usa `focusRing` (cor e largura).
+9. Animação usa `motion` e consulta `useReducedMotion`/`useMotionDuration`; com reduzir movimento, entra e sai instantânea.
+10. Cor nova entra em `tokens.ts`, passa no `tokens:check` (adicione o par em `contrastPairs` do script se for texto ou controle) e vai ao JSON pelo `tokens:sync`.
 
-### 3.3 Divergências entre `tokens.ts` e `design-tokens.json`
+### 3.3 `tokens.ts` → `design-tokens.json`
 
-| Tema | `design-tokens.json` | `tokens.ts` |
-| --- | --- | --- |
-| Nomes de cor | `primary`, `secondary`, `surfaceRaised`, `text`, `textMuted` | `brand`, `brandSecondary`, `surfaceElevated`, `textPrimary`, `textSecondary` (mesmos valores) |
-| `neutral` `#E5E7EB` | Presente | **Ausente** |
-| Cores só no código | Ausentes | `brandSurface`, `backgroundTransparent`, `border`, `error`, `success`, `warning`, `info`, `white` |
-| Raios | `small` 8, `medium` 14, `large` 24, `pill` 999 | Também `extraSmall` 4 |
-| Espaçamento | `xs`/`sm`/`md`/`lg`/`xl` = 4/8/16/24/32 | `extraSmall`…`extraLarge`, mesmos valores |
-| Tipografia | Família `Sora`, fallback `Arial, sans-serif`, pesos de título 700 e corpo 400; **sem tamanhos** | Cinco famílias por peso (400 a 800) e sete tamanhos; **sem fallback** |
-| `dimensions` | Ausente | 8 chaves |
-| `docs/palette.svg` | Paleta visual do kit | Não conferida contra `tokens.ts` neste baseline |
+O JSON do kit passou a ser gerado de `tokens.ts` e usa os nomes dele (premissa P6 da `0019`). Mapa dos nomes antigos do JSON:
 
-O README do kit diz que o app carrega `Sora_700Bold` e `Sora_600SemiBold`; o `_layout.tsx` carrega cinco pesos. Em conflito entre as fontes, vale `tokens.ts` para o que o app renderiza. A sincronização das duas fontes de tokens é pendência (`DESIGN.md` §13.3).
+| Antes (`design-tokens.json`) | Agora (nome de `tokens.ts`) |
+| --- | --- |
+| `colors.primary` | `colors.brand` |
+| `colors.secondary` | `colors.brandSecondary` |
+| `colors.surfaceRaised` | `colors.surfaceElevated` |
+| `colors.text` | `colors.textPrimary` |
+| `colors.textMuted` | `colors.textSecondary` |
+| `colors.neutral` | `colors.neutral` (agora também em `tokens.ts`) |
+| `radius.*` | `radii.*` (com `extraSmall` 4) |
+| `spacing.xs`/`sm`/`md`/`lg`/`xl` | `spacing.extraSmall`/`small`/`medium`/`large`/`extraLarge` |
+| `typography.family`/`fallback`/`titleWeight`/`bodyWeight` | `typography` (tamanhos) e `fontFamily` (famílias por peso); sem fallback, como o app |
+
+O JSON tem ainda `brand: "Reelix"` e `generatedFrom` (aviso de que é gerado). `docs/palette.svg` não é verificado pelo script.
 
 ## 4. Contrato de componentes
 
-Todo primitivo novo deve:
+Todo primitivo de `components/ui` deve (checklist para o PR):
 
-- Receber **tokens**, não valores soltos, e expor variantes explícitas (`variant`, `size`) em vez de flags booleanas.
-- Definir os estados aplicáveis: padrão, pressionado, foco, desabilitado, carregando, erro, selecionado.
-- Ser acessível: `accessibilityRole`, `accessibilityLabel` quando o rótulo não for o texto visível, `accessibilityState` para `disabled`, `busy`, `selected`, `checked` e `expanded`; alvo de toque de 44px.
-- Aceitar `style` quando fizer sentido compor (os componentes atuais **não** aceitam).
-- Não conter chamada de API, regra de negócio nem texto de produto fixo; o texto vem por props. Componentes de domínio podem.
-- Mostrar erro de API pelo toast (§5.3), nunca inline.
-- Ter texto e `accessibilityLabel` em pt-BR.
-- Não depender de `react-hook-form` se for genérico (o `AuthInput` depende; ver §5.1).
-- Não precisar de `useMemo`/`useCallback` por padrão: o React Compiler está ligado (`app.json`).
+- [ ] Usar **só tokens** (o lint bloqueia literais) e expor variantes explícitas (`variant`, `size`, `tone`, `appearance`) em vez de várias flags booleanas.
+- [ ] Definir os estados aplicáveis: padrão, pressionado (`opacities.pressed`), foco visível (`focusRing`), desabilitado (`opacities.disabled`), carregando, erro, selecionado.
+- [ ] Ser acessível: `accessibilityRole`, `accessibilityLabel` quando o rótulo visível não basta, `accessibilityState` (`disabled`, `busy`, `selected`, `checked`, `expanded`); alvo ≥ 44 px; nada de `autoFocus` por padrão.
+- [ ] Aceitar `style` e `testID`.
+- [ ] Não conter chamada de API, regra de negócio nem texto de produto fixo (rótulos genéricos como "Cancelar" e "Tentar novamente" são padrão sobrescrevível); texto e `accessibilityLabel` em pt-BR.
+- [ ] Mostrar erro de API pelo toast (§5.3), nunca inline; validação de campo é inline.
+- [ ] Não depender de `react-hook-form` (adaptadores ficam na feature, como o `AuthInput`).
+- [ ] Animar com `reanimated` + `useReducedMotion`.
+- [ ] Não precisar de `useMemo`/`useCallback` por padrão: o React Compiler está ligado.
 
-Convenções: props tipadas em `type Props` ou `type <Nome>Props`; sem `any`; `children` para conteúdo composicional.
+Convenções: props tipadas em `type Props`; sem `any`; `children` para conteúdo composicional.
 
 ## 5. Componentes atuais
 
-Contagens de uso: quantidade de arquivos que importam o componente (grep de `import`, excluindo o próprio arquivo).
+Contagens de uso: arquivos fora de `components/ui` que importam o componente (2026-11-29).
 
-### 5.1 Compartilhados
+### 5.1 Primitivos (`components/ui/`)
 
-| Componente | Arquivo | Props | Comportamento e acessibilidade |
+| Componente | Arquivo (usos) | Props | Comportamento e acessibilidade |
 | --- | --- | --- | --- |
-| `PrimaryButton` | `components/ui/primary-button.tsx` (21 usos em todo o app) | `label`, `onPress`, `loading?`, `disabled?`, `variant?` (`'primary'` padrão, `'secondary'`, `'quiet'`) | `Pressable` com `accessibilityRole="button"`, `accessibilityLabel={label}` e `busy`/`disabled`; `minHeight: 54`, `radii.medium`. `primary`: fundo `brand`, texto `background`. `secondary`: `surfaceElevated` com borda `border`, texto `textPrimary`. `quiet`: transparente, texto `error`. `loading` troca o texto por `ActivityIndicator` e desabilita; pressionado `opacity` 0,82, desabilitado 0,55. Sem ícone, `size` nem `style` |
-| `AuthInput<TValues>` | `features/auth/components/auth-input.tsx` (4 usos, só autenticação) | `control`, `name` (`react-hook-form`), `label`, `placeholder?`, `autoComplete?`, `keyboardType?`, `secureTextEntry?` (padrão `false`), `returnKeyType?` (padrão `'next'`) | Rótulo `bodySmall` acima; moldura de 54px (`surface`, borda `border`); borda `brandSecondary` no foco e `error` com erro; erro em `caption` com `accessibilityRole="alert"` e repetido em `accessibilityHint`. Com `secureTextEntry`, botão Mostrar/Ocultar (`minWidth: 76`, alto 44, label `Mostrar senha`/`Ocultar senha`, `selected`). Fixa `autoCapitalize="none"`, `autoCorrect={false}` e `textContentType` (`password`, `newPassword` ou `emailAddress`), então só serve a e-mail e senha |
-| `AuthLink` | `features/auth/components/auth-link.tsx` (4 usos) | `href` (`'/'`, `'/sign-up'` ou `'/forgot-password'`), `label`, `align?` (`'center'` padrão, `'left'`, `'right'`) | `Link` do `expo-router` com `accessibilityRole="link"`, `minHeight: 44`, texto `brandSecondary`. `href` é uma união fechada de três rotas |
-| `AuthScreen` | `features/auth/components/auth-screen.tsx` (6 usos) | `title`, `subtitle`, `children` | `ScrollView` centralizado, `maxWidth: 440`, logo horizontal (`accessibilityLabel` "Reelix — filmes e séries"), linha de marca de 40×3, título (`accessibilityRole="header"`, `display`, `extraBold`), cartão de formulário (`surface`, `radii.large`). Mostra `BackButton` quando `pathname !== '/'` |
-| `FormMessage` | `features/auth/components/form-message.tsx` (3 usos) | `message`, `tone` (`'error'` ou `'success'`) | `Text` com `accessibilityLiveRegion="polite"`; role `alert` no erro. Erro de **API** não usa este componente (usa toast); serve a mensagens inline de formulário |
-| `IconAction` | `components/ui/icon-action.tsx` (5 usos) | `label`, `onPress`, `children` (o ícone), `selected?`, `disabled?`, `loading?`, `radio?` | Botão 44×44 (`radii.small`, borda de 2px). Papel: `button` sem `selected`, `checkbox` com `selected`, `radio` com `radio`. `selected` troca borda para `brand` e fundo para `brandSurface`. `loading` mostra `ActivityIndicator`. Mostra tooltip com o `label` em hover, foco e toque longo (largura `posterWidth + spacing.large`). Pressionado/desabilitado/carregando: `opacity` 0,65 |
-| `ModalDialog` | `components/ui/modal-dialog.tsx` (5 usos) | `visible`, `title`, `onClose`, `busy?`, `children` | `Modal` transparente com `animationType="fade"`; overlay de tela cheia em `background` (**opaco**, não é scrim), diálogo `surface` com `radii.medium`, `maxWidth: drawerWidth * 2`, corpo em `ScrollView` e `KeyboardAvoidingView`. `accessibilityViewIsModal`; fechar por botão "Fechar janela" (44px), toque no fundo ou botão voltar do Android; com `busy` o fechamento fica bloqueado. Renderiza o próprio `ToastViewport` (o `Modal` cobre o do provider) |
-| `UserAvatar` | `components/ui/user-avatar.tsx` (5 usos) | `name`, `avatarKey?`, `uri?`, `size?` (padrão `dimensions.minimumTouchTarget`) | Círculo (`radii.pill`). Ordem: SVG do `avatarOptions` pela chave, depois imagem `uri` (`expo-image`), depois inicial do nome (`pt-BR`). `accessibilityRole="image"` com label "Avatar de {nome}, {personagem}". Exporta `avatarOptions` (9 itens: `key`, `label`, `category`, `Graphic`) |
-| `ConfirmDialog` | `components/ui/confirm-dialog.tsx` (2 usos: tracking e comentários) | `visible`, `title`, `message`, `confirmLabel`, `onConfirm`, `onCancel`, `busy?` | Substitui `Alert.alert` (no-op no RN Web): `ModalDialog` com o texto, `PrimaryButton` de confirmação e "Cancelar" secundário; com `busy` o fechamento fica bloqueado. Única mudança visual da spec `0018` |
-| `ToggleRow` | `components/ui/toggle-row.tsx` (3 telas) | `label`, `description`, `value`, `onValueChange`, `disabled?`, `accessibilityHint?`, `variant?` (`divided` padrão, `plain`, `privacy`) | Linha com texto e `Switch` (`thumbColor` `white`, `trackColor` `surfaceElevated`/`brand`). As variantes preservam as três aparências antigas (conquistas, notificações, perfil) até a spec `0019` |
-| `Chip`, `SegmentButton`, `TabButton` | `components/ui/chip.tsx` | `label`, `selected` (`active` no `TabButton`), `onPress` | `Chip`: `checkbox`, 44px, seleção múltipla. `SegmentButton`: `button` com `selected`, 48px, `flex: 1`. `TabButton`: papel `tab`, pílula de 44px |
-| `SmallButton` | `components/ui/small-button.tsx` | `label`, `onPress`, `disabled?`, `accessibilityLabel?`, `iconOnly?` | Botão compacto de 44px (`surfaceElevated`, borda `border`); `iconOnly` usa glifo grande para setas |
-| `Pager` | `components/ui/pager.tsx` | `page`, `pageSize`, `totalCount`, `onChange`, `variant?` (`pages` padrão, `count`), `label?`, `unit?`, `isFetching?` | Paginação numerada. `pages` (listas): setas e "Página N de M", some com 1 página. `count` (tracking): "Página N · T unidade" e setas, com "Atualizando..." enquanto busca. O cálculo de páginas vem de `lib/pagination` (`getTotalPages`) |
-| `LoadingState`, `RetryState` | `components/ui/loading-state.tsx` | `label` / `onRetry` | `LoadingState`: `ActivityIndicator` com texto e live region `polite`. `RetryState`: `PrimaryButton` secundário "Tentar novamente"; o erro em si vai para o toast |
+| `Text` | `text.tsx` (3; base dos demais primitivos) | `variant` (`display`, `title`, `section`, `body` padrão, `bodySmall`, `caption`, `label`, `eyebrow`), `tone` (`primary`, `secondary`, `brand`, `accent`, `error`, `success`, `warning`, `onBrand`), `weight?` (família), `numeric?` (números tabulares), `header?`, `align?`, `style`, demais props de `Text` | Tamanho, `lineHeight` e família vêm de tokens; `header` dá `accessibilityRole="header"`; títulos, rótulos e `eyebrow` limitam a escala em `textScale.maxFontSizeMultiplier` (1,5). Para truncar, passe `numberOfLines` e dê `minWidth: 0` ao contêiner |
+| `Icon` | `icon.tsx` (3) | `name` (22 ícones de `navigation-icons` em uso), `size` (`small`/`medium`/`large` de `iconSizes`), `tone` (`neutral`, `muted`), `rotate` (0/90/180/270), `accessibilityLabel?`, `style`, `testID` | Decorativo e oculto do leitor de tela por padrão; com `accessibilityLabel` vira `image`. `arrow-down` girado 90° é a seta de voltar/anterior (sem SVG novo). Os SVGs do kit têm traço fixo `neutral`, então `tone` só atenua |
+| `Button` | `button.tsx` (52) | `label`, `onPress`, `variant` (`primary` padrão, `secondary`, `quiet`, `destructive`), `size` (`md` = `controlHeight`, `sm` = `compactControlHeight`), `loading?`, `disabled?`, `icon?`, `fullWidth?` (padrão `true`), `accessibilityLabel?`, `accessibilityHint?`, `style`, `testID`, `ref` | Substitui o `PrimaryButton` e o `SmallButton`. `primary`: `brand` com rótulo `onBrand`; `secondary`: `surfaceElevated` com borda `border`; `quiet`: transparente com rótulo `error`; `destructive`: `surfaceElevated` com borda e rótulo `error`. `loading` mostra spinner, mantém o rótulo como `accessibilityLabel`, marca `busy` e não dispara `onPress`. Foco: anel `focusRing` |
+| `Input` | `input.tsx` (12) | `label` (visível), `value`, `onChangeText`, `hideLabel?`, `placeholder?`, `error?`, `hint?`, `multiline?`, `maxLength?` (contador "n/máx"), `inputMode?`, `keyboardType?`, `autoComplete?`, `autoCapitalize?`, `autoCorrect?`, `textContentType?`, `returnKeyType?`, `onSubmitEditing?`, `onBlur?`, `secureTextEntry?` (alternador Mostrar/Ocultar), `editable?`, `accessibilityHint?`, `style`, `testID` | Campo controlado sem `react-hook-form`; borda `borderStrong`, foco com `focusRing`, erro com borda `error` e mensagem abaixo (`accessibilityRole="alert"`). Nunca bloqueia colar nem usa `autoFocus`. `hideLabel` só para buscas com rótulo óbvio (o rótulo continua para o leitor de tela) |
+| `Card` | `card.tsx` (1) | `variant` (`surface`, `elevated`, `form`), `padding` (`none`, `small`, `medium` padrão, `large`), `bordered?`, `onPress?` (vira `button`), `accessibilityLabel?`, `accessibilityHint?`, `style`, `testID` | Superfície com raio e padding por token; pressionável com foco visível |
+| `Badge` | `badge.tsx` (2, com `SegmentedControl`) | `count`, `plus?`, `tone` (`brand`, `neutral`), `accessibilityLabel?`, `style`, `testID` | Some com `count <= 0`; mostra `99+` acima de 99. Oculto do leitor de tela por padrão: o controle decorado diz a contagem (ex.: "Notificações, 3 não lidas") |
+| `Switch` | `switch.tsx` (3) | `label`, `description?`, `value`, `onValueChange`, `disabled?`, `accessibilityHint?`, `divided?` (padrão `true`), `style`, `testID` | Linha inteira é um elemento `switch` com `accessibilityState.checked` e rótulo + descrição; trilha nativa com cores de token (`brand`/`surfaceElevated`), oculta do leitor. Substitui o `ToggleRow` (aparência única) |
+| `Chip` | `chip.tsx` (1) | `label`, `selected`, `onPress`, `disabled?`, `style`, `testID` | Seleção múltipla (`checkbox`), 44 px, foco visível |
+| `SegmentedControl` | `segmented-control.tsx` (10) | `options` (`value`, `label`, `icon?`, `accessibilityLabel?`, `badge?`), `value`, `onChange`, `kind` (`tabs` → `tablist`/`tab` com `selected`; `radio` → `radiogroup`/`radio` com `checked`), `appearance` (`pill`, `segment`, `underline`), `scrollable?`, `stretch?`, `accessibilityLabel?`, `style`, `testID` | Escolha única; seleção marcada por estado e forma, não só cor; alvo 44 px; rola na horizontal com `scrollable`. Substitui `TabButton`, `SegmentButton` e os `Pressable role="tab"` locais |
+| `Pagination` | `pagination.tsx` (5) | `page`, `pageSize`, `totalCount`, `onChange`, `variant` (`pages`, `count`), `label?`, `unit?`, `isFetching?`, `style`, `testID` | Setas com `Icon` (anterior/próxima, rótulos pt-BR "Página anterior de X"), desabilitadas nas pontas e durante a busca; "Página X de Y" ou "Página X · N unidade" com números tabulares e live region. Substitui o `Pager` e as setas de `my-ratings` |
+| `Skeleton` | `skeleton.tsx` (0; para a `0020`) | `width?`, `height`, `radius?`, `style`, `testID` | Bloco `surfaceElevated` com pulso de opacidade (`motion.duration.pulse`); estático com reduzir movimento; decorativo |
+| `LoadingState` | `loading-state.tsx` (8) | `label`, `variant` (`inline`, `fullscreen`), `hideLabel?`, `style`, `testID` | Spinner `brand` + texto, `accessibilityLiveRegion="polite"` |
+| `EmptyState` | `empty-state.tsx` (2) | `title`, `description?`, `action?` (`label`, `onPress`), `illustration?` (`ui/empty-state.svg`), `align?`, `style`, `testID` | Título, convite e ação opcional (`Button` secundário) |
+| `ErrorState` | `error-state.tsx` (7) | `message`, `onRetry`, `retryLabel?` ("Tentar novamente"), `retrying?`, `style`, `testID` | Mensagem com `accessibilityRole="alert"` e botão de nova tentativa; o erro de API em si continua no toast. Substitui o `RetryState` |
+| `Screen` | `screen.tsx` (2) | `edges?` (todas), `scroll` (`scroll`, `none`), `contentMaxWidth?`, `centered?`, `gap?`, `refreshControl?`, `style`, `contentStyle?`, `testID` | `SafeAreaView` + fundo `background` + gutter `spacing.medium` + `keyboardShouldPersistTaps="handled"`; listas longas usam `scroll="none"` com `FlatList` como filho. Usado por `settings` e `AuthScreen` |
+| `ModalDialog` | `modal-dialog.tsx` (5) | `visible`, `title`, `onClose`, `busy?`, `children` | `Modal` sobre `overlayScrim` translúcido, diálogo `surface` com `elevation.overlay` e `dialogMaxWidth`; fade desligado com reduzir movimento. Fecha por botão (`Icon close`), toque no fundo ou voltar do Android, exceto em `busy`. Renderiza o próprio `ToastViewport` |
+| `ConfirmDialog` | `confirm-dialog.tsx` (2: histórico do tracking e comentários) | `visible`, `title`, `description`, `confirmLabel` (nomeia a ação), `cancelLabel?`, `destructive?`, `onConfirm`, `onCancel`, `busy?` | Único padrão de confirmação (o alerta nativo não funciona no RN Web). Foco inicial no cancelar; `destructive` usa o `Button destructive`; `busy` bloqueia o fechamento |
+| `IconAction` | `icon-action.tsx` (6) | `label`, `onPress`, `children` (o ícone), `selected?`, `disabled?`, `loading?`, `radio?` | Botão 44×44 com borda `thick`; papel `button`/`checkbox`/`radio`; tooltip com o `label` em hover, foco e toque longo |
+| `UserAvatar` | `user-avatar.tsx` (5) | `name`, `avatarKey?`, `uri?`, `size?` | SVG do `avatarOptions`, depois imagem, depois inicial; `accessibilityRole="image"` |
 
 ### 5.2 Navegação
 
 | Componente | Arquivo | Props | Comportamento |
 | --- | --- | --- | --- |
-| `AppHeader` | `components/navigation/app-header.tsx` (1 uso: `home`) | nenhuma | Logo branco (`logoWidth`×`logoHeight`), botões de busca e notificações (44px, `radii.pill`, `surfaceElevated`), badge de não lidas (`brand`, mostra `99+`) com label "Notificações, N não lidas", e o `UserDrawer`. Consulta a contagem a cada 60s; erro vai para `useErrorToast` |
-| `BackButton` | `components/navigation/back-button.tsx` (14 usos) | `onPress?` | Dois `IconAction`: "Voltar" (**glifo `←` em `Text`**, não ícone) e "Ir para Home" (`home.svg`). Sem `onPress`, volta; sem histórico, vai a `/home` (com sessão) ou `/` |
-| `UserDrawer` | `components/navigation/user-drawer.tsx` (1 uso, dentro do `AppHeader`) | nenhuma | Avatar como gatilho (`accessibilityState.expanded`), `Modal` com `Animated.View` deslizando (`translateX`, 220ms abrir e 200ms fechar, largura `min(320, tela - 44)`), nome e e-mail, conquistas (`AchievementGrid compact`), 9 destinos de navegação, confirmação inline de "Sair da conta". Renderiza seu `ToastViewport` |
+| `AppHeader` | `components/navigation/app-header.tsx` (1 uso: `home`) | nenhuma | Logo branco, busca e notificações (44 px) com `Badge` de não lidas (label "Notificações, N não lidas") e o `UserDrawer` |
+| `BackButton` | `components/navigation/back-button.tsx` | `onPress?` | Dois `IconAction`: "Voltar" (`Icon arrow-down` girado 90°) e "Ir para Home" (`Icon home`) |
+| `UserDrawer` | `components/navigation/user-drawer.tsx` (dentro do `AppHeader`) | nenhuma | `Modal` com `Reanimated.View` deslizando (`motion.duration.entrance` ao abrir, `exit` ao fechar, curva `standard`; instantâneo com reduzir movimento), fundo `overlayScrim`, 9 destinos e confirmação inline de saída (a unificação com `ConfirmDialog` fica para a `0020`) |
 
 ### 5.3 Toast (`providers/toast-provider.tsx`)
 
@@ -146,48 +164,41 @@ Contagens de uso: quantidade de arquivos que importam o componente (grep de `imp
 | --- | --- |
 | `ToastProvider` | Envolve o app em `_layout.tsx`, dentro do `QueryClientProvider` e fora do `AuthProvider`; renderiza um único `ToastViewport` |
 | `useToast()` | `{ toast, showToast(message, tone?), showError(message), dismissToast() }`; lança erro fora do provider. `tone` é `'error'` (padrão) ou `'success'` |
-| `useErrorToast(error, message)` | Chama `showError(message)` quando `error` é verdadeiro; dispara de novo se `error` mudar de identidade |
-| `ToastViewport` | Exibe o toast atual; deve ser renderizado **dentro** de todo `Modal` próprio (já feito em `ModalDialog` e `UserDrawer`) |
+| `useErrorToast(error, message)` | Chama `showError(message)` quando `error` é verdadeiro (401 é tratado globalmente) |
+| `ToastViewport` | Exibe o toast atual; renderizado **dentro** de todo `Modal` próprio (`ModalDialog`, `UserDrawer`) |
 
-Comportamento: só **um** toast por vez (um novo substitui o atual), some após 5 s (`TOAST_DURATION_MS`), entra com fade de 180ms, aparece no topo respeitando a área segura. Erro: borda `brand`, título "Algo deu errado" em `brandSecondary`, live region `assertive`. Sucesso: borda e título `success`, título "Tudo certo", `polite`. Botão de fechar de 44px com o glifo `×` e label "Fechar aviso". Nenhum código chama `showToast(..., 'success')` hoje.
+Comportamento: um toast por vez, some após 5 s, entra com fade `reanimated` de `motion.duration.base` (180 ms; instantâneo com reduzir movimento), no topo respeitando a área segura, `zIndices.toast` e `elevation.overlay`. Erro: borda, indicador e título "Algo deu errado" em `error`, live region `assertive`. Sucesso: `success`, "Tudo certo", `polite`. Fechar: botão de 44 px com `Icon close` e label "Fechar aviso".
 
 ### 5.4 Composições de feature (não são primitivos)
 
 | Componente | Arquivo | Props | Papel |
 | --- | --- | --- | --- |
-| `TitlePosterCard` | `features/catalog/components/title-poster-card.tsx` (6 usos) | `title` (`id`, `provider`, `externalId`, `contentType`, `title`, `releaseDate`, `posterUrl`, `genres?`), `children?`, `actionLabel?` | Card 120×180 que abre `/title/...`; pôster ausente mostra "Pôster indisponível". Label "{actionLabel ?? 'Abrir detalhes de'} {título}" |
-| `MediaTitleRow` | `features/catalog/components/media-title-row.tsx` (2 usos) | `title` (`CatalogTitle`), `children?`, `layout?` (`'row'` ou `'poster'`) | Linha com pôster 64×96, tipo, ano e gêneros; `children` viram ações abaixo |
-| `AchievementMedal` | `features/gamification/components/achievement-medal.tsx` (3 usos) | `code`, `title`, `earned`, `size?` (64) | Mapeia 8 códigos para os SVGs de `badges/`; código desconhecido retorna `null`; bloqueada com `opacity` 0,35; `accessibilityRole="image"` |
+| `TitlePosterCard` | `features/catalog/components/title-poster-card.tsx` (6 usos) | `title` (`id`, `provider`, `externalId`, `contentType`, `title`, `releaseDate`, `posterUrl`, `genres?`), `children?`, `actionLabel?` | Card `posterWidth`×`posterHeight` que abre `/title/...`; pôster ausente mostra "Pôster indisponível". Label "{actionLabel ?? 'Abrir detalhes de'} {título}" |
+| `MediaTitleRow` | `features/catalog/components/media-title-row.tsx` (2 usos) | `title` (`CatalogTitle`), `children?`, `layout?` (`'row'` ou `'poster'`) | Linha com pôster `rowPosterWidth`×`rowPosterHeight`, tipo, ano e gêneros; `children` viram ações abaixo |
+| `AchievementMedal` | `features/gamification/components/achievement-medal.tsx` (3 usos) | `code`, `title`, `earned`, `size?` (64) | Mapeia 8 códigos para os SVGs de `badges/`; código desconhecido retorna `null`; bloqueada com `opacities.muted`; `accessibilityRole="image"` |
 | `AchievementGrid` | `features/gamification/components/achievement-grid.tsx` (2 usos) | `achievements`, `compact?` | Grade de medalhas tocáveis que abre `ModalDialog` com detalhes |
 | `SocialActivityCard` | `features/social/components/social-activity-card.tsx` (2 usos) | `activity`, `compact?` | Atividade de amigo; busca o título por React Query, erro via toast |
 | `TitleCollectionActions` | `features/lists/components/title-collection-actions.tsx` | `title` | Ações Quero assistir, favoritar e adicionar a lista (com `ModalDialog`) |
-| `RatingReviewSection` | `features/ratings/components/rating-review-section.tsx` | `targetId`, `targetType`, `seriesId?`, `allowRating?` (`true`) | Nota em meia estrela, comentário, audiência e spoiler; confirma exclusão com `ConfirmDialog` |
-| Seções da Home | `features/home/components/` | `DiscoveryFeedSection` (`title`, `type`, `category`, `genreIds?`), `FavoriteTitleSection` (`type`, `title`, `collection?`), `StartWatchingSection`, `TrackedSeriesSection` (`onOpenTracking`), `UpcomingCalendarSection` | Cada uma reimplementa seus blocos de carregando, vazio e erro |
+| `RatingReviewSection` | `features/ratings/components/rating-review-section.tsx` | `targetId`, `targetType`, `seriesId?`, `allowRating?` (`true`) | Nota em meia estrela, comentário (`Input` multilinha com contador), audiência e spoiler; confirma exclusão com `ConfirmDialog destructive` |
+| Seções da Home | `features/home/components/` | `DiscoveryFeedSection` (`title`, `type`, `category`, `genreIds?`), `FavoriteTitleSection` (`type`, `title`, `collection?`), `StartWatchingSection`, `TrackedSeriesSection` (`onOpenTracking`), `UpcomingCalendarSection` | O calendário usa `SegmentedControl`, `LoadingState`, `ErrorState` e `EmptyState`; as demais seções ainda têm blocos próprios (`0020`) |
 | `formatRatingStars` | `features/ratings/rating-stars.ts` | `score` | Função, não componente: devolve texto com `★`, `◐` e `☆` |
+| `AuthInput<TValues>` | `features/auth/components/auth-input.tsx` (4 formulários) | `control`, `name`, `label`, `placeholder?`, `autoComplete?`, `autoCapitalize?`, `keyboardType?`, `textContentType?`, `secureTextEntry?`, `returnKeyType?` | Adaptador `Controller` do `react-hook-form` sobre `Input`; não fixa mais `textContentType` nem `autoCapitalize` (os formulários passam) |
+| `AuthScreen` | `features/auth/components/auth-screen.tsx` | `title`, `subtitle`, `children` | `Screen` centrado com `formMaxWidth`, logo horizontal, faixa de marca, título `display` e `Card variant="form"` |
 
-### 5.5 Componentes ausentes hoje
+### 5.5 Lacunas que continuam
 
-Cada item abaixo foi procurado no código e não existe como componente compartilhado.
+Entregue pela `0019`: `Text`, `Screen`, `Card`, `Input`, `SegmentedControl` (abas), `Badge`, `Icon`, `Switch`, `Skeleton`, `EmptyState`, `ErrorState`, `LoadingState`, `Pagination`, `ConfirmDialog` como padrão único, tokens de sombra/elevação/`lineHeight`/duração/`zIndex`. O que ainda falta:
 
-| Ausente | O que existe no lugar |
-| --- | --- |
-| `Text` / tipografia | `Text` do RN com `color` + `fontSize` + `fontFamily` repetidos em cada `StyleSheet` |
-| `Screen` / layout de tela | `SafeAreaView` em 5 telas, `ScrollView` e `View` soltos nas demais; sem cabeçalho de tela compartilhado |
-| `Card` / `Surface` | `surface` + `radii` + `padding` repetidos (`formCard`, `status`, cartões de seção) |
-| `Input` genérico | `TextInput` cru em 8 arquivos (`lists`, `onboarding`, `profile`, `search`, `social`, `tracking`, `title-collection-actions`, `rating-review-section`), cada um com seu estilo; `AuthInput` só serve a autenticação |
-| `Tabs` | `Pressable` com `accessibilityRole="tab"` implementado em `home`, `search`, `social`, `social-profile` e no calendário (`TabButton` só cobre as listas); `Chip`, `SegmentButton` e `TabButton` já existem em `components/ui` |
-| `Skeleton` | Não existe; carregamento é `ActivityIndicator` (76 usos) |
-| `EmptyState` | Texto solto; `assets/brand/ui/empty-state.svg` sem uso |
-| `ErrorState` | Bloco "status" + "Tentar novamente" reescrito em cada seção (`LoadingState` e `RetryState` existem em `components/ui`, usados só pelo tracking) |
-| "Carregar mais" | `onEndReached` em `FlatList` e botões como "Mais listas" (`Pager` cobre só a paginação numerada) |
-| `Switch` genérico | `ToggleRow` (`components/ui`) envolve o `Switch` do RN com `thumbColor` e `trackColor` |
-| `Badge` | Badge de não lidas inline no `AppHeader` |
-| `Icon` | Cada SVG importado individualmente com `width`/`height` de `dimensions.iconSize` |
-| Padrão único de confirmação | `ConfirmDialog` (`components/ui`) cobre "Desmarcar como assistido?" e "Excluir comentário?"; "Remover amizade?", "Excluir lista?" e o logout ainda usam `ModalDialog` ou confirmação inline |
-| `ProgressBar` | Trilha de progresso inline em `gamification.tsx` e `onboarding.tsx` |
-| `RatingStars` (controle) | Botões de estrela inline em `rating-review-section.tsx` e glifos em `rating-stars.ts` |
-| `Divider`, `SectionHeader` | Não procurados em detalhe; estilos repetidos |
-| Tokens de sombra, elevação, `lineHeight`, duração, `zIndex` | Valores soltos |
+| Ausente | O que existe no lugar | Quem resolve |
+| --- | --- | --- |
+| Adoção ampla de `Text`, `Screen`, `Card`, `LoadingState`/`Skeleton` e `EmptyState` | A `0019` só fez a troca mecânica (adoção mínima); a maioria das telas ainda usa `Text` do RN com estilos de token e ~45 `ActivityIndicator` soltos | `0020` |
+| "Carregar mais" | `onEndReached` em `FlatList` e botões como "Mais listas" | `0020` |
+| `ProgressBar` | Trilha inline em `gamification` e `onboarding` (já com `dimensions.progressBarHeight`) | `0020` |
+| `RatingStars` (controle) | Botões de estrela inline e glifos `★◐☆` em `rating-stars.ts` | `0020` |
+| `Divider`, `SectionHeader` | Estilos repetidos | `0020` |
+| Confirmação de logout, "Remover amizade?" e "Excluir lista?" | `UserDrawer` inline e `ModalDialog` com dois `Button` | `0020` |
+| Ícone com cor por tom | SVGs do kit têm traço fixo; `Icon tone` só atenua | Kit com `currentColor` (fora da `0019`, P5) |
+| Testes de componente e `testID` em uso | Primitivos aceitam `testID`; não há runner | `0022`/`0023` |
 
 ## 6. Como adicionar um componente
 
@@ -198,7 +209,7 @@ Cada item abaixo foi procurado no código e não existe como componente comparti
 5. Trate os estados: carregando, desabilitado, erro e foco. Erros de API passam pelo toast, não pelo componente.
 6. Verifique alvo de 44px, roles, labels, `accessibilityState` e contraste dos pares novos (use os números de `DESIGN.md` §2.5 ou calcule).
 7. Use o componente em pelo menos uma tela real e, se a tela mudou, atualize `.docs/design/wireframes/reelix-visual-wireframes.html`.
-8. Rode `npx expo lint` e `npx tsc --noEmit` em `mobile/` antes de concluir.
+8. Rode `npm run lint`, `npx tsc --noEmit` e, se mexeu em token, `npm run tokens:check` em `mobile/` antes de concluir.
 9. Atualize este documento (§1, §5 e §5.5) se o contrato ou o local mudar.
 
 ## 7. Do / Don't
@@ -207,7 +218,7 @@ Cada item abaixo foi procurado no código e não existe como componente comparti
 | --- | --- |
 | Compor primitivos para montar uma tela | Copiar um componente e trocar uma cor |
 | Usar `colors.brand` e demais tokens | Escrever `#FF2D55` no componente |
-| Manter um único `PrimaryButton` com `variant` | Criar `RedButton`, `BigButton` |
+| Manter um único `Button` com `variant`/`size` | Criar `RedButton`, `BigButton` |
 | Passar `loading`/`disabled` ao botão | Esconder o botão enquanto envia |
 | Importar `@/theme/tokens` | Importar valores de `design-tokens.json` no código |
 | Testar estados e leitor de tela | Validar só o caminho feliz |
@@ -215,20 +226,20 @@ Cada item abaixo foi procurado no código e não existe como componente comparti
 
 ## 8. Lacunas para implementar
 
-Consolidação planejada na spec futura em `.specs/`; nada abaixo está em andamento.
+Resolvidas pela `0019` (2026-11-29):
 
-- [ ] Criar `Text` com variantes de `typography` e `lineHeight` tokenizado.
-- [ ] Criar `Screen` (área segura, `ScrollView`, cabeçalho, estados de carregamento/erro).
-- [ ] Criar `Card`/`Surface` e `Input` genérico (e desacoplar do `react-hook-form` ou criar variante controlada).
-- [ ] Criar `Tabs` (unificar `TabButton` e os `Pressable` com papel `tab`), `Badge`, `ProgressBar`, `RatingStars` (controle) e `Icon`. (`Chip` e `ToggleRow` já existem, com as aparências antigas preservadas.)
-- [ ] Criar `EmptyState`, `ErrorState` e `Skeleton`; adotar `LoadingState`/`RetryState` nas demais telas; aproveitar ou descartar `ui/empty-state.svg`.
-- [ ] Adotar o `ConfirmDialog` nas confirmações que ainda usam `ModalDialog` ou inline (amizade, lista, logout).
-- [ ] Fazer o `PrimaryButton` (já em `components/ui`) aceitar `style`.
-- [ ] Trocar `←` e `×` por ícones do kit e `★◐☆` por controle acessível.
-- [ ] Tokens de sombra, elevação, `lineHeight`, duração e `zIndex`; remover os 2 hex fora de `tokens.ts` e o `fontSize: 24`.
-- [ ] Migrar paddings, margins, raios e dimensões numéricos para tokens.
-- [ ] Sincronizar `tokens.ts` e `design-tokens.json` (§3.3); decidir `error` distinto de `brandSecondary`.
-- [ ] Migrar animações para `react-native-reanimated` (ou remover a dependência) e respeitar movimento reduzido.
-- [ ] Decidir o destino de `expo-symbols`, `@expo/ui` e `expo-glass-effect` (instalados, sem uso).
-- [ ] Adicionar `testID` e testes de componente.
-- [ ] Remover os assets do template Expo de `assets/images/` e `assets/expo.icon/` se confirmado que não são usados.
+- [x] `Text` com variantes de `typography` e `lineHeights`.
+- [x] `Screen` (área segura, rolagem, gutter); `Card`; `Input` genérico controlado (o `AuthInput` virou adaptador).
+- [x] `SegmentedControl` (unifica `TabButton`, `SegmentButton` e os `Pressable role="tab"`), `Badge` e `Icon`.
+- [x] `EmptyState`, `ErrorState` e `Skeleton`; `ui/empty-state.svg` usado pelo `EmptyState`.
+- [x] `Button` com `style`, `size`, `icon` e `destructive` (substitui `PrimaryButton` e `SmallButton`).
+- [x] `←` e `×` trocados por `Icon` (`arrow-down` girado e `close`).
+- [x] Tokens de sombra, elevação, `lineHeight`, `letterSpacing`, borda, opacidade, duração, `zIndex`, foco e dimensões; zero hex, `fontSize`, padding, raio e dimensão literais fora de `theme` (lint).
+- [x] `tokens.ts` e `design-tokens.json` sincronizados por script; `error` distinto de `brandSecondary`.
+- [x] Animações em `react-native-reanimated` com reduzir movimento.
+- [x] `expo-symbols`, `@expo/ui` e `expo-glass-effect` removidos; PNGs do template e `assets/expo.icon/` removidos.
+
+Ainda abertas (ver §5.5):
+
+- [ ] Adoção ampla dos primitivos, `ProgressBar`, `RatingStars` (controle e glifos `★◐☆`), `Divider`, `SectionHeader` e confirmações restantes no `ConfirmDialog` (`0020`).
+- [ ] Testes de componente com `testID` (`0022`/`0023`).

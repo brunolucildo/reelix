@@ -146,8 +146,8 @@ Regras de qualidade do alvo: `CancellationToken` em toda operação de I/O; `GET
 ```text
 mobile/src/
   app/          # rotas do Expo Router, finas (maior arquivo: 223 linhas): compõem hooks e componentes da feature
-  components/   # só ui/ (primitivos: PrimaryButton, IconAction, ModalDialog, ConfirmDialog, UserAvatar, ToggleRow,
-                #   Chip, SmallButton, Pager, LoadingState...) e navigation/ (AppHeader, UserDrawer, BackButton)
+  components/   # só ui/ (primitivos da spec 0019: Text, Button, Input, Card, Switch, SegmentedControl, Pagination,
+                #   EmptyState, ErrorState, ConfirmDialog, Icon...) e navigation/ (AppHeader, UserDrawer, BackButton)
   features/     # <modulo>/{api,hooks,components}: account, auth, catalog, gamification, home, lists, notifications,
                 #   onboarding, profile, ratings, social, tracking; mais query-keys.ts e schemas.ts (zod + RHF) quando há formulário
   lib/          # api-error.ts, http-client.ts, format.ts, pagination.ts, query/ (createQueryClient, stale-time)
@@ -290,7 +290,7 @@ ADRs vivem em `./.adrs/` (`0001` a `0011`, registros retroativos). Crie `./.adrs
 3. ~~**Camada de hooks quase inexistente:** só `use-tracking.ts`.~~ **Resolvido pela spec `0018`:** hooks de query/mutation por feature em `features/<modulo>/hooks` (0 `useQuery`/`useMutation`/`useQueryClient` em rotas e componentes). ~~93 `queryKey` inline sem fábrica, com o mesmo título sob chaves diferentes e cache fragmentado; `getNextPageParam` reescrito 10 vezes.~~ **Resolvido pela `0017`:** fábricas por domínio, uma chave por título, `lib/pagination`.
 4. ~~**Erro e sessão espalhados:** `useErrorToast` 79 vezes, "Sua sessão expirou" 11 vezes, sem `ApiError` tipado nem tratamento global de 401.~~ **Resolvido pela spec `0017`:** `ApiError`, `toUserMessage`, mensagem de sessão em uma constante e 401 global no `QueryClient` (`useErrorToast` segue em uso e ignora 401).
 5. ~~**Guardas duplicadas:** 8 telas repetem `Redirect` apesar de `Stack.Protected`.~~ **Resolvido pela spec `0018`:** os 7 `Redirect` de sessão saíram; `Stack.Protected` é a única guarda de sessão (restam os 2 `Redirect` de onboarding, que não são de sessão).
-6. ~~**Primitivos de UI mal localizados e duplicados:** `PrimaryButton` em `components/auth/`; toggles, chips, pager e estados de loading/erro reimplementados por tela.~~ **Resolvido pela spec `0018`:** primitivos em `components/ui` (as cópias com aparências diferentes foram preservadas por `variant`; unificar é da `0019`).
+6. ~~**Primitivos de UI mal localizados e duplicados:** `PrimaryButton` em `components/auth/`; toggles, chips, pager e estados de loading/erro reimplementados por tela.~~ **Resolvido pela spec `0018`:** primitivos em `components/ui` (as cópias com aparências diferentes foram preservadas por `variant`; a `0019` unificou as aparências e criou os primitivos que faltavam, ver `DESIGN_SYSTEM.md` §5.1).
 7. ~~**Formulários não-auth sem zod/RHF** (validação manual com `useState`).~~ **Resolvido pela spec `0018`:** lists, profile, tracking (data assistida), ratings (comentário) e onboarding usam React Hook Form + zod; buscas de campo único sem envio (`search`, busca do social, busca de títulos) continuam fora do RHF por premissa da spec.
 8. ~~**Formatação e paginação duplicadas** (~20 usos de `Intl.DateTimeFormat`/`toLocale*`), sem módulo `lib/`.~~ **Resolvido pelas specs `0017` e `0018`:** `lib/format`, `lib/pagination` e `lib/query/stale-time`; as três cópias de iniciais viraram `getInitials`.
 

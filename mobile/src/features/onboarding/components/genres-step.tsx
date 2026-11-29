@@ -1,7 +1,8 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { Chip, SegmentButton } from '@/components/ui/chip';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Chip } from '@/components/ui/chip';
+import { SegmentedControl } from '@/components/ui/segmented-control';
+import { Button } from '@/components/ui/button';
 import { onboardingStyles as shared } from '@/features/onboarding/components/onboarding-styles';
 import { MAX_GENRES } from '@/features/onboarding/schemas';
 import type { OnboardingFlowState } from '@/features/onboarding/hooks/use-onboarding-flow';
@@ -15,10 +16,18 @@ export function GenresStep({ flow }: { flow: OnboardingFlowState }) {
     <View style={shared.section}>
       <Text style={shared.eyebrow}>PREFERÊNCIAS</Text>
       <Text accessibilityRole="header" style={shared.title}>Que tipo de história te prende?</Text>
-      <View style={styles.segmented}>
-        <SegmentButton label="Filmes" selected={genreType === 'movie'} onPress={() => flow.setGenreType('movie')} />
-        <SegmentButton label="Séries" selected={genreType === 'series'} onPress={() => flow.setGenreType('series')} />
-      </View>
+      <SegmentedControl
+        kind="radio"
+        appearance="segment"
+        accessibilityLabel="Tipo de conteúdo"
+        options={[
+          { value: 'movie', label: 'Filmes' },
+          { value: 'series', label: 'Séries' },
+        ]}
+        value={genreType}
+        onChange={flow.setGenreType}
+        style={styles.segmented}
+      />
       <Text style={shared.selectedCount}>
         {selectedGenres.length} de {MAX_GENRES} gêneros selecionados
       </Text>
@@ -26,7 +35,7 @@ export function GenresStep({ flow }: { flow: OnboardingFlowState }) {
       {genres.isError ? (
         <View style={styles.messageBlock}>
           <Text style={shared.emptyText}>Gêneros indisponíveis no momento.</Text>
-          <PrimaryButton label="Tentar novamente" variant="secondary" onPress={() => void genres.refetch()} />
+          <Button label="Tentar novamente" variant="secondary" onPress={() => void genres.refetch()} />
         </View>
       ) : (
         <View style={styles.grid}>
@@ -46,9 +55,7 @@ export function GenresStep({ flow }: { flow: OnboardingFlowState }) {
 
 const styles = StyleSheet.create({
   segmented: {
-    flexDirection: 'row',
-    gap: spacing.small,
-    marginTop: 6,
+    marginTop: spacing.extraSmall,
   },
   grid: {
     flexDirection: 'row',

@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BackButton } from '@/components/navigation/back-button';
-import { TabButton } from '@/components/ui/chip';
+import { SegmentedControl } from '@/components/ui/segmented-control';
 import { CatalogSearchSection } from '@/features/lists/components/catalog-search-section';
 import { CollectionSection } from '@/features/lists/components/collection-section';
 import { CustomListsSection } from '@/features/lists/components/custom-lists-section';
@@ -28,11 +28,16 @@ export default function ListsScreen() {
           <Text accessibilityRole="header" style={styles.title}>Seus títulos e listas</Text>
           <Text style={styles.subtitle}>Organize o que você gosta e quer assistir.</Text>
         </View>
-        <View style={styles.tabs}>
-          <TabButton label="Favoritos" active={section === 'favorites'} onPress={() => changeSection('favorites')} />
-          <TabButton label="Watchlist" active={section === 'watchlist'} onPress={() => changeSection('watchlist')} />
-          <TabButton label="Minhas listas" active={section === 'lists'} onPress={() => changeSection('lists')} />
-        </View>
+        <SegmentedControl
+          accessibilityLabel="Seções de listas"
+          options={[
+            { value: 'favorites', label: 'Favoritos' },
+            { value: 'watchlist', label: 'Watchlist' },
+            { value: 'lists', label: 'Minhas listas' },
+          ]}
+          value={section}
+          onChange={changeSection}
+        />
         {mutations.successMessage ? <Text style={styles.successMessage}>{mutations.successMessage}</Text> : null}
         <CatalogSearchSection
           mutations={mutations}
@@ -76,11 +81,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.body,
     fontFamily: fontFamily.regular,
-  },
-  tabs: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.small,
   },
   successMessage: {
     color: colors.success,

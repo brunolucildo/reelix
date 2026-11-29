@@ -2,9 +2,10 @@ import { useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { LoadingState, RetryState } from '@/components/ui/loading-state';
-import { Pager } from '@/components/ui/pager';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
+import { Pagination } from '@/components/ui/pagination';
+import { Button } from '@/components/ui/button';
 import type { TrackingHistoryEntry } from '@/features/tracking/api/tracking-api';
 import { trackingStyles as styles } from '@/features/tracking/components/tracking-styles';
 import { WatchHistoryEntry } from '@/features/tracking/components/watch-history-entry';
@@ -74,11 +75,11 @@ export function WatchHistorySection({ actions, page, onPageChange, onStart, onSa
       {history.isPending ? (
         <LoadingState label="Carregando seu histórico..." />
       ) : history.isError && !history.data ? (
-        <RetryState onRetry={() => void history.refetch()} />
+        <ErrorState message="Não foi possível carregar seu histórico." retrying={history.isFetching} onRetry={() => void history.refetch()} />
       ) : history.data ? (
         <>
           {history.data.totalCount > PREVIEW_SIZE ? (
-            <PrimaryButton
+            <Button
               label={showAll ? 'Mostrar apenas os cinco mais recentes' : 'Ver todos os registros'}
               variant="secondary"
               onPress={() => {
@@ -109,8 +110,8 @@ export function WatchHistorySection({ actions, page, onPageChange, onStart, onSa
               onRemove={() => setEntryToRemove(entry)}
             />
           ))}
-          {history.isError ? <RetryState onRetry={() => void history.refetch()} /> : null}
-          <Pager
+          {history.isError ? <ErrorState message="Não foi possível carregar seu histórico." retrying={history.isFetching} onRetry={() => void history.refetch()} /> : null}
+          <Pagination
             variant="count"
             label="histórico"
             unit="registros"
@@ -125,8 +126,9 @@ export function WatchHistorySection({ actions, page, onPageChange, onStart, onSa
       <ConfirmDialog
         visible={entryToRemove !== null}
         title="Desmarcar como assistido?"
-        message="O registro será removido do seu histórico e o progresso relacionado será atualizado."
-        confirmLabel="Desmarcar"
+        description="O registro será removido do seu histórico e o progresso relacionado será atualizado."
+        confirmLabel="Desmarcar como assistido"
+        destructive
         onCancel={() => setEntryToRemove(null)}
         onConfirm={() => {
           if (entryToRemove) removeEntry(entryToRemove);

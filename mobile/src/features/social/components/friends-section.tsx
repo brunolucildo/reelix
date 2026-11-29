@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { SocialAvatar } from '@/features/social/components/social-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { useSocialQueries } from '@/features/social/hooks/use-social-queries';
@@ -47,7 +47,7 @@ export function FriendsSection({ friends, allFriends, busy, onRemove }: Props) {
         </View>
       ))}
       {friends.hasNextPage ? (
-        <PrimaryButton label="Mais amigos" loading={friends.isFetchingNextPage} onPress={() => void friends.fetchNextPage()} variant="secondary" />
+        <Button label="Mais amigos" loading={friends.isFetchingNextPage} onPress={() => void friends.fetchNextPage()} variant="secondary" />
       ) : null}
     </View>
   );

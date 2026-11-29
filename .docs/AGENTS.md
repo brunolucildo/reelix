@@ -55,6 +55,8 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | instalar módulo Expo            | `npx expo install <pacote>`             |
 | gerar PNGs de plataforma do brand kit | `npm run brand:generate`          |
 | auditar dependências            | `npm audit --audit-level=high`          |
+| verificar tokens (sincronia + contraste) | `npm run tokens:check`        |
+| regenerar `design-tokens.json`  | `npm run tokens:sync`                   |
 
 Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`).
 

@@ -1,6 +1,6 @@
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { ActivityHeader } from '@/features/social/components/activity-header';
 import { DiscoverSection } from '@/features/social/components/discover-section';
 import { FriendsSection } from '@/features/social/components/friends-section';
@@ -39,7 +39,7 @@ export default function SocialScreen() {
             />
 
             {canLoad && activeQuery.isPending ? <ActivityIndicator accessibilityLabel="Carregando" color={colors.brand} /> : null}
-            {canLoad && activeQuery.isError ? <PrimaryButton label="Tentar novamente" onPress={() => void activeQuery.refetch()} variant="secondary" /> : null}
+            {canLoad && activeQuery.isError ? <Button label="Tentar novamente" onPress={() => void activeQuery.refetch()} variant="secondary" /> : null}
 
             {activeTab === 'discover' ? (
               <DiscoverSection
@@ -78,7 +78,7 @@ export default function SocialScreen() {
             ) : null}
           </View>
         }
-        ListFooterComponent={isFeed && feed.hasNextPage ? <View style={socialStyles.container}><PrimaryButton label="Mais atividades" loading={feed.isFetchingNextPage} onPress={() => void feed.fetchNextPage()} variant="secondary" /></View> : undefined}
+        ListFooterComponent={isFeed && feed.hasNextPage ? <View style={socialStyles.container}><Button label="Mais atividades" loading={feed.isFetchingNextPage} onPress={() => void feed.fetchNextPage()} variant="secondary" /></View> : undefined}
       />
       <RemoveFriendDialog
         friend={screen.friendToRemove}

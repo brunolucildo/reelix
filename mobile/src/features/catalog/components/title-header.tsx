@@ -6,7 +6,8 @@ import { StyleSheet, Text, View } from 'react-native';
 import { BackButton } from '@/components/navigation/back-button';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { formatDateLong } from '@/lib/format';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { useMotionDuration } from '@/lib/use-reduced-motion';
+import { colors, dimensions, fontFamily, lineHeights, spacing, typography, zIndices } from '@/theme/tokens';
 
 type Props = {
   title: CatalogTitle;
@@ -16,6 +17,7 @@ type Props = {
 
 /** Hero image, names, metadata, action row, genres and synopsis of a catalog title. */
 export function TitleHeader({ title, actions }: Props) {
+  const imageTransition = useMotionDuration('fast');
   const releaseDate = title.releaseDate
     ? formatDateLong(new Date(`${title.releaseDate}T00:00:00`))
     : null;
@@ -23,7 +25,7 @@ export function TitleHeader({ title, actions }: Props) {
   return (
     <>
       {title.backdropUrl || title.posterUrl ? <View style={styles.hero}>
-        <Image accessibilityLabel={`Imagem de ${title.title}`} contentFit="cover" source={{ uri: title.backdropUrl ?? title.posterUrl! }} style={StyleSheet.absoluteFill} transition={150} />
+        <Image accessibilityLabel={`Imagem de ${title.title}`} contentFit="cover" source={{ uri: title.backdropUrl ?? title.posterUrl! }} style={StyleSheet.absoluteFill} transition={imageTransition} />
         <LinearGradient pointerEvents="none" colors={[colors.backgroundTransparent, colors.backgroundTransparent, colors.background]} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} />
         <View style={styles.heroNavigation}><BackButton /></View>
       </View> : <BackButton />}
@@ -56,8 +58,8 @@ export function TitleHeader({ title, actions }: Props) {
 
 const styles = StyleSheet.create({
   hero: { aspectRatio: 16 / 10, maxHeight: dimensions.posterHeight * 3, marginHorizontal: -spacing.medium, marginTop: -spacing.large, backgroundColor: colors.background },
-  heroNavigation: { position: 'absolute', top: spacing.large, left: spacing.medium, zIndex: 2 },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small, zIndex: 1 },
+  heroNavigation: { position: 'absolute', top: spacing.large, left: spacing.medium, zIndex: zIndices.overlay },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small, zIndex: zIndices.raised },
   title: {
     color: colors.textPrimary,
     fontSize: typography.title,
@@ -90,6 +92,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.body,
     fontFamily: fontFamily.regular,
-    lineHeight: typography.body * 1.6,
+    lineHeight: lineHeights.section,
   },
 });

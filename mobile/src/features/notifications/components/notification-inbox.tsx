@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { NotificationInboxItem } from '@/features/notifications/api/notifications-api';
 import { formatDateTime } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   items: NotificationInboxItem[];
@@ -47,7 +47,7 @@ export function NotificationInbox({ items, hasNextPage, isFetchingNextPage, onLo
         </Pressable>
       ))}
       {hasNextPage ? (
-        <PrimaryButton
+        <Button
           label="Carregar mais"
           loading={isFetchingNextPage}
           onPress={onLoadMore}
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
   },
   unreadNotification: {
     borderColor: colors.brand,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
   },
   notificationCopy: {
     flex: 1,
@@ -102,9 +102,9 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.regular,
   },
   unreadDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: dimensions.dotSize,
+    height: dimensions.dotSize,
+    borderRadius: radii.extraSmall,
     backgroundColor: colors.brand,
   },
   emptyText: {

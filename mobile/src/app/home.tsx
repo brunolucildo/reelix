@@ -1,10 +1,12 @@
 import { Redirect, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppHeader } from '@/components/navigation/app-header';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
 import { DiscoveryFeedSection } from '@/features/home/components/discovery-feed-section';
 import { FavoriteTitleSection } from '@/features/home/components/favorite-title-section';
 import { HomeContentTabs, type HomeContentType } from '@/features/home/components/home-content-tabs';
@@ -23,21 +25,17 @@ export default function HomeScreen() {
   );
 
   if (onboarding.isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={styles.secondaryText}>Preparando sua Home...</Text>
-      </View>
-    );
+    return <LoadingState variant="fullscreen" label="Preparando sua Home..." />;
   }
 
   if (onboarding.isError) {
     return (
       <View style={styles.centered}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Não foi possível abrir a Home.
-        </Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void onboarding.refetch()} />
+        <ErrorState
+          message="Não foi possível abrir a Home."
+          retrying={onboarding.isFetching}
+          onRetry={() => void onboarding.refetch()}
+        />
       </View>
     );
   }
@@ -84,7 +82,7 @@ export default function HomeScreen() {
               <Text style={styles.secondaryText}>
                 Escolha gêneros para receber recomendações mais próximas do seu gosto.
               </Text>
-              <PrimaryButton
+              <Button
                 label="Editar preferências"
                 onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })}
                 variant="secondary"
@@ -117,12 +115,6 @@ const styles = StyleSheet.create({
     gap: spacing.medium,
     padding: spacing.large,
     backgroundColor: colors.background,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-    textAlign: 'center',
   },
   secondaryText: {
     color: colors.textSecondary,

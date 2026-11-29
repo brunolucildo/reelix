@@ -4,7 +4,8 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { useMotionDuration } from '@/lib/use-reduced-motion';
+import { colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 type PosterTitle = Pick<
   CatalogTitle,
@@ -23,6 +24,7 @@ export function TitlePosterCard({
   actionLabel?: string;
 }) {
   const router = useRouter();
+  const imageTransition = useMotionDuration('fast');
   const releaseYear = title.releaseDate?.slice(0, 4);
 
   return (
@@ -39,7 +41,7 @@ export function TitlePosterCard({
           contentFit="cover"
           source={{ uri: title.posterUrl }}
           style={styles.poster}
-          transition={150}
+          transition={imageTransition}
         />
       ) : (
         <View style={[styles.poster, styles.missingPoster]}>
@@ -60,7 +62,7 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   pressed: {
-    opacity: 0.72,
+    opacity: opacities.pressed,
   },
   poster: {
     width: dimensions.posterWidth,
