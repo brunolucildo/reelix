@@ -1,0 +1,31 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "accountId": "{ana}",
+    "displayName": "Ana",
+    "biography": "Bio de Ana.",
+    "favorites": [
+      {
+        "titleId": "{movie}",
+        "contentType": "movie",
+        "provider": "tmdb",
+        "externalId": "962001"
+      },
+      {
+        "titleId": "{series}",
+        "contentType": "series",
+        "provider": "tmdb",
+        "externalId": "962002"
+      }
+    ],
+    "relationshipStatus": "accepted",
+    "relationshipId": "{ana-bruno}",
+    "requestSentByMe": false,
+    "isSelf": false,
+    "favoritesShared": true,
+    "watchHistoryShared": true,
+    "ratingsShared": false,
+    "avatarKey": "noir"
+  }
+}

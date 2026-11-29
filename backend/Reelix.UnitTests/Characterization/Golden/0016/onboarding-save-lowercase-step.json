@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "isComplete": false,
+    "currentStep": "genres",
+    "movieGenreIds": [
+      28,
+      35
+    ],
+    "seriesGenreIds": [
+      18,
+      10765
+    ],
+    "favoriteMovieIds": [],
+    "favoriteSeriesIds": []
+  }
+}

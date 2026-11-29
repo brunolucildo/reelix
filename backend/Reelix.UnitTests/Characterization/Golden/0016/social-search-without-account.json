@@ -1,0 +1,13 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "accountId": "{ana}",
+      "displayName": "Zana",
+      "relationshipStatus": null,
+      "relationshipId": null,
+      "requestSentByMe": false
+    }
+  ]
+}

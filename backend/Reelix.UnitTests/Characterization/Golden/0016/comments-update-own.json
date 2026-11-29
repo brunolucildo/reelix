@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "{ana-public}",
+    "targetId": "{movie}",
+    "targetType": "movie",
+    "seriesId": null,
+    "authorName": "Você",
+    "content": null,
+    "containsSpoiler": true,
+    "possibleSpoiler": false,
+    "audience": "private",
+    "moderationStatus": "published",
+    "isOwn": true,
+    "createdAt": "2030-06-15T10:20:30+00:00",
+    "updatedAt": "2030-06-15T10:25:30+00:00",
+    "authorAvatarKey": null
+  }
+}

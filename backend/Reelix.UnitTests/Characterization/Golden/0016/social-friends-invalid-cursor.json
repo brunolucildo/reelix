@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Paginação inválida.",
+    "status": 400,
+    "detail": "O cursor do feed é inválido. (Parameter 'encodedCursor')"
+  }
+}

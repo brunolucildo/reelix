@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "relationshipId": "{eva-bruno}",
+        "accountId": "{eva}",
+        "displayName": "Zeva",
+        "createdAt": "2030-06-15T10:21:30+00:00"
+      },
+      {
+        "relationshipId": "{gil-bruno}",
+        "accountId": "{gil}",
+        "displayName": "Zgil",
+        "createdAt": "2030-06-15T10:21:30+00:00"
+      }
+    ],
+    "nextCursor": null
+  }
+}

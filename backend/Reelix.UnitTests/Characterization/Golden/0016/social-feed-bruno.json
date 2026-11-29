@@ -1,0 +1,57 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{rating-dani-movie-03}",
+        "actorAccountId": "{dani}",
+        "actorDisplayName": "Dani",
+        "activityType": "ratingUpdated",
+        "targetId": "{movie-03}",
+        "targetType": "movie",
+        "provider": "tmdb",
+        "externalId": "963003",
+        "occurredAt": "2030-06-15T10:27:30+00:00",
+        "actorAvatarKey": null
+      },
+      {
+        "id": "{watched-episode}",
+        "actorAccountId": "{ana}",
+        "actorDisplayName": "Ana",
+        "activityType": "episodeWatched",
+        "targetId": "{episode}",
+        "targetType": "episode",
+        "provider": "tmdb",
+        "externalId": "963101",
+        "occurredAt": "2030-06-15T10:26:30+00:00",
+        "actorAvatarKey": "comedy"
+      },
+      {
+        "id": "{rating-ana-movie-01}",
+        "actorAccountId": "{ana}",
+        "actorDisplayName": "Ana",
+        "activityType": "ratingUpdated",
+        "targetId": "{movie-01}",
+        "targetType": "movie",
+        "provider": "tmdb",
+        "externalId": "963001",
+        "occurredAt": "2030-06-15T10:24:30+00:00",
+        "actorAvatarKey": "comedy"
+      },
+      {
+        "id": "{watched-movie-01}",
+        "actorAccountId": "{ana}",
+        "actorDisplayName": "Ana",
+        "activityType": "movieWatched",
+        "targetId": "{movie-01}",
+        "targetType": "movie",
+        "provider": "tmdb",
+        "externalId": "963001",
+        "occurredAt": "2030-06-15T10:23:30+00:00",
+        "actorAvatarKey": "comedy"
+      }
+    ],
+    "nextCursor": null
+  }
+}

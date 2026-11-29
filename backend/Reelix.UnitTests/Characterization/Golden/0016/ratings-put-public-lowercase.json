@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "targetId": "{movie}",
+    "targetType": "movie",
+    "averageScore": 4.5000000000000000,
+    "publicCount": 1,
+    "myRating": {
+      "id": "{ana-movie-rating}",
+      "score": 4.5,
+      "audience": "public",
+      "createdAt": "2030-06-15T10:20:30+00:00",
+      "updatedAt": "2030-06-15T10:20:30+00:00"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Solicitação inválida.",
+    "status": 400,
+    "detail": "Não é possível enviar uma solicitação para si mesmo."
+  }
+}

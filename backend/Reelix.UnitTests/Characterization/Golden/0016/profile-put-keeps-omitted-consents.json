@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "displayName": "Ana",
+    "biography": null,
+    "avatarUrl": null,
+    "profileIsPublic": true,
+    "favoritesArePublic": true,
+    "watchHistoryIsPublic": true,
+    "isDiscoverable": true,
+    "watchHistorySharedWithFriends": true,
+    "favoritesSharedWithFriends": false,
+    "ratingsSharedWithFriends": true,
+    "avatarKey": "robot"
+  }
+}

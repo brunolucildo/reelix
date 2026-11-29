@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "accountId": "{carla}",
+    "displayName": "Carla",
+    "biography": null,
+    "favorites": [],
+    "relationshipStatus": null,
+    "relationshipId": null,
+    "requestSentByMe": false,
+    "isSelf": true,
+    "favoritesShared": false,
+    "watchHistoryShared": false,
+    "ratingsShared": false,
+    "avatarKey": null
+  }
+}

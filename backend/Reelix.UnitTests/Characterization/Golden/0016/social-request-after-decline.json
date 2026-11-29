@@ -1,0 +1,9 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "Location": "/api/v1/social/friend-requests",
+  "body": {
+    "relationshipId": "{eva-bruno}",
+    "status": "pending"
+  }
+}

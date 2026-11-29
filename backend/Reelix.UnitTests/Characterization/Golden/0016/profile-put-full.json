@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "displayName": "Ana Souza",
+    "biography": "Cinéfila.",
+    "avatarUrl": null,
+    "profileIsPublic": true,
+    "favoritesArePublic": true,
+    "watchHistoryIsPublic": false,
+    "isDiscoverable": true,
+    "watchHistorySharedWithFriends": true,
+    "favoritesSharedWithFriends": false,
+    "ratingsSharedWithFriends": true,
+    "avatarKey": "robot"
+  }
+}

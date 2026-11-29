@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "relationshipId": "{friendship-00}",
+        "accountId": "{friend-00}",
+        "displayName": "Usuário Reelix",
+        "since": "2030-06-15T10:20:31+00:00"
+      }
+    ],
+    "nextCursor": null
+  }
+}

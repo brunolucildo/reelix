@@ -1,0 +1,21 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "Location": "/api/v1/comments/episode/{episode}",
+  "body": {
+    "id": "{ana-episode}",
+    "targetId": "{episode}",
+    "targetType": "episode",
+    "seriesId": "{series}",
+    "authorName": "Você",
+    "content": "Episódio ótimo.",
+    "containsSpoiler": false,
+    "possibleSpoiler": false,
+    "audience": "public",
+    "moderationStatus": "published",
+    "isOwn": true,
+    "createdAt": "2030-06-15T10:24:30+00:00",
+    "updatedAt": "2030-06-15T10:24:30+00:00",
+    "authorAvatarKey": null
+  }
+}

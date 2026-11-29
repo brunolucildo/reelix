@@ -1,0 +1,18 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "accountId": "{bruno}",
+    "displayName": "Bruno",
+    "biography": null,
+    "favorites": [],
+    "relationshipStatus": "pending",
+    "relationshipId": "{eva-bruno}",
+    "requestSentByMe": true,
+    "isSelf": false,
+    "favoritesShared": false,
+    "watchHistoryShared": false,
+    "ratingsShared": false,
+    "avatarKey": null
+  }
+}

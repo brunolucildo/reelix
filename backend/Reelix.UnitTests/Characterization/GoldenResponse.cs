@@ -7,7 +7,7 @@ using System.Text.Json.Nodes;
 namespace Reelix.UnitTests.Characterization;
 
 /// <summary>
-/// Golden HTTP responses of the Batch 0 of spec 0015: the status, the headers that are part of
+/// Golden HTTP responses of the Batch 0 of specs 0015 and 0016 (one folder per spec): the status, the headers that are part of
 /// the contract (<c>Retry-After</c>, <c>Location</c>) and the JSON body of a call, compared with a
 /// file recorded from the code before the refactoring. Values that change per run (generated ids)
 /// are replaced by named placeholders and the per-request <c>traceId</c> of a problem is dropped.
@@ -29,10 +29,11 @@ internal static class GoldenResponse
         IReadOnlyDictionary<string, string> headers,
         IReadOnlyDictionary<Guid, string>? placeholders = null,
         IReadOnlyList<string>? providerCalls = null,
+        string spec = "0015",
         [CallerFilePath] string callerPath = "")
     {
         var actual = Snapshot(status, body, contentType, headers, placeholders, providerCalls);
-        var directory = Path.Combine(Path.GetDirectoryName(callerPath)!, "Golden", "0015");
+        var directory = Path.Combine(Path.GetDirectoryName(callerPath)!, "Golden", spec);
         var path = Path.Combine(directory, $"{name}.json");
         if (Environment.GetEnvironmentVariable("REELIX_RECORD_GOLDEN") == "1")
         {
@@ -50,6 +51,7 @@ internal static class GoldenResponse
         ApiResult result,
         IReadOnlyDictionary<Guid, string>? placeholders = null,
         IReadOnlyList<string>? providerCalls = null,
+        string spec = "0015",
         [CallerFilePath] string callerPath = "") =>
         AssertMatches(
             name,
@@ -59,6 +61,7 @@ internal static class GoldenResponse
             result.Headers,
             placeholders,
             providerCalls,
+            spec,
             callerPath);
 
     private static string Snapshot(

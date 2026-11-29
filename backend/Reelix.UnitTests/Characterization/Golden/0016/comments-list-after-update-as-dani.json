@@ -1,0 +1,59 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "id": "{dani-public}",
+        "targetId": "{movie}",
+        "targetType": "movie",
+        "seriesId": null,
+        "authorName": "Você",
+        "content": "Sem perfil.",
+        "containsSpoiler": false,
+        "possibleSpoiler": false,
+        "audience": "public",
+        "moderationStatus": "published",
+        "isOwn": true,
+        "createdAt": "2030-06-15T10:24:30+00:00",
+        "updatedAt": "2030-06-15T10:24:30+00:00",
+        "authorAvatarKey": null
+      },
+      {
+        "id": "{carla-public}",
+        "targetId": "{movie}",
+        "targetType": "movie",
+        "seriesId": null,
+        "authorName": "Usuário Reelix",
+        "content": "Comentário da Carla.",
+        "containsSpoiler": false,
+        "possibleSpoiler": false,
+        "audience": "public",
+        "moderationStatus": "published",
+        "isOwn": false,
+        "createdAt": "2030-06-15T10:23:30+00:00",
+        "updatedAt": "2030-06-15T10:23:30+00:00",
+        "authorAvatarKey": null
+      },
+      {
+        "id": "{ana-spoiler}",
+        "targetId": "{movie}",
+        "targetType": "movie",
+        "seriesId": null,
+        "authorName": "Ana",
+        "content": null,
+        "containsSpoiler": true,
+        "possibleSpoiler": false,
+        "audience": "public",
+        "moderationStatus": "published",
+        "isOwn": false,
+        "createdAt": "2030-06-15T10:21:30+00:00",
+        "updatedAt": "2030-06-15T10:21:30+00:00",
+        "authorAvatarKey": "noir"
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 3
+  }
+}

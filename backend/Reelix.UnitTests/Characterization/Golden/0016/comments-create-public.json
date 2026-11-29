@@ -1,0 +1,21 @@
+{
+  "status": 201,
+  "contentType": "application/json",
+  "Location": "/api/v1/comments/movie/{movie}",
+  "body": {
+    "id": "{ana-public}",
+    "targetId": "{movie}",
+    "targetType": "movie",
+    "seriesId": null,
+    "authorName": "Você",
+    "content": "Gostei muito.",
+    "containsSpoiler": false,
+    "possibleSpoiler": false,
+    "audience": "public",
+    "moderationStatus": "published",
+    "isOwn": true,
+    "createdAt": "2030-06-15T10:20:30+00:00",
+    "updatedAt": "2030-06-15T10:20:30+00:00",
+    "authorAvatarKey": null
+  }
+}

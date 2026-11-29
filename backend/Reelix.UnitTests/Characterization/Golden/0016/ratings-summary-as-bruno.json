@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "targetId": "{movie}",
+    "targetType": "movie",
+    "averageScore": 4.0000000000000000,
+    "publicCount": 2,
+    "myRating": {
+      "id": "{bruno-movie-rating}",
+      "score": 5.0,
+      "audience": "public",
+      "createdAt": "2030-06-15T10:21:30+00:00",
+      "updatedAt": "2030-06-15T10:21:30+00:00"
+    }
+  }
+}
