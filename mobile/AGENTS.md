@@ -21,7 +21,22 @@ npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done. There is no `npm test` yet; do not claim tests passed for the mobile app (see `../.docs/QA.md`).
+Run lint, typecheck and `npm test` before declaring any task done; only claim tests passed after running them (see `../.docs/QA.md`).
+
+```bash
+npm test                    # Jest + React Native Testing Library, no network, no .env
+npm run test:coverage       # same, with the coverage floor of jest.config.js (CI runs this)
+```
+
+## Tests (spec 0022)
+
+- Put `*.test.ts(x)` next to the code under `src/`. **Never under `src/app/`** (every file there becomes a route); screen tests live in `src/__tests__/screens/` and import the screen from `@/app/...`.
+- Render with `renderWithProviders` / `renderHookWithProviders` (`src/test-utils/render.tsx`): fresh QueryClient, real toast and auth providers, fake Supabase session.
+- Network: register answers with `onRequest(method, path, response)` from `src/test-utils/fake-fetch.ts`; an unregistered request fails the test. Assert what was sent with `sentRequests()`.
+- Query by role, label and text; add a `testID` (`<feature>-<element>`) only when nothing accessible names the element, and say why in the test.
+- API errors are asserted in the toast (`errorToastText()`), field validation inline.
+- React Query only re-renders for fields read during render: in `renderHook`, read the fields the test asserts inside the callback.
+- No snapshots, no private styles, no render counts. Details: `../.docs/TESTING.md` §7.3.
 
 ## Navigation & Routing
 

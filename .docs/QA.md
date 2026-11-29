@@ -15,11 +15,11 @@
 | Tipos | Backend: C# com `Nullable` habilitado. Mobile: `tsc --noEmit` com `strict: true`; passa (último registro: 2026-11-04) |
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
 | Testes backend | xUnit 2.9.3: **873 testes, 873 aprovados** (2026-11-29, spec `0021`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 847, dos quais 678 rodam sem Docker (`--filter "Category!=Integration"`) e 169 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
-| Testes mobile | **Ausentes.** Não há runner (nem jest, jest-expo, Testing Library, Playwright, Detox ou Vitest) nem script de teste em `mobile/package.json` |
+| Testes mobile | Jest 30 + `jest-expo` + React Native Testing Library 14 (spec `0022`): **88 testes, 88 aprovados** (2026-11-29, ~6 s, sem rede nem `.env`); `npm test` e `npm run test:coverage` em `mobile/` (`TESTING.md` §7.3) |
 | Testes E2E | **Ausentes** (`0023`). O host de backend para eles existe: `backend/Reelix.E2EHost` (`TESTING.md` §7.4) |
 | Testes de arquitetura | `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`): 9 regras com sonda, allowlist vazia (`TESTING.md` §7.5) |
-| Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: não medida |
-| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
+| Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29); piso 27/27/21/20 no `coverageThreshold` do `jest.config.js` |
+| CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) e job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm run test:coverage -- --ci` com piso e `coverage/` como artefato, `npm audit --audit-level=high`). `main` exige PR e os checks `backend` e `mobile` |
 | Acessibilidade | Só manual e **parcial**: há 103 `accessibilityLabel` e 164 `accessibilityRole` no código e 0 `testID`; nenhuma verificação com TalkBack/VoiceOver, contraste, Dynamic Type ou validação multiplataforma foi registrada (REELIX-015) |
 
 > **Importante:** `lint` e `tsc` **não são testes de comportamento**. Para o mobile, a única verificação funcional hoje é a manual (§5).
@@ -106,7 +106,8 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 3a | `python3 scripts/coverage-gate.py --min 97 $(find TestResults -name coverage.cobertura.xml)` depois de rodar os testes com `--settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults/<nome>` | Cobertura de linhas sem migrations ≥ piso (spec `0021`) | Saída 0; quando mexer em backend com teste novo, confira que não caiu |
 | 4 | `npm ci` (em `mobile/`) | Dependências e lockfile | Executar se `package.json` ou `package-lock.json` mudou |
 | 5 | `npm run lint` (em `mobile/`) | `expo lint` (ESLint com `eslint-config-expo` flat) | Zero erro |
-| 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` | Zero erro |
+| 6 | `npx tsc --noEmit` (em `mobile/`) | Tipos, `strict: true` (inclui os testes) | Zero erro |
+| 6a | `npm run test:coverage` (em `mobile/`; `npm test` para iterar) | Jest + RNTL: unidade, primitivos, hooks e fluxos de tela, sem rede (spec `0022`) | Todos passam e a cobertura respeita o piso do `jest.config.js` |
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
 | 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
 | 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
@@ -128,6 +129,7 @@ Outros comandos úteis (todos existem hoje):
 | `dotnet package list --project Reelix.sln --no-restore --vulnerable --include-transitive --source https://api.nuget.org/v3/index.json` | Audit NuGet (informativo: **não falha** o job) |
 | `npm run web` / `npm start` / `npm run android` / `npm run ios` (em `mobile/`) | Sobe o Expo (`expo start`, com a plataforma indicada) |
 | `npm run brand:generate` (em `mobile/`) | Regenera os PNGs de plataforma a partir dos SVGs da marca |
+| `npm test` / `npm run test:watch` / `npm run test:coverage` (em `mobile/`) | Jest + React Native Testing Library: roda tudo, observa mudanças, ou gera `coverage/` com o piso |
 | `npm run design:capture -- --label depois --widths 375,768 --states populated,loading,empty,error [--only inicio,busca]` (em `mobile/`) | Captura as telas no Expo web com sessão e API simuladas (`scripts/screens/`), sem rede nem conta real |
 
 **Capturas de tela (spec `0020`).** Suba o Metro web com as variáveis de captura, sem `CI=1` (que desliga o watch): `EXPO_PUBLIC_API_URL=http://localhost:5035 EXPO_PUBLIC_SUPABASE_URL=https://capture.supabase.co EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_capture npx expo start --web --port 8081`. A API, o Supabase e os pôsteres são respondidos pelo Playwright a partir de `scripts/screens/fixtures.mjs`. O Metro de desenvolvimento cresce ~200 MB por carregamento de página; para capturar as 20 telas com os 4 estados, capture em lotes (`--only`) e reinicie o Metro entre eles, abrindo uma página antes do lote para não gravar a tela "Bundling".
@@ -138,9 +140,7 @@ Alvo de **specs futuras**. Não rode nem cite estes comandos como existentes: **
 
 | Gate previsto | Estado hoje | Onde está o plano |
 | --- | --- | --- |
-| `npm test` (Jest + `jest-expo` + React Native Testing Library) | Não existe: `mobile/package.json` não tem script de teste nem runner | `TESTING.md` §7.3; REELIX-003 |
 | `npm run test:e2e` (Playwright sobre o Expo web) | Não existe: Playwright não está instalado | `TESTING.md` §7.4 |
-| Cobertura do mobile (Jest) | Não existe (a do backend existe desde a `0021`) | `TESTING.md` §7.3 |
 | Teste de contrato OpenAPI | Não existe | `DEVELOPMENT.md` §9 |
 | `dotnet package list --vulnerable` falhando o job | Existe, mas **informativo** | §6 |
 
@@ -296,7 +296,7 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 
 | # | Problema | Impacto |
 | --- | --- | --- |
-| 1 | **Sem testes automatizados do app mobile** (nenhum runner; REELIX-003) | Auth, navegação, mutações, privacidade e estados de erro podem regredir sem aviso; a verificação é só manual |
+| 1 | ~~Sem testes automatizados do app mobile~~ **Resolvido (`0022`):** Jest + RNTL, 88 testes e piso de cobertura no CI; a cobertura ainda é baixa (27% de linhas) e o nativo segue manual | Telas fora dos fluxos testados (busca, título, Amigos, notificações, perfil) ainda dependem do roteiro manual |
 | 2 | **Sem E2E** (Playwright não instalado; o host de backend existe desde a `0021`) | A jornada app + API + banco só é exercitada à mão |
 | 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,24%, piso 97% no CI | — |
 | 4 | **Sem teste de contrato OpenAPI** (os de arquitetura existem desde a `0021`) | Contrato HTTP não é verificado por máquina |

@@ -8,7 +8,7 @@
 
 **Reelix** é um aplicativo para descobrir e acompanhar filmes e séries, registrar o que se assistiu, organizar títulos em listas e compartilhar atividades autorizadas com amigos. O repositório reúne o app mobile (React Native + Expo, em `mobile/`) e uma API ASP.NET Core (.NET 10, em `backend/`) em monólito modular com Clean Architecture; a identidade é do Supabase Auth e os dados da conta Reelix ficam em PostgreSQL.
 
-**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, **testes automatizados do mobile e testes E2E**. O backend tem 873 testes xUnit que passam (2026-11-29), com testes de arquitetura, piso de cobertura no CI e um host de E2E (spec `0021`). O backend segue a arquitetura-alvo desde a spec `0016` (`ARCHITECTURE.md` §4.2: um caso de uso por fluxo, fronteiras por port do dono); o mobile concluiu a trilha de design (`0019` e `0020`: tokens, primitivos, navegação por abas e telas redesenhadas) e a camada de testes do mobile e E2E ainda não existe (`0022`–`0023`; a `0021`, testes do backend, está concluída). Confira o estado de cada parte em `ARCHITECTURE.md` §6 antes de presumir o alvo.
+**Estado atual (2026-11-19):** autenticação, onboarding, perfil, catálogo (TMDB/OMDb), Home de descoberta, tracking, favoritos/watchlist/listas, avaliações e comentários com proteção contra spoilers, social, notificações (inbox) e gamificação estão implementados no mobile e na API; o único ambiente verificado é `Development`. O APK EAS de development foi validado no Samsung (login, navegação, logout e recuperação de senha). **Ainda não existem:** widgets Android, push remoto habilitado, alertas de catálogo, recomendação por IA, posts e reações sociais, moderação administrativa, upload de avatar, exclusão/exportação de conta, observabilidade, **testes E2E**. O backend tem 873 testes xUnit que passam (2026-11-29), com testes de arquitetura, piso de cobertura no CI e um host de E2E (spec `0021`). O backend segue a arquitetura-alvo desde a spec `0016` (`ARCHITECTURE.md` §4.2: um caso de uso por fluxo, fronteiras por port do dono); o mobile concluiu a trilha de design (`0019` e `0020`: tokens, primitivos, navegação por abas e telas redesenhadas) os testes do backend (`0021`) e do mobile (`0022`) existem; falta o E2E (`0023`). Confira o estado de cada parte em `ARCHITECTURE.md` §6 antes de presumir o alvo.
 
 ## 2. Leia antes de trabalhar
 
@@ -56,6 +56,8 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | Android / iOS / web             | `npm run android` / `npm run ios` / `npm run web` |
 | lint                            | `npm run lint`                          |
 | checar tipos                    | `npx tsc --noEmit`                      |
+| testes (Jest + RNTL)            | `npm test` (`npm run test:watch` para iterar) |
+| testes com piso de cobertura    | `npm run test:coverage`                 |
 | diagnosticar dependências Expo  | `npx expo-doctor`                       |
 | instalar módulo Expo            | `npx expo install <pacote>`             |
 | gerar PNGs de plataforma do brand kit | `npm run brand:generate`          |
@@ -67,9 +69,9 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 
 Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`).
 
-**Não existem** (não invente): `npm test`, `npm run test:e2e`, `npm run typecheck`, scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado. Os testes do mobile e o E2E são alvo das specs `0022` e `0023` (`ARCHITECTURE.md` §3.2).
+**Não existem** (não invente): `npm run test:e2e`, `npm run typecheck`, scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado. O E2E é alvo da spec `0023` (`ARCHITECTURE.md` §3.2).
 
-**Baseline em 2026-11-29** (após as specs `0013` a `0021`): `dotnet test Reelix.sln --configuration Release` passa (873 testes, 0 falhas, com Docker: 26 de arquitetura, 678 sem Docker e 169 `Category=Integration`); cobertura do backend 97,24% sem migrations (piso 97% no CI); `npm run lint` e `npx tsc --noEmit` passam em `mobile/`. Evidências e limites em `QA.md` §1.
+**Baseline em 2026-11-29** (após as specs `0013` a `0021`): `dotnet test Reelix.sln --configuration Release` passa (873 testes, 0 falhas, com Docker: 26 de arquitetura, 678 sem Docker e 169 `Category=Integration`); cobertura do backend 97,24% sem migrations (piso 97% no CI); `npm run lint`, `npx tsc --noEmit` e `npm run test:coverage` (88 testes, piso 27/27/21/20) passam em `mobile/`. Evidências e limites em `QA.md` §1.
 
 ## 4. Regras não negociáveis
 

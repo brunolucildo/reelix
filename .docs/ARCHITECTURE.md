@@ -56,6 +56,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 | Identidade             | Supabase Auth + `Microsoft.AspNetCore.Authentication.JwtBearer`            | 10.0.13                     | JWKS por padrão; `Supabase:JwtSecret` só para legado HS256; ADR 0003                        |
 | Documentação da API    | `Microsoft.AspNetCore.OpenApi` + Swashbuckle                               | 10.0.13 / 10.3.1            | Só em `Development`                                                                         |
 | Testes backend         | xUnit, `Mvc.Testing`, Testcontainers PostgreSQL, coverlet, `Microsoft.Extensions.TimeProvider.Testing` | 2.9.3 / 10.0.13 / 4.16.0 / 6.0.4 / 10.10.0 | `backend/Reelix.UnitTests` (unidade e `Category=Integration`), `Reelix.TestSupport` (`TestJwt`); piso de cobertura 97% no CI (`scripts/coverage-gate.py`); ver `TESTING.md`; ADR 0009 |
+| Testes mobile          | Jest + `jest-expo` + React Native Testing Library                           | 30.5 / ~58.0.14 / 14.1.0    | `npm test` em `mobile/`; `fetch` falso, Supabase e router mockados; piso de cobertura no CI; ADR 0021 |
 | Testes de arquitetura  | xUnit + Mono.Cecil                                                         | 2.9.3 / 0.11.6              | `backend/Reelix.ArchitectureTests`: camadas, handler 1:1, relógio, fronteiras de módulo; ADR 0020 |
 | Host de E2E            | `WebApplicationFactory` com Kestrel + Testcontainers                       | 10.0.13 / 4.16.0            | `backend/Reelix.E2EHost`: API real, banco em contêiner, JWT HS256, catálogo determinístico; consumido pela `0023` |
 | Mobile                 | Expo SDK 58, React Native, React                                           | `~58.0.23` / 0.88.1 / 19.3.0 | `mobile/`, npm; ADR 0002                                                                   |
@@ -75,7 +76,6 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 
 | Camada                         | Tecnologia                                  | Uso pretendido                                                         | Onde será decidido |
 | ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- | ------------------ |
-| Testes mobile (unidade/componente) | Jest (`jest-expo`) + React Native Testing Library | Hooks, componentes e fluxos críticos sem rede                  | Specs de testes    |
 | E2E                            | Playwright sobre o Expo web                 | Fluxos de entrada, busca, tracking e listas                            | Specs de testes    |
 | Observabilidade                | A definir (REELIX-016)                      | Métricas, traces, alertas e crash reporting                            | Decisão pendente   |
 | Hospedagem da API              | A definir                                   | API e workers continuamente ativos; pré-requisito de push e alertas    | Decisão pendente   |

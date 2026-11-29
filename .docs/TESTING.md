@@ -6,7 +6,7 @@
 
 `QA.md` diz **o que rodar** e **o que já foi verificado**. Este documento mostra **como** os testes funcionam: que peças da arquitetura cada camada usa de verdade e quais substitui, como o ambiente é montado, que convenções seguir e o que ainda não existe (mobile e o E2E em si), com a estratégia-alvo para cada lacuna.
 
-**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 873 testes em 2026-11-29: 26 de arquitetura, 678 de unidade que rodam sem Docker e 169 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,24%, com piso de 97% no CI) e **nenhum teste automatizado do app mobile**; o mobile só passa por `lint` e `tsc`, e a verificação funcional é manual (`QA.md` §5). O host de E2E (`Reelix.E2EHost`) existe; a suíte Playwright é da spec `0023`.
+**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 873 testes em 2026-11-29: 26 de arquitetura, 678 de unidade que rodam sem Docker e 169 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,24%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (88 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). O host de E2E (`Reelix.E2EHost`) existe; a suíte Playwright é da spec `0023`.
 
 ## 1. O princípio: quanto mais alto o teste, mais componentes reais
 
@@ -175,7 +175,7 @@ Para concorrência, `ConcurrentMovieTrackingMarks_KeepOneRecordPerAccountAndTitl
 
 | Lacuna | Evidência | Impacto |
 | --- | --- | --- |
-| **Sem testes mobile** | `mobile/package.json` não tem script de teste nem jest, jest-expo, Testing Library, Playwright, Detox ou Vitest | Auth, navegação, mutações, privacidade e estados de erro podem regredir sem aviso (`REELIX-003` no backlog) |
+| ~~Sem testes mobile~~ | **Resolvido (`0022`):** Jest + jest-expo + RNTL, 88 testes, piso de cobertura no CI (§7.3) | — |
 | **Sem E2E** | Nenhum Playwright/Detox/Maestro no repositório. O backend para ele existe desde a `0021` (`Reelix.E2EHost`, §7.4); a suíte é da `0023` | A jornada completa (app + API + banco) só é exercitada à mão |
 | ~~Sem testes de arquitetura~~ | **Resolvido (`0021`):** `Reelix.ArchitectureTests`, 9 regras, allowlist vazia (§7.5) | — |
 | ~~Cobertura não medida~~ | **Resolvido (`0021`):** 97,24% de linhas sem migrations, piso de 97% no CI (§7.6) | — |
@@ -190,7 +190,7 @@ Para concorrência, `ConcurrentMovieTrackingMarks_KeepOneRecordPerAccountAndTitl
 flowchart TB
   E2E["E2E: Playwright sobre o Expo web<br/>poucos, jornadas críticas"] --- INT
   INT["Integração backend (existe): xUnit + WebApplicationFactory + Testcontainers"] --- COMP
-  COMP["Unidade e componente mobile: Jest + jest-expo + React Native Testing Library<br/>(proposto)"] --- UNIT
+  COMP["Unidade e componente mobile (existe): Jest + jest-expo + React Native Testing Library"] --- UNIT
   UNIT["Unidade backend (existe): domínio, casos de uso com fakes, modelo EF<br/>+ testes de arquitetura (existe)"]
 ```
 
@@ -201,17 +201,44 @@ flowchart TB
 | Domínio e caso de uso (backend) | xUnit | **Existe** | Manter |
 | HTTP + Postgres (backend) | xUnit + Testcontainers | **Existe** | Ampliar rotas e cenários concorrentes |
 | Arquitetura (backend) | xUnit + Mono.Cecil, `Reelix.ArchitectureTests` (ADR `0020`) | **Existe** | §7.5 |
-| Unidade e componente (mobile) | Jest com `jest-expo` + React Native Testing Library; script `npm test` | Proposta | Schemas Zod, `api-client`, `auth-redirect`/callback de recuperação, formulários (React Hook Form), `AuthInput`, estados de carregando/vazio/erro, toast |
+| Unidade e componente (mobile) | Jest com `jest-expo` + React Native Testing Library; `npm test` | **Existe** (§7.3) | Ampliar: telas de busca, título, Amigos, notificações e perfil |
 | E2E | Playwright sobre o Expo web (script `npm run test:e2e`) | Proposta | Login, onboarding, busca, marcar como assistido, lista, logout |
-| Cobertura | `coverlet.collector` + `scripts/coverage-gate.py` (backend); `--coverage` do Jest (mobile) | **Existe** no backend (piso 97%); proposta no mobile | Mobile: medir primeiro, piso depois |
+| Cobertura | `coverlet.collector` + `scripts/coverage-gate.py` (backend); `coverageThreshold` do Jest (mobile) | **Existe** (backend 97%; mobile 27/27/21/20, §7.3) | Subir os pisos com a medição |
 
-### 7.3 Mobile: Jest + jest-expo + React Native Testing Library (proposta)
+### 7.3 Mobile: Jest + jest-expo + React Native Testing Library (spec `0022`)
 
-- **Runner:** `jest-expo` é o preset do ecossistema Expo; a versão deve ser a compatível com o Expo SDK 58 (confirme com `npx expo install jest-expo jest @types/jest` e na documentação versionada, como o `mobile/AGENTS.md` exige).
-- **Seletores:** o app tem **0 `testID`**, mas 103 usos de `accessibilityLabel` e 164 de `accessibilityRole`. Prefira `getByRole`/`getByLabelText` (que também validam a acessibilidade). Só crie `testID` onde não houver rótulo acessível natural.
-- **Variáveis obrigatórias:** `src/services/supabase.ts` e `src/services/api-url.ts` **lançam erro no import** sem `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` e `EXPO_PUBLIC_API_URL`; `api-url.ts` exige HTTPS fora de `__DEV__`. O `setupFiles` do Jest deve definir valores fictícios (por exemplo, `https://test.invalid` e `http://localhost:5035`) antes de qualquer import, ou o módulo deve ser mockado.
-- **Sem rede real:** mocke `supabase` e `fetch` (ou use MSW); nada de credencial real em teste. O `QueryClient` do TanStack Query deve ser criado por teste, com `retry: false`.
-- **Ponto de atenção:** `Alert.alert` é no-op no RN Web (afeta `src/app/tracking.tsx:190` e `src/components/reviews/rating-review-section.tsx:185`); em Jest nativo ele é mockável, mas no E2E web a confirmação de "Desmarcar como assistido" não aparece.
+**Comandos** (em `mobile/`): `npm test` (roda tudo, sem rede, sem `.env` e sem credencial), `npm run test:watch`, `npm run test:coverage` (gera `coverage/` e aplica o piso). No CI, o job `mobile` roda `npm run test:coverage -- --ci` depois do `tsc` e antes do `npm audit`, e publica `coverage/` como artefato.
+
+**Pilha:** `jest-expo` ~58.0.14 (preset do SDK 58, que já traz o `transformIgnorePatterns` da documentação do Expo e mapeia os `paths` do `tsconfig`), Jest 30, `@testing-library/react-native` 14 (render e `renderHook` **assíncronos**, matchers como `toBeOnTheScreen` já inclusos), `@react-native/jest-preset` (peer do `jest-expo`) e `@types/jest` (declarado em `tsconfig.json` → `types`, porque o TypeScript 6 não inclui `@types` sozinho). ADR `0021`.
+
+**Configuração** (`mobile/jest.config.js` e `mobile/jest/setup.ts`):
+
+- O ambiente é fixado antes de qualquer import: `EXPO_NO_DOTENV=1`, `EXPO_PUBLIC_SUPABASE_URL=https://test.invalid`, chave publicável fictícia, `EXPO_PUBLIC_API_URL=http://localhost:5035` e `TZ=America/Sao_Paulo`. Um `mobile/.env` local não influencia os testes (verificado com valores sentinela).
+- `resolver: 'react-native-reanimated/jest/resolver'`: o resolver oficial do Reanimated 4/Worklets carrega as implementações JS em vez das nativas.
+- `moduleNameMapper`: `@/assets/*` antes de `@/*`; `.svg` vira um componente vazio (`jest/svg-mock.tsx`).
+- Mocks globais: `@/services/supabase` (sessão controlável), `expo-router` (router espião), `expo-linking.createURL` (deep link com o esquema `reelix`), `expo-secure-store` (memória), `expo-notifications` e `react-native-safe-area-context` (mock oficial). A RNTL espera até 3 s em `findBy`/`waitFor` (a instrumentação de cobertura deixa o render mais lento).
+
+**Utilitários** (`mobile/src/test-utils/`, fora da cobertura):
+
+| Utilitário | Para quê |
+| --- | --- |
+| `fake-fetch.ts` | `onRequest(método, caminho, resposta)` registra a resposta de uma rota (caminho com query string; várias respostas são usadas em ordem); `sentRequests()` mostra o que o app enviou (método, URL, cabeçalhos, corpo); `failNetwork()` simula falta de rede. **Rota não registrada reprova o teste** no `afterEach`, então nenhuma chamada passa despercebida nem sai da máquina. Sem MSW (premissa da spec): o app usa o `fetch` global |
+| `supabase-mock.ts` | `signInTestUser()`, `clearTestSession()` e os métodos de `supabase.auth` como `jest.fn` (ex.: `supabase.auth.signUp.mockResolvedValueOnce(...)`) |
+| `render.tsx` | `renderWithProviders` e `renderHookWithProviders`: `QueryClient` novo por teste (sem retry, sem timers de GC), `ToastProvider` e `AuthProvider` reais; começa com sessão (`signedIn: false` para telas de entrada) |
+| `router-mock.tsx` | `mockRouter` (spy de `push`/`replace`/`back`), `setSearchParams` para parâmetros de rota; `Link` vira um link pressionável e `Redirect` registra `replace`. Navegação real fica para o E2E (`0023`) |
+| `toast.ts` | `errorToastText()`/`queryErrorToast()`: o toast de erro é uma `View` com papel `alert` (não "acessível" para não engolir o botão "Fechar aviso"), então o teste sobe do título até o contêiner com esse papel |
+
+**Convenções:**
+
+- Testes `*.test.ts(x)` ao lado do código em `src/`; **nunca em `src/app`** (todo arquivo ali vira rota). Testes de tela ficam em `src/__tests__/screens/` e importam a tela de `@/app/...`.
+- Um comportamento por teste, pelo seam público (função, hook, componente, tela). Nada de snapshot, estilo privado ou contagem de renders.
+- Consultas por `getByRole`, `getByLabelText` e `getByText`, com estados (`busy: false`, `disabled: false`) quando a ação depende deles. **`testID` só onde não houver nome acessível natural**, no padrão `<feature>-<elemento>`; hoje nenhum teste precisou de um.
+- Hooks do React Query: o React Query só re-renderiza quando muda um campo **lido durante o render** (tracked queries). No `renderHook`, leia no callback os campos que o teste afirma (ex.: `const { data, isError } = useTrackingHistory(); return { data, isError };`), como uma tela faria.
+- Erro de API se afirma no **toast** (`errorToastText`), validação de campo **inline** (`findByText`).
+
+**O que existe** (2026-11-29: 88 testes em 18 arquivos, ~6 s): `http-client` e `ApiError`, `createQueryClient` (401 global), fábricas de query key, `lib/format`, `auth-errors`, `api-url` (regras de HTTPS), `auth-redirect`, schemas de autenticação; primitivos `Button`, `Input`, `EmptyState` e `ConfirmDialog`; `ToastProvider` (papel, 5 s com relógio falso, "Fechar aviso"); hooks de tracking e de listas; telas: entrada e cadastro (validação inline × falha em toast), 401 global (sessão encerrada uma vez, toast "Sua sessão expirou"), marcar/desmarcar filme, onboarding retomável e listas (criar, editar, excluir com cancelar e confirmar).
+
+**Cobertura:** linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29). O piso do `coverageThreshold` é a medição arredondada para baixo (27/27/21/20) e reprova o `npm run test:coverage`; suba-o quando a cobertura subir. Meta (não piso) de 80% de linhas em `src/services`, `src/lib`, hooks e `components/ui`: `lib` está em 88,8%; os outros grupos ainda estão abaixo.
 
 ### 7.4 E2E: Playwright sobre o Expo web (host pronto na `0021`; suíte na `0023`)
 
@@ -252,7 +279,7 @@ flowchart LR
 | 4 | **`app.json` tem `web.output: "server"`** | Confirmar se `expo start --web` em dev e o modo escolhido para o CI (`expo export -p web` + servidor estático/`expo serve`) funcionam com renderização no servidor e `localStorage` ausente nela |
 | 5 | **Sessão injetada vs. refresh** | `supabase-js` tem `autoRefreshToken: true`; se `expires_at` estiver vencido ou o formato divergir, tentará falar com `EXPO_PUBLIC_SUPABASE_URL`. O `signOut({ scope: 'local' })` também pode chamar o servidor. Validar com `EXPO_PUBLIC_SUPABASE_URL` apontando para o mesmo servidor de metadados/stub |
 | 6 | **Resolvido pelo `Reelix.E2EHost` (`0021`).** **Workers rodam junto com a API** | `CommentModerationWorker`, `SocialNotificationWorker` e `NotificationDeliveryWorker` sobem no `Program`; push e OpenAI estão desativados por padrão, mas o E2E não deve habilitá-los |
-| 7 | **`Alert.alert` no web** | Ver §7.3: fluxos com confirmação nativa precisam de tratamento específico |
+| 7 | **Resolvido (`0020`).** `Alert.alert` no web | O app não usa mais `Alert.alert`: toda confirmação é `ConfirmDialog`, que funciona no web |
 | 8 | **Portas e CORS** | O `webServer` do Playwright deve usar 8081 ou 8087 (ou definir `Cors__AllowedOrigins__N`); a 5035 já é a da API local do desenvolvedor, então o E2E deve usar porta própria (`--urls`) e `EXPO_PUBLIC_API_URL` correspondente |
 
 **Isolamento sugerido:** o E2E sobe API e banco **novos** a cada execução (nunca reutilizar a API de desenvolvimento), limpa tudo derrubando o contêiner e semeia por SQL o mínimo (conta, referência de catálogo). Nada de rodar contra o Supabase compartilhado.
@@ -292,8 +319,8 @@ Medição de 2026-11-29: **97,24%** (Api 96,5%, Application 99,4%, Domain 95,3%,
 | --- | --- |
 | Local (antes de integrar) | `dotnet restore`, `dotnet build`, `dotnet test` (backend; sem Docker: `--filter "Category!=Integration"`) e `npm run lint`, `npx tsc --noEmit`, `npm audit --audit-level=high` (mobile); a ordem e os critérios estão em `QA.md` §3 |
 | **CI no GitHub** (`.github/workflows/ci.yml`; `pull_request`, `push`, `workflow_dispatch`) — job `backend` | Gitleaks (histórico completo); `dotnet restore` com NU1903/NU1904 como erro; `dotnet build`; **testes de arquitetura primeiro** (falha rápida); testes de unidade (`Category!=Integration`) e de integração (`Category=Integration`, Testcontainers), ambos com cobertura; **piso de cobertura** (`scripts/coverage-gate.py --min 97`, resumo no job); TRX, Cobertura e resumo como artefato de 7 dias; script idempotente de migrations (artefato de 14 dias); `dotnet package list --vulnerable` (informativo) |
-| CI — job `mobile` (Node 22) | `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm audit --audit-level=high` |
+| CI — job `mobile` (Node 22) | `npm ci`, `npm run lint`, `npx tsc --noEmit`, `npm run test:coverage -- --ci` (com piso; `coverage/` como artefato de 7 dias), `npm audit --audit-level=high` |
 | Proteção de `main` | PR obrigatório e checks `backend` e `mobile` verdes, com branch atualizada (registro da fotografia de 2026-11-04, atualizada até 2026-11-05; ver `QA.md` §1.2) |
-| **Ainda inexistente** | Testes mobile (`0022`), E2E (`0023`), teste de contrato OpenAPI |
+| **Ainda inexistente** | E2E (`0023`), teste de contrato OpenAPI |
 
 O runner `ubuntu-latest` tem Docker, então os testes de integração rodam no job `backend`. O aviso `NU1900` visto localmente vem de um feed privado na configuração NuGet da máquina e não afeta o CI, que restaura só de `nuget.org`.

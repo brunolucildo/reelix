@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-29)
 - **Slug:** testes-mobile-jest-rntl
 - **Data:** 2026-11-19
 - **Atualizado em:** 2026-11-19
@@ -131,3 +131,4 @@ Como validar que a spec foi atendida:
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-19 | Criação da spec (modo lote do `breakdown-specs`); versões conferidas no registro npm e na doc do Expo | Camada de testes do mobile do épico `arquitetura-design-testes` |
+| 2026-11-29 | Implementada; status `pronta` → `concluída`. 88 testes; piso 27/27/21/20 (linhas, statements, funções, ramos); premissas adotadas: `fetch` falso sem MSW, `expo-router` mockado (sem `renderRouter`), resolver oficial do Reanimated 4, `SessionExpiryListener` movido para `providers/`; `expo-doctor` 18/20 (as 2 falhas são de rede do ambiente); ADR `0021` | Execução do plano |

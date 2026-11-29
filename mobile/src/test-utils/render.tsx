@@ -17,13 +17,26 @@ type Options = {
   queryClient?: QueryClient;
 };
 
+const clients = new Set<QueryClient>();
+
+/**
+ * No retries and no garbage-collection timers (`gcTime: Infinity`), so a finished test leaves
+ * no pending timer behind; `clearTestQueryClients` empties every client after each test.
+ */
 export function createTestQueryClient(): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: { retry: false, gcTime: Infinity, staleTime: 0 },
-      mutations: { retry: false },
+      mutations: { retry: false, gcTime: Infinity },
     },
   });
+  clients.add(client);
+  return client;
+}
+
+export function clearTestQueryClients(): void {
+  clients.forEach((client) => client.clear());
+  clients.clear();
 }
 
 function setup({ signedIn = true, queryClient = createTestQueryClient() }: Options) {
