@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, Text, TextInput, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
+
+import { Input } from '@/components/ui/input';
 
 import type { SocialUser } from '@/features/social/api/social-api';
 import { SocialAvatar } from '@/features/social/components/social-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { SocialMutations } from '@/features/social/hooks/use-social-mutations';
-import { colors } from '@/theme/tokens';
 
 type Props = {
   searchText: string;
@@ -18,7 +18,6 @@ type Props = {
 /** "Descobrir": search people by name and send, cancel or answer friend requests inline. */
 export function DiscoverSection({ searchText, onSearchTextChange, results, mutations }: Props) {
   const router = useRouter();
-  const [focused, setFocused] = useState(false);
   const { busy, cancel, respond, request } = mutations;
   const openProfile = (accountId: string) =>
     router.push({ pathname: '/social-profile/[accountId]', params: { accountId } });
@@ -26,15 +25,12 @@ export function DiscoverSection({ searchText, onSearchTextChange, results, mutat
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>Encontrar pessoas</Text>
-      <TextInput
-        accessibilityLabel="Buscar pessoas pelo nome"
+      <Input
+        hideLabel
+        label="Buscar pessoas pelo nome"
         autoCapitalize="words"
         onChangeText={onSearchTextChange}
-        onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
         placeholder="Buscar por nome"
-        placeholderTextColor={colors.textSecondary}
-        style={[styles.input, focused && styles.inputFocused]}
         value={searchText}
       />
       {searchText.trim().length < 2 ? <Text style={styles.secondaryText}>Digite pelo menos 2 caracteres.</Text> : null}

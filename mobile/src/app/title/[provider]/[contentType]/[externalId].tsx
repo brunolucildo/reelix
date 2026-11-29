@@ -4,7 +4,7 @@ import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-nat
 
 import { BackButton } from '@/components/navigation/back-button';
 import { IconAction } from '@/components/ui/icon-action';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { TitleCollectionActions } from '@/features/lists/components/title-collection-actions';
 import EyeIcon from '@/assets/brand/navigation-icons/eye.svg';
 import { isCatalogContentType, isCatalogProvider } from '@/features/catalog/route-params';
@@ -57,7 +57,7 @@ export default function CatalogTitleScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           Não foi possível abrir este título.
         </Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void details.refetch()} />
+        <Button label="Tentar novamente" onPress={() => void details.refetch()} />
         <BackButton />
       </View>
     );

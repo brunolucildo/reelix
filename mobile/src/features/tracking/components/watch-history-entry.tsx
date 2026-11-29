@@ -7,7 +7,7 @@ import type { TrackingHistoryEntry } from '@/features/tracking/api/tracking-api'
 import { trackingStyles as shared } from '@/features/tracking/components/tracking-styles';
 import { WatchedAtEditor } from '@/features/tracking/components/watched-at-editor';
 import { formatDateTimeMedium } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   entry: TrackingHistoryEntry;
@@ -98,15 +98,15 @@ export function WatchHistoryEntry({
 
 const styles = StyleSheet.create({
   title: {
-    minHeight: 96,
+    minHeight: dimensions.rowPosterHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
   },
   titleCopy: { flex: 1, gap: spacing.extraSmall },
   poster: {
-    width: 64,
-    height: 96,
+    width: dimensions.rowPosterWidth,
+    height: dimensions.rowPosterHeight,
     borderRadius: radii.small,
     backgroundColor: colors.surface,
   },
@@ -116,12 +116,12 @@ const styles = StyleSheet.create({
     gap: spacing.small,
   },
   iconButton: {
-    minWidth: 48,
-    minHeight: 48,
+    minWidth: dimensions.comfortableTouchTarget,
+    minHeight: dimensions.comfortableTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: radii.pill,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     backgroundColor: colors.surfaceElevated,
   },

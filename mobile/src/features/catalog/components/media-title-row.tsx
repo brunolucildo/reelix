@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 export function MediaTitleRow({
   title,
@@ -75,14 +75,14 @@ const styles = StyleSheet.create({
   },
   posterCopy: { flex: 0 },
   titleRow: {
-    minHeight: 96,
+    minHeight: dimensions.rowPosterHeight,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
   },
   poster: {
-    width: 64,
-    height: 96,
+    width: dimensions.rowPosterWidth,
+    height: dimensions.rowPosterHeight,
     borderRadius: radii.small,
     backgroundColor: colors.surfaceElevated,
   },
@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: spacing.small,
   },
-  pressed: { opacity: 0.75 },
+  pressed: { opacity: opacities.pressed },
 });

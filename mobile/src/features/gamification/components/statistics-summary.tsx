@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import type { GamificationStatistics } from '@/features/gamification/api/gamification-api';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import { formatNumber } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 /** Counters, estimated watch time and runtime coverage of a statistics period. */
 export function StatisticsSummary({ statistics }: { statistics: GamificationStatistics }) {
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   statistics: {
     gap: spacing.small,
     padding: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.medium,
     backgroundColor: colors.surface,
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   tile: {
     flexGrow: 1,
     flexBasis: '45%',
-    minHeight: 92,
+    minHeight: dimensions.statCardMinHeight,
     gap: spacing.extraSmall,
     justifyContent: 'center',
     padding: spacing.small,

@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { OnboardingFlow } from '@/features/onboarding/components/onboarding-flow';
 import { onboardingStyles } from '@/features/onboarding/components/onboarding-styles';
 import { useOnboardingPreferences } from '@/features/onboarding/hooks/use-onboarding-preferences';
@@ -18,7 +18,7 @@ export default function OnboardingScreen() {
     return (
       <View style={styles.centered}>
         <Text accessibilityRole="header" style={onboardingStyles.title}>Não foi possível carregar suas preferências.</Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void preferences.refetch()} />
+        <Button label="Tentar novamente" onPress={() => void preferences.refetch()} />
       </View>
     );
   }

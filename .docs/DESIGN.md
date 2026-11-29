@@ -2,7 +2,7 @@
 
 > **Público:** qualquer pessoa que crie, altere ou revise UI do app mobile.
 > **Obrigatório** para tarefas de interface. Complementa `DESIGN_SYSTEM.md`.
-> **Estado:** baseline auditado em 2026-11-19: descreve a UI **como está** (tema escuro único, Sora, tokens em `mobile/src/theme/tokens.ts`, sem sistema de componentes completo). A refatoração visual será uma spec futura em `.specs/` (a pasta ainda não existe); até lá este documento registra regras e lacunas, não uma identidade nova.
+> **Estado:** baseline auditado em 2026-11-19 e atualizado em 2026-11-29 pela spec `0019` (tokens completos, `error` próprio, primitivos em `components/ui`, movimento com `reanimated`). Descreve a UI **como está** (tema escuro único, Sora); a refatoração visual das telas é a spec `0020`.
 
 ## 1. Direção
 
@@ -11,7 +11,7 @@ Interface **cinematográfica**: superfícies quase pretas, tipografia branca de 
 Fontes da identidade, em ordem de autoridade:
 
 1. `mobile/src/theme/tokens.ts`: o que o app realmente usa.
-2. `mobile/assets/brand/` (logos, ícones, badges, avatares, `docs/design-tokens.json`): kit de marca editável.
+2. `mobile/assets/brand/` (logos, ícones, badges, avatares): kit de marca editável. `docs/design-tokens.json` é **gerado** de `tokens.ts` (`npm run tokens:sync`).
 3. `.docs/design/visual_identity.png`: **mood board**, não especificação. Ele mostra valores e tipografia diferentes do kit (ver §13.2); em conflito, vale o kit e o `tokens.ts`.
 4. `.docs/design/wireframes/reelix-visual-wireframes.html`: wireframes AS IS / TO BE (ver §11).
 
@@ -31,36 +31,40 @@ Princípios, em ordem de prioridade:
 
 | Token | Hex | Papel no código |
 | --- | --- | --- |
-| `brand` | `#FF2D55` | Ação primária (`PrimaryButton`), seleção, badge de não lidas, spinner, trilha de progresso |
-| `brandSecondary` | `#FF6688` | Foco de campo, links, rótulos de ação, título do toast de erro |
-| `brandSurface` | `#35131D` | Fundo de controle selecionado (`IconAction` com `selected`) |
-| `background` | `#080B0F` | Fundo de tela, texto sobre `brand`, fundo do overlay do `ModalDialog` |
-| `backgroundTransparent` | `#080B0F00` | Início do degradê do hero do título (`LinearGradient`) |
+| `brand` | `#FF2D55` | Ação primária (`Button primary`), seleção, badge de não lidas, spinner, trilha de progresso |
+| `brandSecondary` | `#FF6688` | Foco (`focusRing`), links, destaque e rótulos de ação; **não** é mais cor de erro |
+| `brandSurface` | `#35131D` | Fundo de controle selecionado (`IconAction`, `Chip`, `SegmentedControl segment`) |
+| `background` | `#080B0F` | Fundo de tela |
+| `backgroundTransparent` | `#080B0F00` | Início do degradê do hero do título; borda transparente reservada ao foco |
 | `surface` | `#1A1A1E` | Cartões, campos, drawer, diálogo |
-| `surfaceElevated` | `#2A2A2E` | Botão secundário, botões de ícone, toast, placeholder de pôster |
-| `border` | `#2A2A2E` | Bordas finas (mesmo hex de `surfaceElevated`) |
+| `surfaceElevated` | `#2A2A2E` | Botão secundário, botões de ícone, toast, placeholder de pôster, `Skeleton` |
+| `border` | `#2A2A2E` | Separadores decorativos (mesmo hex de `surfaceElevated`) |
+| `borderStrong` | `#707078` | Borda de campo e de controle (3,53:1 sobre `surface`, 4,02:1 sobre `background`) |
 | `textPrimary` | `#FFFFFF` | Texto principal |
 | `textSecondary` | `#B8B8BD` | Texto de apoio, metadados, placeholder de campo |
-| `error` | `#FF6688` | Texto e borda de erro (mesmo hex de `brandSecondary`) |
-| `success` | `#9ADDAA` | Confirmação inline, borda do toast de sucesso |
-| `warning` | `#FBBF24` | Avisos inline: validação, limite de seleção e nota de privacidade (4 usos) |
-| `info` | `#38BDF8` | Definido, **sem nenhum uso** em `mobile/src` |
-| `white` | `#FFFFFF` | Thumb do `Switch`, alguns textos (5 usos) |
+| `onBrand` | `#080B0F` | Texto e spinner sobre `brand` |
+| `neutral` | `#E5E7EB` | Traço dos ícones do kit (antes só no JSON) |
+| `error` | `#FF7A59` | Texto, borda e indicador de erro (campo, toast, `Button quiet`/`destructive`) |
+| `success` | `#9ADDAA` | Confirmação inline, toast de sucesso |
+| `warning` | `#FBBF24` | Avisos inline: validação, limite de seleção, nota de privacidade |
+| `info` | `#38BDF8` | Definido, sem uso em `mobile/src` |
+| `white` | `#FFFFFF` | Thumb do `Switch`, alguns textos |
+| `shadow` | `#000000` | Cor de `elevation.*` |
+| `overlayScrim` | `#080B0FB8` | Fundo translúcido do `ModalDialog` e do drawer |
+| `notificationLight` | `#27D17F` | LED do canal de notificação Android (`push-registration.ts`) |
 
-Hex só existe em `tokens.ts`. Exceções conhecidas no código: `shadowColor: '#000000'` em `providers/toast-provider.tsx:135` e `lightColor: '#27D17F'` em `services/push-registration.ts:33` (cor do LED do canal de notificação Android). Fora de `src`, `app.json` repete `#080B0F` (ícone adaptativo e splash).
+Hex só existe em `tokens.ts` (o lint bloqueia o resto). Fora de `src`, `app.json` repete `#080B0F` (ícone adaptativo e splash).
 
-### 2.2 Outras cores do kit de marca (fora de `tokens.ts`)
+### 2.2 Outras cores do kit de marca
 
-| Valor | Origem | Observação |
-| --- | --- | --- |
-| `#E5E7EB` (`neutral`) | `design-tokens.json` e `assets/brand/README.md` | Ícones e arte neutros; **não existe** em `tokens.ts` |
+Nenhuma: `neutral` entrou em `tokens.ts` e o `design-tokens.json` é gerado dele.
 
 ### 2.3 Regras de uso
 
-- Texto sobre `brand` usa `background` (contraste 5,41:1), nunca branco (3,65:1).
-- Erro (`error`) e destaque (`brandSecondary`) têm o **mesmo hex**: hoje não há como distinguir os dois só pela cor. Por isso erro vem sempre acompanhado de mensagem em texto e, no toast, do título "Algo deu errado".
+- Texto sobre `brand` usa `onBrand` (contraste 5,41:1), nunca branco (3,65:1).
+- Erro (`error`, coral `#FF7A59`) e destaque (`brandSecondary`) têm cores distintas (25° de matiz); mesmo assim, erro vem sempre com mensagem em texto e, no toast, com o título "Algo deu errado". Decisão por script (P2 da `0019`); Design aprova na revisão.
 - Cor nunca é o único indicador de estado; combine com texto, ícone ou `accessibilityState` (ver §8 para os casos que hoje descumprem).
-- Não crie cor nova no componente. Uma cor nova entra em `tokens.ts` e, se for do kit de marca, também em `design-tokens.json`.
+- Não crie cor nova no componente. Uma cor nova entra em `tokens.ts`, passa no `npm run tokens:check` e chega ao `design-tokens.json` pelo `npm run tokens:sync`.
 
 ### 2.4 Tema
 
@@ -68,24 +72,23 @@ Só **tema escuro**: `app.json` fixa `userInterfaceStyle: "dark"` e o código n�
 
 ### 2.5 Contraste calculado
 
-Calculado em 2026-11-19 a partir dos hex de `tokens.ts` com a fórmula WCAG 2.x (luminância relativa). **Não há teste automatizado no repositório e nada foi medido em dispositivo.** Meta: texto 4,5:1; componentes de UI 3:1.
+`npm run tokens:check` (em `mobile/`) calcula WCAG 2.x para os pares abaixo e falha abaixo da meta (texto 4,5:1; componente 3:1). Valores de 2026-11-29; **nada foi medido em dispositivo**.
 
-| Par | Contraste | Leitura |
+| Par | Contraste | Meta |
 | --- | --- | --- |
-| `textPrimary` sobre `background` / `surface` / `surfaceElevated` | 19,72 / 17,35 / 14,29 | Passa |
-| `textSecondary` sobre `background` / `surface` / `surfaceElevated` | 9,98 / 8,78 / 7,24 | Passa |
-| `background` sobre `brand` (rótulo do `PrimaryButton`) | 5,41 | Passa |
-| `textPrimary` sobre `brand` | 3,65 | Não use para texto normal |
-| `brand` sobre `background` / `surface` | 5,41 / 4,76 | Passa como texto e ícone |
-| `brandSecondary` e `error` sobre `background` / `surface` / `surfaceElevated` | 7,05 / 6,20 / 5,11 | Passa |
-| `success` sobre `background` / `surfaceElevated` | 12,48 / 9,05 | Passa |
-| `warning` sobre `background` / `surface` | 11,81 / 10,39 | Passa |
-| `info` sobre `background` | 9,20 | Passa (sem uso hoje) |
-| `brandSecondary` sobre `brandSurface` | 5,95 | Passa |
-| `border` sobre `background` / `surface` | 1,38 / 1,21 | **Abaixo de 3:1** para a borda de campos; a conformidade com 1.4.11 não foi avaliada |
-| `surface` sobre `background` | 1,14 | Separação de cartão é sutil; não carrega significado sozinha |
-| Texto com `opacity` (estado `disabled` 0,55; `pressed` 0,65 a 0,82) | **não medido** | Opacidade reduz o contraste efetivo |
-| Texto sobre pôster/backdrop (hero do título) | **não medido** | Depende da imagem; há degradê até `background` |
+| `textPrimary` sobre `background` / `surface` / `surfaceElevated` | 19,72 / 17,35 / 14,29 | 4,5 |
+| `textSecondary` sobre `background` / `surface` / `surfaceElevated` | 9,98 / 8,78 / 7,24 | 4,5 |
+| `onBrand` sobre `brand` | 5,41 | 4,5 |
+| `error` sobre `background` / `surface` / `surfaceElevated` | 7,68 / 6,76 / 5,57 | 4,5 |
+| `success` sobre `background` / `surface` | 12,48 / 10,99 | 4,5 |
+| `warning` sobre `background` / `surface` | 11,81 / 10,39 | 4,5 |
+| `info` sobre `background` / `surface` | 9,20 / 8,10 | 4,5 |
+| `brandSecondary` sobre `brandSurface` | 5,95 | 4,5 |
+| `borderStrong` sobre `surface` / `background` | 3,53 / 4,02 | 3 |
+| `focusRing` (`brandSecondary`) sobre `surface` / `background` | 6,20 / 7,05 | 3 |
+| `brand` sobre `background` | 5,41 | 3 |
+
+Fora do script: `textPrimary` sobre `brand` dá 3,65 (não use para texto); `border` sobre `background`/`surface` dá 1,38/1,21 (só separador decorativo); texto com `opacity` de estado e texto sobre pôster/backdrop **não medidos**.
 
 ## 3. Tipografia
 
@@ -102,7 +105,7 @@ Família: **Sora** (`@expo-google-fonts/sora`), carregada uma vez no `app/_layou
 | Token `typography` | Tamanho | Observação |
 | --- | --- | --- |
 | `display` | 32 | Título das telas de autenticação (1 uso) |
-| `title` | 28 | Títulos de tela; glifo `←` do `BackButton` |
+| `title` | 28 | Títulos de tela |
 | `section` | 18 | Cabeçalho de seção e de diálogo |
 | `body` | 15 | Texto corrido e rótulo de botão |
 | `bodySmall` | 14 | Texto de apoio, rótulos de campo, links |
@@ -111,26 +114,26 @@ Família: **Sora** (`@expo-google-fonts/sora`), carregada uma vez no `app/_layou
 
 Regras:
 
-- `fontSize` e `fontFamily` vêm sempre dos tokens. Exceção atual: `fontSize: 24` no `×` do toast (`toast-provider.tsx:191`).
-- Não existe token de `lineHeight` nem de `letterSpacing`: há 26 usos de `lineHeight` (18 com número literal, os demais calculados a partir de `typography`/`spacing`) e um `letterSpacing: -0.8` literal no título de autenticação.
+- `fontSize`, `lineHeight`, `letterSpacing` e `fontFamily` vêm sempre dos tokens (`typography`, `lineHeights`, `letterSpacings`, `fontFamily`); o lint bloqueia literais e `fontWeight`.
+- `lineHeights` por papel: `display` 40, `title` 36, `section` 24, `body` 22, `bodySmall` 20, `caption` 18, `eyebrow` 16. `letterSpacings`: `tight` -0,8 (título `display`), `wide` 1 (`eyebrow`).
 - Corpo mínimo do app é 15px e metadados chegam a 11px. Não há regra de tamanho mínimo documentada além disso.
-- Escala dinâmica de fonte: não há `allowFontScaling` nem `maxFontSizeMultiplier` no código (vale o padrão do React Native, que escala). **Não testado** com fonte grande do sistema.
-- Não existe componente `Text`; cada tela repete `color` + `fontSize` + `fontFamily` em `StyleSheet` (ver `DESIGN_SYSTEM.md` §5.5).
+- Escala dinâmica de fonte: o primitivo `Text` limita títulos, rótulos e `eyebrow` a `textScale.maxFontSizeMultiplier` (1,5); corpo escala livre (P3 da `0019`). **Não testado** com fonte grande do sistema em dispositivo.
+- O primitivo `Text` (`components/ui/text.tsx`) aplica tamanho, `lineHeight` e família por `variant`; a adoção nas telas é gradual (`0020`).
 
 ## 4. Espaçamento, raios e dimensões
 
-`spacing` (múltiplos de 4): `extraSmall` 4, `small` 8, `medium` 16, `large` 24, `extraLarge` 32. Mais usados: `small` (149) e `medium` (141).
+`spacing` (múltiplos de 4): `extraSmall` 4, `small` 8, `medium` 16, `large` 24, `extraLarge` 32.
 
 `radii`: `extraSmall` 4, `small` 8 (campos, botões de ícone), `medium` 14 (botões, cartões, diálogos), `large` 24 (cartão de formulário), `pill` 999 (avatares, botões circulares).
 
-`dimensions`: `posterWidth` 120, `posterHeight` 180, `minimumTouchTarget` 44, `drawerWidth` 320, `avatarSize` 56, `logoWidth` 120, `logoHeight` 36, `iconSize` 24.
+`borderWidths` (`thin` 1, `thick` 2), `opacities` (`pressed` 0,75, `disabled` 0,55, `muted` 0,35), `elevation` (`raised`, `overlay`), `zIndices` (`base`, `raised`, `overlay`, `toast`), `focusRing` e `dimensions` (alvos, alturas de controle `controlHeight` 54 e `compactControlHeight` 44, pôsteres, logos, larguras máximas, badge, ícones) estão listados em `DESIGN_SYSTEM.md` §3.1.
 
-Fora dos tokens hoje: 14 `padding`/`margin` numéricos (concentrados em `onboarding.tsx`, `profile.tsx`, `_layout.tsx` e `auth-link.tsx`), 2 `borderRadius` literais (`my-ratings.tsx:110`, `notifications.tsx:352`) e cerca de 90 `width`/`height`/`min*`/`max*` numéricos (por exemplo `minHeight: 54` nos campos e no botão, `width: 64`/`height: 96` no pôster da linha de título). Não existe token de sombra, elevação, duração de animação nem `zIndex`.
+Desde a `0019`, nenhum `padding`/`margin`, raio, borda, opacidade, `zIndex`, sombra, duração ou `width`/`height`/`min*`/`max*` literal existe fora de `src/theme` (o lint aceita só 0 e 1). Medidas próximas foram unificadas (por exemplo 52 → `controlHeight` 54, 560 → `contentMaxWidth` 620, miniatura 42×62 → 52×76).
 
 Layout:
 
-- Orientação **retrato** (`app.json`). Não há breakpoints, layout de tablet nem de paisagem; a largura é limitada por `maxWidth` pontuais (440 na autenticação, `drawerWidth * 2` = 640 em diálogos e atividades sociais).
-- Área segura: só 5 telas usam `SafeAreaView` (`home`, `lists`, `my-ratings`, `settings`, `social-profile`) e `tracking` usa `useSafeAreaInsets`. As demais telas não tratam a área segura explicitamente; **o efeito visual não foi verificado**.
+- Orientação **retrato** (`app.json`). Não há breakpoints, layout de tablet nem de paisagem; a largura é limitada por `maxWidth` de token (`formMaxWidth` 440 na autenticação, `dialogMaxWidth` 640 em diálogos, `contentMaxWidth` 620 em conteúdo).
+- Área segura: o primitivo `Screen` (`SafeAreaView` com `edges`) é usado por `settings` e `AuthScreen` (entrada, cadastro, recuperação de senha e `tracking`); `home`, `lists`, `my-ratings` e `social-profile` usam `SafeAreaView` direto. As demais telas não tratam a área segura explicitamente (adoção do `Screen` na `0020`); **o efeito em dispositivo não foi verificado**.
 - Alvos de toque de no mínimo 44×44px (`dimensions.minimumTouchTarget`, 79 usos).
 
 ## 5. Marca, ícones, ilustrações e badges
@@ -139,34 +142,33 @@ Fonte: `mobile/assets/brand/` (SVGs editáveis; PNGs gerados por `npm run brand:
 
 - **Logos** (`logos/`): `logo-horizontal` (cor, em fundo escuro), `logo-white` (monocromático branco, cabeçalho), `logo-vertical` (splash), `logo-black` (fundo claro), `symbol` (marca isolada) e `tmdb-logo-blue` (atribuição de dados, usado em `profile.tsx`). Não redesenhe, recolora nem aproxime o logo com texto estilizado.
 - **Ícones de app** (`app-icons/`): ícone escuro, alternativo vermelho, primeiro plano e monocromático do Android, favicon. O ícone da loja não serve de primeiro plano adaptativo.
-- **Ícones de navegação** (`navigation-icons/`): 28 SVGs 24×24 com traços vermelho, rosa ou neutro explícitos; 22 deles são importados hoje. Preserve traço e preenchimento; não troque por emoji nem por glifo de plataforma.
+- **Ícones de navegação** (`navigation-icons/`): 28 SVGs 24×24 com traços explícitos; os 22 em uso estão registrados no primitivo `Icon`; `calendar`, `filter`, `fire`, `pause`, `play` e `share` ficam como reserva do kit. A seta de voltar é `arrow-down` girado 90°. Preserve traço e preenchimento; não troque por emoji nem por glifo de plataforma.
 - **Ícones de gênero** (`genre-icons/`, 9 SVGs 48×48): **nenhum import em `mobile/src`**.
 - **Badges** (`badges/`, 8 medalhas 96×108): usados pelo `AchievementMedal`, um por código de conquista.
 - **Avatares** (`avatars/`, 9 desenhos, `viewBox="0 0 100 100"`): `noir`, `cosmic`, `phantom`, `comedy`, `animation`, `adventure`, `robot`, `vampire`, `maestro` (nomes, temas e regras no `README.md` da pasta). A opção "iniciais" remove a chave persistida. Nova opção exige atualização coordenada do catálogo mobile (`avatarOptions` em `user-avatar.tsx`), do domínio e da restrição SQL; a API não aceita URL externa como chave. Não há upload de avatar.
-- **Ilustrações de UI** (`ui/empty-state.svg`, `ui/splash-screen.svg`): conceitos editáveis, **sem uso** em `mobile/src` (o splash usa `logo-vertical.png`, via `app.json`).
+- **Ilustrações de UI**: `ui/empty-state.svg` é usado pelo `EmptyState` (`illustration`); `ui/splash-screen.svg` fica como reserva editável, sem uso (o splash usa `logo-vertical.png`, via `app.json`).
 
 Uso dos SVGs: importados como componentes (`react-native-svg` + `react-native-svg-transformer`, configurado em `metro.config.js`), com `width`/`height` vindos de `dimensions.iconSize`, `logoWidth` etc. Atenção ao reaproveitamento de ícones: `close.svg` serve também de "Sair da conta" no drawer e `clock.svg` serve a "Quero assistir" e a "Acompanhamento".
 
-Divergência a resolver: o `assets/brand/README.md` diz que os assets do Expo foram removidos de `assets/images/`, mas a pasta ainda contém os PNGs do template (`expo-logo.png`, `react-logo*.png`, etc.) e existe `assets/expo.icon/`. Nenhum import foi encontrado em `src`, `app.json` ou `plugins/`.
+Os PNGs do template Expo (`assets/images/`) e `assets/expo.icon/` foram removidos pela `0019` (sem referência em `src`, `app.json`, `plugins`, `scripts`, `eas.json` ou `metro.config.js`).
 
 ## 6. Navegação e estrutura de tela
 
 - Expo Router com `Stack` sem cabeçalho nativo (`headerShown: false`). Rotas públicas protegidas por `Stack.Protected` (`index`, `sign-up`, `forgot-password`) e rotas autenticadas (`home`, `onboarding`, `profile`, `lists`, `tracking`, `search`, `social`, `notifications`, `gamification`, `settings`, `my-ratings`, `social-profile/[accountId]`, `title/...`, `episode/...`, `auth/reset-password`); `auth/callback` fica fora das proteções.
 - Não há barra de abas nem cabeçalho compartilhado. O `AppHeader` (logo, busca, notificações, avatar) só existe na `home`; as demais telas usam o `BackButton` (voltar + ir para a Home). O menu da conta é o `UserDrawer`, um drawer próprio sobre `Modal`.
-- Abas de conteúdo (Séries/Filmes na `home`, e em `search`, `social`, `social-profile` e no calendário) são `Pressable` com `accessibilityRole="tab"` implementados localmente em cada tela.
+- Abas de conteúdo (Séries/Filmes na `home`, `search`, `lists`, `social`, `social-profile`, temporadas e calendário) usam o primitivo `SegmentedControl` (`tablist`/`tab`).
 - Telas de autenticação usam o `AuthScreen` (logo horizontal, título, subtítulo, cartão de formulário).
 - Estados de inicialização do app (`Carregando sua sessão...`, erro de inicialização com "Tentar novamente", fonte falhou) vivem em `_layout.tsx`.
 
 ## 7. Movimento
 
-Hoje só existem três animações, todas com `Animated` do React Native e `useNativeDriver: false`: abertura e fechamento do drawer (220ms e 200ms), entrada do toast (180ms) e `transition={150}` nas imagens do `expo-image`. `react-native-reanimated` está instalado e não é usado.
+Animações em `react-native-reanimated` (thread de UI), com os tokens `motion.duration` (`fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900) e `motion.easing.standard` (ease-in-out). Hoje: abertura e fechamento do drawer (`entrance`/`exit`), entrada do toast (`base`), pulso do `Skeleton` (`pulse`), fade do `ModalDialog` e `transition` das imagens do `expo-image` (`fast`).
 
 Regras:
 
-- Duração curta: 150–220ms para feedback e entrada de painel (valores já em uso). Registre novas durações num token quando o token de duração existir.
-- Animar só propriedades que não causam relayout repetido; sem "piscar" constante.
-- **Reduzir movimento:** o código não consulta `AccessibilityInfo.isReduceMotionEnabled`. Toda animação nova deve respeitar essa preferência; as existentes são uma lacuna.
-- Ao migrar para `react-native-reanimated`, use o driver nativo; `expo-linear-gradient` já é usado de forma funcional no hero do título (transição até `background`), não como enfeite.
+- Duração curta, só de tokens; animar opacidade e transformações, não layout; sem "piscar" constante.
+- **Reduzir movimento:** toda animação consulta `useReducedMotion`/`useMotionDuration` (`src/lib/use-reduced-motion.ts`, sobre o `useReducedMotion` do Reanimated, lido na abertura do app). Ligado, toast, drawer, diálogo, imagens e `Skeleton` entram e saem instantâneos.
+- `Animated` do React Native é proibido pelo lint. `expo-linear-gradient` é usado de forma funcional no hero do título.
 
 ## 8. Acessibilidade (obrigatório)
 
@@ -176,13 +178,13 @@ Regras:
 
 - **Alvos de toque** de no mínimo 44×44px (`minimumTouchTarget`); use `hitSlop` só quando o visual precisar ser menor (hoje só o botão de fechar do toast).
 - **Roles e labels** em todo controle só com ícone e em todo alternador. O código tem 164 `accessibilityRole` e 103 `accessibilityLabel`. Padrões em uso: `button`, `link`, `tab`/`tablist`, `radio`, `checkbox`, `header`, `alert`, `image`, `progressbar`.
-- **Estados**: `accessibilityState` com `selected`, `checked`, `disabled`, `busy`, `expanded`. O `PrimaryButton` e o `IconAction` já expõem `busy`/`disabled`.
-- **Campos**: rótulo visível acima do campo (`AuthInput`), `accessibilityLabel` no `TextInput`, erro como `Text` com `accessibilityRole="alert"` e repetido em `accessibilityHint`. Foco visível: borda `brandSecondary` (contraste 6,20:1 sobre `surface`).
+- **Estados**: `accessibilityState` com `selected`, `checked`, `disabled`, `busy`, `expanded`. `Button`, `IconAction`, `SegmentedControl`, `Switch` e `Pagination` expõem os seus.
+- **Campos**: primitivo `Input` com rótulo visível (ou `hideLabel` em buscas, mantendo o rótulo para o leitor), borda `borderStrong`, erro abaixo com `accessibilityRole="alert"` e repetido em `accessibilityHint`. Foco visível: `focusRing` (`brandSecondary`, 2 px; 6,20:1 sobre `surface`), também em `Button`, `Chip`, `Card`, `SegmentedControl` e `Pagination`.
 - **Erro e sucesso** anunciados: o toast usa `accessibilityLiveRegion` `assertive` (erro) ou `polite` (sucesso); `FormMessage` usa `polite`.
 - **Diálogos e drawer** usam `accessibilityViewIsModal`; fechar tem label ("Fechar janela", "Fechar menu").
 - **Imagens**: pôster com `accessibilityLabel`; arte decorativa não deve ser anunciada.
 - **Estado não pode depender só de cor.** Lacuna: o estado `selected` do `IconAction` se distingue visualmente só pela borda `brand` e pelo fundo `brandSurface` (o leitor de tela recebe `checked`).
-- Testes: não há `testID` em nenhum componente (0 ocorrências) e `mobile/` não contém nenhum arquivo de teste (`*.test.*`, `*.spec.*`, `__tests__`).
+- Testes: os primitivos aceitam `testID`, mas `mobile/` ainda não contém nenhum arquivo de teste (`*.test.*`, `*.spec.*`, `__tests__`); testes de componente são da `0022`.
 
 ## 9. Padrões de UX por tela
 
@@ -261,52 +263,52 @@ Fatos da auditoria de 2026-11-19 sobre `mobile/src` (12.496 linhas de TS/TSX).
 
 | Item | Estado |
 | --- | --- |
-| Tokens centralizados | Sim: `colors`, `spacing`, `typography`, `radii`, `dimensions`, `fontFamily` em `theme/tokens.ts` |
+| Tokens centralizados | Sim, em `theme/tokens.ts`, com `lineHeights`, `letterSpacings`, `borderWidths`, `opacities`, `elevation`, `zIndices`, `motion`, `focusRing`, `iconSizes` (spec `0019`); JSON do kit gerado e verificado por `tokens:check` |
 | Uso de `StyleSheet` | `StyleSheet.create` em 40 arquivos; sem biblioteca de estilo |
-| Hex fora do `tokens.ts` | 2 ocorrências: `toast-provider.tsx:135` (`#000000`) e `push-registration.ts:33` (`#27D17F`) |
-| `fontSize` fora dos tokens | 1 ocorrência: `toast-provider.tsx:191` (24) |
-| Paddings/margins numéricos | 14 |
-| `width`/`height`/`min*`/`max*` numéricos | cerca de 90 |
-| `lineHeight` | 26 usos, 18 com número literal; sem token |
-| Sombra, elevação, duração, `zIndex` | Sem token; valores soltos (toast: `shadowRadius: 18`, `zIndex: 1000`) |
+| Hex fora do `tokens.ts` | 0 (lint) |
+| `fontSize` fora dos tokens | 0 (lint) |
+| Paddings/margins numéricos | 0 (lint) |
+| `width`/`height`/`min*`/`max*` numéricos | 0 (lint) |
+| `lineHeight` | Token `lineHeights`; 0 literais |
+| Sombra, elevação, duração, `zIndex` | Tokens `elevation`, `motion`, `zIndices`; 0 literais |
 | Tema | Só escuro; retrato; sem breakpoints nem tablet |
-| Animação | Só `Animated` do RN com `useNativeDriver: false`; `reanimated` instalado sem uso |
-| Bibliotecas instaladas sem uso | `expo-symbols`, `@expo/ui`, `expo-glass-effect` (`expo-linear-gradient` é usado 1 vez) |
-| Acessibilidade | 164 `accessibilityRole`, 103 `accessibilityLabel`, 0 `testID`; preferência de movimento reduzido não consultada |
-| Alerta nativo | `Alert.alert` em 2 pontos: `tracking.tsx:190` e `rating-review-section.tsx:185` |
-| Ilustrações e ícones sem uso | `ui/empty-state.svg`, `ui/splash-screen.svg`, 9 ícones de gênero, 6 ícones de navegação |
-| Glifos no lugar de ícones | `←` (`BackButton`), `×` (toast), `★ ◐ ☆` (`rating-stars.ts`) |
+| Animação | `reanimated` com reduzir movimento; `Animated` do RN proibido |
+| Bibliotecas instaladas sem uso | Nenhuma conhecida (`expo-symbols`, `@expo/ui`, `expo-glass-effect` removidas pela `0019`) |
+| Acessibilidade | Roles, labels e `accessibilityState` embutidos nos primitivos; `testID` aceito, sem testes; reduzir movimento consultado por `useReducedMotion` |
+| Alerta nativo | 0 `Alert.alert` (lint); confirmação é `ConfirmDialog` |
+| Ilustrações e ícones sem uso | `ui/splash-screen.svg`, 9 ícones de gênero e 6 ícones de navegação, mantidos como reserva do kit |
+| Glifos no lugar de ícones | Só `★ ◐ ☆` (`rating-stars.ts`, `0020`); `←` e `×` viraram `Icon` |
 
 ### 13.2 Divergências entre fontes
 
 | Tema | `tokens.ts` / código | Outra fonte |
 | --- | --- | --- |
-| Erro × destaque | `error` = `brandSecondary` = `#FF6688` | O toast de erro usa `brand` na borda e `brandSecondary` no título |
-| Borda × superfície | `border` = `surfaceElevated` = `#2A2A2E` | Contraste 1,21:1 a 1,38:1 |
-| Cor neutra | Sem `#E5E7EB` | `design-tokens.json` e README do kit listam `neutral` |
+| Erro × destaque | Resolvido: `error` `#FF7A59` ≠ `brandSecondary` `#FF6688` | — |
+| Borda × superfície | `border` = `surfaceElevated` (decorativo); campos usam `borderStrong` 3,53:1 | — |
+| Cor neutra | Resolvido: `neutral` em `tokens.ts` | — |
 | Tipografia | Sora em 5 pesos (400 a 800) | README do kit cita só `Sora_700Bold` e `Sora_600SemiBold`; o mood board mostra **Plus Jakarta Sans** |
-| Fallback de fonte | Nenhum | `design-tokens.json` declara `Arial, sans-serif`; docs antigas falavam em fallback do sistema |
+| Fallback de fonte | Nenhum | O JSON gerado não declara mais fallback; docs antigas falavam em fallback do sistema |
 | Paleta do mood board | `brand` `#FF2D55`, `background` `#080B0F` | Imagem exibe `#FF3B30`, `#B91C1C`, `#3B0F10`, `#0F0F10`, `#2A2A2E`, `#E5E7EB` (valores lidos na imagem) |
 | Navegação | Drawer + `AppHeader` só na Home, sem abas | O mood board mostra barra inferior (Início, Explorar, Minha Lista, Perfil) |
 | Wireframes | `surface` `#1A1A1E`, `surfaceElevated` `#2A2A2E`, `textSecondary` `#B8B8BD`, `success` `#9ADDAA` | CSS do HTML usa `#10141B`, `#202D36`, `#29323B`, `#A1A1AA`, `#B7F34A` |
-| Raios | `extraSmall` 4 | `design-tokens.json` não tem esse nível |
-| Assets do Expo | Presentes em `assets/images/` | README do kit afirma que foram removidos |
+| Raios | Resolvido: o JSON gerado tem `extraSmall` | — |
+| Assets do Expo | Resolvido: removidos pela `0019` | — |
 
-Divergências entre `tokens.ts` e `design-tokens.json` em detalhe: `DESIGN_SYSTEM.md` §3.3.
+Mapa de nomes entre `tokens.ts` e o JSON antigo: `DESIGN_SYSTEM.md` §3.3.
 
 ### 13.3 Pendências e decisões em aberto
 
-- [ ] Spec de refatoração visual em `.specs/` (identidade, tema, componentes ausentes, migração de tokens). Este documento não define identidade nova.
-- [ ] Decidir se `error` ganha cor própria, distinta de `brandSecondary`.
-- [ ] Definir tokens de `lineHeight`, sombra/elevação, duração de animação e `zIndex`.
-- [ ] Padrão único de confirmação destrutiva (hoje há quatro).
-- [ ] Substituir os glifos `←`, `×` e `★◐☆` por ícones do kit ou SVG.
-- [ ] Tratar `reduce motion` e testar escala de fonte do sistema.
-- [ ] Medir contraste de texto sobre imagem e com `opacity`; avaliar borda de campo (1.4.11).
+- [x] Fundação de tokens e primitivos (spec `0019`, 2026-11-29). A refatoração visual das telas segue na `0020`; este documento não define identidade nova.
+- [x] `error` com cor própria (`#FF7A59`), distinta de `brandSecondary` e `brand` (verificado por `tokens:check`).
+- [x] Tokens de `lineHeight`, sombra/elevação, duração de animação e `zIndex`.
+- [ ] Padrão único de confirmação destrutiva: `ConfirmDialog` definido e usado no tracking e nos comentários; logout, amizade e lista migram na `0020`.
+- [x] `←` e `×` substituídos por `Icon`. [ ] `★◐☆` continua (`0020`).
+- [x] Reduzir movimento tratado (`useReducedMotion`). [ ] Testar escala de fonte do sistema em dispositivo.
+- [x] Borda de campo avaliada (`borderStrong` 3,53:1, 1.4.11). [ ] Medir contraste de texto sobre imagem e com `opacity`.
 - [ ] Verificar área segura nas telas sem `SafeAreaView`.
 - [ ] Testar com TalkBack/VoiceOver e adicionar `testID` onde houver teste de UI.
 - [ ] Definir se web (`react-native-web` instalado, `web.output: "server"`) é alvo de design; hoje nada no código ou nesta documentação o trata como tal.
-- [ ] Sincronizar `design-tokens.json`, `tokens.ts` e o CSS dos wireframes.
+- [x] `design-tokens.json` gerado de `tokens.ts`. [ ] Sincronizar o CSS dos wireframes.
 
 ## 14. Referências
 

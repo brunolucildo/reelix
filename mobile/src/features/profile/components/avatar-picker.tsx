@@ -2,7 +2,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
 import { avatarOptions, UserAvatar } from '@/components/ui/user-avatar';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   /** Name shown on the "initials" option and in the avatar labels. */
@@ -32,7 +32,7 @@ export function AvatarPicker({ name, selectedKey, disabled, onSelect }: Props) {
 
 const styles = StyleSheet.create({
   choices: { flexDirection: 'row', gap: spacing.small, paddingBottom: spacing.small },
-  choice: { width: dimensions.posterWidth, height: dimensions.posterHeight, gap: spacing.small, padding: spacing.small, borderWidth: 2, borderColor: colors.border, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center' },
+  choice: { width: dimensions.posterWidth, height: dimensions.posterHeight, gap: spacing.small, padding: spacing.small, borderWidth: borderWidths.thick, borderColor: colors.border, borderRadius: radii.small, alignItems: 'center', justifyContent: 'center' },
   choiceSelected: { borderColor: colors.brand, backgroundColor: colors.brandSurface },
   choiceText: { width: '100%', gap: spacing.extraSmall },
   choiceIndicator: { position: 'absolute', top: spacing.extraSmall, right: spacing.extraSmall, width: dimensions.iconSize, height: dimensions.iconSize },

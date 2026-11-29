@@ -1,6 +1,6 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
 import type { OwnRatingEntry } from '@/features/ratings/api/ratings-api';
 import { useRatedTitle } from '@/features/ratings/hooks/use-own-ratings';
@@ -28,7 +28,7 @@ export function OwnRatingCard({ rating }: { rating: OwnRatingEntry }) {
           {details}
         </>
       )}
-      {title.isError ? <PrimaryButton label="Atualizar título" variant="secondary" onPress={() => void title.refetch()} /> : null}
+      {title.isError ? <Button label="Atualizar título" variant="secondary" onPress={() => void title.refetch()} /> : null}
     </View>
   );
 }

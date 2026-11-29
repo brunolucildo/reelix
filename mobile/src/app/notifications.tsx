@@ -1,11 +1,11 @@
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/navigation/back-button';
-import { ToggleRow } from '@/components/ui/toggle-row';
+import { Switch } from '@/components/ui/switch';
 import { NotificationInbox } from '@/features/notifications/components/notification-inbox';
 import { useNotifications } from '@/features/notifications/hooks/use-notifications';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, letterSpacings, radii, spacing, typography } from '@/theme/tokens';
 
 export default function NotificationsScreen() {
   const {
@@ -27,7 +27,7 @@ export default function NotificationsScreen() {
         <Text accessibilityRole="header" style={styles.title}>
           Não foi possível carregar as notificações.
         </Text>
-        <PrimaryButton
+        <Button
           label="Tentar novamente"
           onPress={() => {
             void preferences.refetch();
@@ -53,8 +53,7 @@ export default function NotificationsScreen() {
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Preferências</Text>
-          <ToggleRow
-            variant="plain"
+          <Switch
             label="Atividades sociais"
             description="Solicitações de amizade e confirmações."
             value={preferences.data.socialEnabled}
@@ -78,7 +77,7 @@ export default function NotificationsScreen() {
             Push exige um build nativo, projectId EAS e credenciais Expo/APNs/FCM configurados.
             Sem isso, sua caixa de entrada continua disponível no app.
           </Text>
-          <PrimaryButton
+          <Button
             label="Ativar notificações push"
             loading={enablePush.isPending}
             onPress={() => {
@@ -112,7 +111,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 560,
+    maxWidth: dimensions.contentMaxWidth,
     alignSelf: 'center',
     gap: spacing.large,
   },
@@ -133,7 +132,7 @@ const styles = StyleSheet.create({
     color: colors.brandSecondary,
     fontSize: typography.eyebrow,
     fontFamily: fontFamily.extraBold,
-    letterSpacing: 1,
+    letterSpacing: letterSpacings.wide,
   },
   heading: {
     gap: spacing.small,

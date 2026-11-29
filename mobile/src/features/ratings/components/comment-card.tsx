@@ -1,13 +1,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import GlobeIcon from '@/assets/brand/navigation-icons/globe.svg';
 import LockIcon from '@/assets/brand/navigation-icons/lock.svg';
 import type { CommentItem } from '@/features/ratings/api/ratings-api';
 import { reviewsStyles as shared } from '@/features/ratings/components/reviews-styles';
 import { formatDateMedium } from '@/lib/format';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   comment: CommentItem;
@@ -50,7 +50,7 @@ export function CommentCard({
       {visibleContent !== null && visibleContent !== undefined ? (
         <Text style={styles.text}>{visibleContent}</Text>
       ) : canReveal ? (
-        <PrimaryButton
+        <Button
           label={isRevealing ? 'Revelando...' : 'Revelar spoiler'}
           variant="secondary"
           loading={isRevealing}
@@ -109,7 +109,7 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-    lineHeight: 22,
+    lineHeight: lineHeights.body,
   },
   warning: {
     color: colors.warning,
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
     gap: spacing.medium,
   },
   textAction: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
   },
   actionLabel: {

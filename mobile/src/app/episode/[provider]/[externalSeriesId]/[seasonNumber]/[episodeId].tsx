@@ -1,14 +1,14 @@
 import { useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { BackButton } from '@/components/navigation/back-button';
 import { RatingReviewSection } from '@/features/ratings/components/rating-review-section';
 import { usePendingEpisodes } from '@/features/tracking/hooks/use-tracking';
 import { isCatalogProvider } from '@/features/catalog/route-params';
 import { useCatalogSeason } from '@/features/catalog/hooks/use-catalog-seasons';
 import { useViewerId } from '@/providers/auth-provider';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
 export default function CatalogEpisodeScreen() {
   const viewerId = useViewerId();
@@ -68,7 +68,7 @@ export default function CatalogEpisodeScreen() {
     return (
       <View style={styles.centered}>
         <Text accessibilityRole="header" style={styles.title}>Não foi possível abrir este episódio.</Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void season.refetch()} />
+        <Button label="Tentar novamente" onPress={() => void season.refetch()} />
         <BackButton />
       </View>
     );
@@ -96,7 +96,7 @@ export default function CatalogEpisodeScreen() {
       {pendingEpisodes.isPending ? (
         <Text style={styles.secondaryText}>Verificando se o episódio foi assistido...</Text>
       ) : pendingEpisodes.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar verificar acompanhamento"
           variant="secondary"
           onPress={() => void pendingEpisodes.refetch()}
@@ -151,6 +151,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
   },
 });

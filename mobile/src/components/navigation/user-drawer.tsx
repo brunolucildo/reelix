@@ -1,14 +1,17 @@
 import { type Href, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Animated, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { AchievementGrid } from '@/features/gamification/components/achievement-grid';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import { useAuthSession } from '@/providers/auth-provider';
 import { ToastViewport, useToast } from '@/providers/toast-provider';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
+import { colors, dimensions, fontFamily, motion, radii, spacing, typography } from '@/theme/tokens';
 import { useGamificationDashboard } from '@/features/gamification/hooks/use-gamification-dashboard';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import ProfileIcon from '@/assets/brand/navigation-icons/profile.svg';
@@ -20,6 +23,8 @@ import AchievementsIcon from '@/assets/brand/navigation-icons/achievements.svg';
 import SettingsIcon from '@/assets/brand/navigation-icons/settings.svg';
 import CloseIcon from '@/assets/brand/navigation-icons/close.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
+
+const [x1, y1, x2, y2] = motion.easing.standard;
 
 const destinations: { label: string; href: Href; Icon: typeof ProfileIcon }[] = [
   { label: 'Meu perfil', href: '/profile', Icon: ProfileIcon },
@@ -43,20 +48,28 @@ export function UserDrawer() {
   const [visible, setVisible] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
-  const [offset] = useState(() => new Animated.Value(-dimensions.drawerWidth));
+  const reducedMotion = useReducedMotion();
+  const offset = useSharedValue(-dimensions.drawerWidth);
+  const drawerMotion = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() }] }));
   const profile = useProfile('Não foi possível carregar seu perfil. Tente novamente.', Boolean(session));
   const gamification = useGamificationDashboard(Boolean(session) && visible);
   const name = profile.data?.displayName || 'Minha conta';
 
+  const finishClose = (after?: () => void) => {
+    setVisible(false);
+    setConfirming(false);
+    after?.();
+  };
   const close = (after?: () => void) => {
     if (signingOut) return;
-    Animated.timing(offset, { toValue: -drawerWidth, duration: 200, useNativeDriver: false }).start(({ finished }) => {
-      if (finished) {
-        setVisible(false);
-        setConfirming(false);
-        after?.();
-      }
-    });
+    if (reducedMotion) {
+      offset.set(-drawerWidth);
+      finishClose(after);
+      return;
+    }
+    offset.set(withTiming(-drawerWidth, { duration: motion.duration.exit, easing: Easing.bezier(x1, y1, x2, y2) }, (finished) => {
+      if (finished) scheduleOnRN(finishClose, after);
+    }));
   };
   const logout = async () => {
     setSigningOut(true);
@@ -75,15 +88,15 @@ export function UserDrawer() {
   return (
     <>
       <Pressable accessibilityRole="button" accessibilityLabel="Abrir menu da conta" accessibilityState={{ expanded: visible }} onPress={() => {
-        offset.setValue(-drawerWidth);
+        offset.set(reducedMotion ? 0 : -drawerWidth);
         setVisible(true);
       }} style={styles.trigger}>{avatar(false)}</Pressable>
       <Modal transparent visible={visible} onRequestClose={() => close()} onShow={() => {
-        Animated.timing(offset, { toValue: 0, duration: 220, useNativeDriver: false }).start();
+        offset.set(reducedMotion ? 0 : withTiming(0, { duration: motion.duration.entrance, easing: Easing.bezier(x1, y1, x2, y2) }));
       }}>
         <View style={styles.overlay}>
           <Pressable accessibilityRole="button" accessibilityLabel="Fechar menu da conta" onPress={() => close()} style={styles.backdrop} />
-          <Animated.View accessibilityViewIsModal style={[styles.drawer, { width: drawerWidth, paddingTop: insets.top + spacing.medium, paddingBottom: insets.bottom + spacing.medium, transform: [{ translateX: offset }] }]}>
+          <Reanimated.View accessibilityViewIsModal style={[styles.drawer, { width: drawerWidth, paddingTop: insets.top + spacing.medium, paddingBottom: insets.bottom + spacing.medium }, drawerMotion]}>
             <View style={styles.header}>
               <View style={styles.identity}>
                 {avatar(true)}
@@ -100,8 +113,8 @@ export function UserDrawer() {
             </View>
             <Text accessibilityRole="header" style={styles.name}>{name}</Text>
             {session?.user.email ? <Text style={styles.email}>{session.user.email}</Text> : null}
-            {profile.isError ? <PrimaryButton label="Atualizar perfil" variant="secondary" onPress={() => void profile.refetch()} /> : null}
-            {gamification.isError ? <PrimaryButton label="Atualizar conquistas" variant="secondary" onPress={() => void gamification.refetch()} /> : null}
+            {profile.isError ? <Button label="Atualizar perfil" variant="secondary" onPress={() => void profile.refetch()} /> : null}
+            {gamification.isError ? <Button label="Atualizar conquistas" variant="secondary" onPress={() => void gamification.refetch()} /> : null}
             <ScrollView contentContainerStyle={styles.options}>
               {destinations.map(({ label, href, Icon }) => (
                 <Pressable key={label} accessibilityRole="button" onPress={() => close(() => router.push(href))} style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
@@ -113,8 +126,8 @@ export function UserDrawer() {
             {confirming ? (
               <View style={styles.confirmation}>
                 <Text accessibilityRole="header" style={styles.optionLabel}>Sair da conta?</Text>
-                <PrimaryButton label="Confirmar saída" loading={signingOut} onPress={() => void logout()} />
-                <PrimaryButton label="Cancelar" disabled={signingOut} variant="secondary" onPress={() => setConfirming(false)} />
+                <Button label="Confirmar saída" loading={signingOut} onPress={() => void logout()} />
+                <Button label="Cancelar" disabled={signingOut} variant="secondary" onPress={() => setConfirming(false)} />
               </View>
             ) : (
               <Pressable accessibilityRole="button" onPress={() => setConfirming(true)} style={styles.option}>
@@ -122,7 +135,7 @@ export function UserDrawer() {
                 <Text style={styles.signOutLabel}>Sair da conta</Text>
               </Pressable>
             )}
-          </Animated.View>
+          </Reanimated.View>
           <ToastViewport />
         </View>
       </Modal>
@@ -136,7 +149,7 @@ const styles = StyleSheet.create({
   avatarLarge: { width: dimensions.avatarSize, height: dimensions.avatarSize, borderRadius: radii.pill, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
   initial: { fontFamily: fontFamily.bold, fontSize: typography.section, color: colors.textPrimary },
   overlay: { flex: 1 },
-  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.background, opacity: 0.72 },
+  backdrop: { ...StyleSheet.absoluteFill, backgroundColor: colors.overlayScrim },
   drawer: { position: 'absolute', left: 0, top: 0, bottom: 0, paddingHorizontal: spacing.medium, gap: spacing.small, backgroundColor: colors.surface },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   identity: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.small },

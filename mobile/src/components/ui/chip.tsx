@@ -1,126 +1,58 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { Text } from '@/components/ui/text';
+import { borderWidths, colors, dimensions, focusRing, opacities, radii, spacing } from '@/theme/tokens';
 
-type SelectableProps = {
+type Props = {
   label: string;
   selected: boolean;
   onPress: () => void;
+  disabled?: boolean;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
 };
 
-/** Multi-select option (checkbox semantics), e.g. genre choices. */
-export function Chip({ label, selected, onPress }: SelectableProps) {
+/** Multi-select option (checkbox semantics), e.g. genre choices. Single choice uses `SegmentedControl`. */
+export function Chip({ label, selected, onPress, disabled = false, style, testID }: Props) {
+  const [focused, setFocused] = useState(false);
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: selected }}
+      accessibilityState={{ checked: selected, disabled }}
+      disabled={disabled}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      testID={testID}
       style={({ pressed }) => [
         styles.chip,
         selected ? styles.selected : null,
+        focused ? styles.focused : null,
         pressed ? styles.pressed : null,
+        disabled ? styles.disabled : null,
+        style,
       ]}
     >
-      <Text style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-/** Single-select option laid out inside a segmented row. */
-export function SegmentButton({ label, selected, onPress }: SelectableProps) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.segment,
-        selected ? styles.selected : null,
-        pressed ? styles.pressed : null,
-      ]}
-    >
-      <Text style={[styles.label, selected ? styles.labelSelected : null]}>{label}</Text>
-    </Pressable>
-  );
-}
-
-/** Pill-shaped tab (tab semantics) for switching between sections of a screen. */
-export function TabButton({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      style={[styles.tab, active ? styles.tabActive : null]}
-    >
-      <Text style={[styles.tabLabel, active ? styles.tabLabelActive : null]}>{label}</Text>
+      <Text variant="label" tone={selected ? 'primary' : 'secondary'}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   chip: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.small,
     paddingHorizontal: spacing.medium,
     backgroundColor: colors.surface,
   },
-  segment: {
-    flex: 1,
-    minHeight: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    backgroundColor: colors.surface,
-  },
-  selected: {
-    borderColor: colors.brand,
-    backgroundColor: colors.brandSurface,
-  },
-  label: {
-    color: colors.textSecondary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  labelSelected: {
-    color: colors.textPrimary,
-  },
-  pressed: {
-    opacity: 0.75,
-  },
-  tab: {
-    minHeight: 44,
-    justifyContent: 'center',
-    borderRadius: radii.pill,
-    borderColor: colors.border,
-    borderWidth: 1,
-    paddingHorizontal: spacing.medium,
-  },
-  tabActive: {
-    backgroundColor: colors.brand,
-    borderColor: colors.brand,
-  },
-  tabLabel: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
-  tabLabelActive: {
-    color: colors.background,
-  },
+  selected: { borderColor: colors.brand, backgroundColor: colors.brandSurface },
+  focused: { borderColor: focusRing.color },
+  pressed: { opacity: opacities.pressed },
+  disabled: { opacity: opacities.disabled },
 });

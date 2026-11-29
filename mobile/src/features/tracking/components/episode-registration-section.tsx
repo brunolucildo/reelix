@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { LoadingState, RetryState } from '@/components/ui/loading-state';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { SearchField } from '@/features/tracking/components/search-field';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { trackingStyles as styles } from '@/features/tracking/components/tracking-styles';
 import type { TrackingActions } from '@/features/tracking/hooks/use-tracking-actions';
 import { usePendingEpisodes } from '@/features/tracking/hooks/use-tracking';
@@ -66,8 +67,9 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
         Busque uma série e escolha a temporada. Use 0 para episódios especiais.
         Para desmarcar um episódio, use seu histórico.
       </Text>
-      <SearchField
-        accessibilityLabel="Nome da série para buscar no catálogo"
+      <Input
+        hideLabel
+        label="Nome da série para buscar no catálogo"
         value={search}
         onChangeText={(value) => {
           setSearch(value);
@@ -77,7 +79,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
         placeholder="Nome da série"
         returnKeyType="search"
       />
-      <PrimaryButton
+      <Button
         label="Buscar série"
         onPress={submitSeriesSearch}
         loading={seriesResults.isFetching}
@@ -87,7 +89,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
         seriesResults.isPending ? (
           <LoadingState label="Buscando séries..." />
         ) : seriesResults.isError && !seriesResults.data ? (
-          <RetryState onRetry={() => void seriesResults.refetch()} />
+          <ErrorState message="Não foi possível buscar séries agora." retrying={seriesResults.isFetching} onRetry={() => void seriesResults.refetch()} />
         ) : seriesResults.data ? (
           <>
             {seriesResults.data.length === 0 ? (
@@ -98,7 +100,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
                 {selectedSeries?.id === item.id ? (
                   <Text accessibilityLiveRegion="polite" style={styles.watchedCount}>Série selecionada</Text>
                 ) : (
-                  <PrimaryButton
+                  <Button
                     label={`Selecionar ${item.title}`}
                     variant="secondary"
                     disabled={actions.isSaving}
@@ -113,15 +115,16 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
                 )}
               </View>
             ))}
-            {seriesResults.isError ? <RetryState onRetry={() => void seriesResults.refetch()} /> : null}
+            {seriesResults.isError ? <ErrorState message="Não foi possível buscar séries agora." retrying={seriesResults.isFetching} onRetry={() => void seriesResults.refetch()} /> : null}
           </>
         ) : null
       ) : null}
       {selectedSeries ? (
         <>
           <Text style={styles.cardTitle}>{selectedSeries.title}</Text>
-          <SearchField
-            accessibilityLabel={`Número da temporada de ${selectedSeries.title}; zero para especiais`}
+          <Input
+            hideLabel
+            label={`Número da temporada de ${selectedSeries.title}; zero para especiais`}
             value={seasonInput}
             onChangeText={(value) => {
               setSeasonInput(value);
@@ -131,7 +134,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
             placeholder="Número da temporada"
             keyboardType="number-pad"
           />
-          <PrimaryButton
+          <Button
             label="Consultar episódios pendentes"
             onPress={loadPendingEpisodes}
             loading={pendingEpisodes.isFetching}
@@ -143,7 +146,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
               {pendingEpisodes.isPending ? (
                 <LoadingState label="Carregando episódios pendentes..." />
               ) : pendingEpisodes.isError && !pendingEpisodes.data ? (
-                <RetryState onRetry={() => void pendingEpisodes.refetch()} />
+                <ErrorState message="Não foi possível carregar os episódios pendentes." retrying={pendingEpisodes.isFetching} onRetry={() => void pendingEpisodes.refetch()} />
               ) : pendingEpisodes.data ? (
                 <>
                   {pendingEpisodes.data.length === 0 ? (
@@ -159,7 +162,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
                           ? 'Episódio sem numeração'
                           : `Episódio ${episode.episodeNumber}`}
                       </Text>
-                      <PrimaryButton
+                      <Button
                         label={`Marcar ${episode.title} como assistido`}
                         disabled={actions.isSaving}
                         onPress={() => {
@@ -175,7 +178,7 @@ export function EpisodeRegistrationSection({ actions, onStart, onSaved }: Props)
                     </View>
                   ))}
                   {pendingEpisodes.isError ? (
-                    <RetryState onRetry={() => void pendingEpisodes.refetch()} />
+                    <ErrorState message="Não foi possível carregar os episódios pendentes." retrying={pendingEpisodes.isFetching} onRetry={() => void pendingEpisodes.refetch()} />
                   ) : null}
                 </>
               ) : null}

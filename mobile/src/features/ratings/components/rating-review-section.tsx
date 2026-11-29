@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { CommentItem, ReviewTargetType } from '@/features/ratings/api/ratings-api';
 import { CommentCard } from '@/features/ratings/components/comment-card';
 import { CommentForm } from '@/features/ratings/components/comment-form';
@@ -66,7 +66,7 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
       ) : comments.isError ? (
         <View style={shared.statusBlock}>
           <Text style={shared.secondaryText}>Não foi possível carregar os comentários.</Text>
-          <PrimaryButton
+          <Button
             label="Tentar novamente"
             variant="secondary"
             onPress={() => void comments.refetch()}
@@ -89,7 +89,7 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
             />
           ))}
           {comments.hasNextPage ? (
-            <PrimaryButton
+            <Button
               label="Carregar mais comentários"
               variant="secondary"
               loading={comments.isFetchingNextPage}
@@ -101,8 +101,9 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
       <ConfirmDialog
         visible={commentToDelete !== null}
         title="Excluir comentário?"
-        message="Esta ação não pode ser desfeita."
-        confirmLabel="Excluir"
+        description="Esta ação não pode ser desfeita."
+        confirmLabel="Excluir comentário"
+        destructive
         onCancel={() => setCommentToDelete(null)}
         onConfirm={() => {
           if (commentToDelete) remove.mutate(commentToDelete.id);

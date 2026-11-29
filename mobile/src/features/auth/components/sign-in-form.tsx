@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AuthInput } from '@/features/auth/components/auth-input';
 import { AuthLink } from '@/features/auth/components/auth-link';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { useToast } from '@/providers/toast-provider';
 import { signInSchema, type SignInValues } from '@/features/auth/schemas';
 import { getAuthFailureMessage } from '@/services/auth-errors';
@@ -34,10 +34,10 @@ export function SignInForm() {
 
   return (
     <View style={styles.container}>
-      <AuthInput control={form.control} label="E-mail" name="email" placeholder="voce@exemplo.com" autoComplete="email" keyboardType="email-address" />
-      <AuthInput control={form.control} label="Senha" name="password" placeholder="Sua senha" autoComplete="current-password" secureTextEntry returnKeyType="done" />
+      <AuthInput control={form.control} label="E-mail" name="email" placeholder="voce@exemplo.com" autoComplete="email" autoCapitalize="none" keyboardType="email-address" textContentType="emailAddress" />
+      <AuthInput control={form.control} label="Senha" name="password" placeholder="Sua senha" autoComplete="current-password" autoCapitalize="none" textContentType="password" secureTextEntry returnKeyType="done" />
       <AuthLink href="/forgot-password" label="Esqueci minha senha" align="right" />
-      <PrimaryButton label="Entrar" loading={form.formState.isSubmitting} onPress={() => void submit()} />
+      <Button label="Entrar" loading={form.formState.isSubmitting} onPress={() => void submit()} />
       <AuthLink href="/sign-up" label="Ainda não tem conta? Criar conta" />
     </View>
   );

@@ -20,7 +20,7 @@ import {
 } from '@/lib/query/unauthorized-listener';
 import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
 import { ToastProvider, useToast } from '@/providers/toast-provider';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.small,
-    padding: 28,
+    padding: spacing.large,
     backgroundColor: colors.background,
   },
   loadingText: {
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   retry: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
     paddingHorizontal: spacing.medium,
   },

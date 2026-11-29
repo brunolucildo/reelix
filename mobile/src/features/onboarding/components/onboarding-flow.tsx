@@ -2,13 +2,13 @@ import { useRouter } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { BackButton } from '@/components/navigation/back-button';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import type { OnboardingPreferences } from '@/features/onboarding/api/onboarding-api';
 import { FavoritesStep } from '@/features/onboarding/components/favorites-step';
 import { GenresStep } from '@/features/onboarding/components/genres-step';
 import { onboardingStyles as shared } from '@/features/onboarding/components/onboarding-styles';
 import { onboardingSteps, useOnboardingFlow } from '@/features/onboarding/hooks/use-onboarding-flow';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, letterSpacings, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   preferences: OnboardingPreferences;
@@ -69,13 +69,13 @@ export function OnboardingFlow({ preferences, isEditing }: Props) {
 
         <View style={styles.actions}>
           {step === 'review' ? (
-            <PrimaryButton
+            <Button
               label={isEditing ? 'Salvar preferências' : 'Concluir'}
               loading={isBusy}
               onPress={() => void flow.finish()}
             />
           ) : nextStep ? (
-            <PrimaryButton
+            <Button
               label={step === 'welcome' ? 'Começar' : 'Continuar'}
               loading={isSaving}
               onPress={() => void flow.continueTo(nextStep)}
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 620,
+    maxWidth: dimensions.contentMaxWidth,
     alignSelf: 'center',
     gap: spacing.large,
   },
@@ -137,11 +137,11 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.eyebrow,
     fontFamily: fontFamily.bold,
-    letterSpacing: 0.8,
+    letterSpacing: letterSpacings.wide,
     textAlign: 'right',
   },
   progressTrack: {
-    height: 4,
+    height: dimensions.progressBarHeight,
     borderRadius: radii.pill,
     backgroundColor: colors.surfaceElevated,
     overflow: 'hidden',
@@ -153,21 +153,21 @@ const styles = StyleSheet.create({
   },
   intro: {
     gap: spacing.medium,
-    paddingTop: 24,
-    paddingBottom: 8,
+    paddingTop: spacing.large,
+    paddingBottom: spacing.small,
   },
   selectionNotice: {
     color: colors.warning,
     fontSize: typography.bodySmall,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
     fontFamily: fontFamily.medium,
   },
   summaryRow: {
-    minHeight: 52,
+    minHeight: dimensions.controlHeight,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidths.thin,
     borderBottomColor: colors.border,
   },
   summaryLabel: {
@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.small,
-    marginTop: 8,
+    marginTop: spacing.small,
   },
 });

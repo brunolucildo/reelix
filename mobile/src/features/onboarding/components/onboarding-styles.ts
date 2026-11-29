@@ -1,29 +1,29 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, letterSpacings, lineHeights, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 /** Text, layout and button styles shared by the steps of the onboarding wizard. */
 export const onboardingStyles = StyleSheet.create({
   section: {
     gap: spacing.medium,
-    paddingTop: 12,
+    paddingTop: spacing.medium,
   },
   eyebrow: {
     color: colors.brandSecondary,
     fontSize: typography.eyebrow,
     fontFamily: fontFamily.extraBold,
-    letterSpacing: 1,
+    letterSpacing: letterSpacings.wide,
   },
   title: {
     color: colors.textPrimary,
     fontSize: typography.title,
-    lineHeight: 37,
+    lineHeight: lineHeights.title,
     fontFamily: fontFamily.extraBold,
   },
   secondaryText: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
     fontFamily: fontFamily.regular,
   },
   selectedCount: {
@@ -37,7 +37,7 @@ export const onboardingStyles = StyleSheet.create({
     fontFamily: fontFamily.regular,
   },
   skipButton: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.small,
@@ -48,12 +48,12 @@ export const onboardingStyles = StyleSheet.create({
     fontFamily: fontFamily.semiBold,
   },
   pressed: {
-    opacity: 0.78,
+    opacity: opacities.pressed,
   },
   rule: {
-    width: 52,
-    height: 4,
-    marginTop: 12,
+    width: dimensions.accentBarWidth,
+    height: dimensions.accentBarHeight,
+    marginTop: spacing.medium,
     borderRadius: radii.pill,
     backgroundColor: colors.brand,
   },

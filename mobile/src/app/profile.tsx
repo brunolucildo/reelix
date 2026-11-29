@@ -1,9 +1,9 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { ProfileEditor } from '@/features/profile/components/profile-editor';
 import { useProfile } from '@/features/profile/hooks/use-profile';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
 export default function ProfileScreen() {
   const profile = useProfile('Não foi possível carregar o perfil. Verifique sua conexão e tente novamente.');
@@ -12,7 +12,7 @@ export default function ProfileScreen() {
     return (
       <View style={styles.centered}>
         <Text accessibilityRole="header" style={styles.title}>Não foi possível carregar o perfil.</Text>
-        <PrimaryButton label="Tentar novamente" onPress={() => void profile.refetch()} />
+        <Button label="Tentar novamente" onPress={() => void profile.refetch()} />
       </View>
     );
   }
@@ -41,13 +41,13 @@ const styles = StyleSheet.create({
   title: {
     color: colors.textPrimary,
     fontSize: typography.title,
-    lineHeight: 36,
+    lineHeight: lineHeights.title,
     fontFamily: fontFamily.extraBold,
   },
   secondaryText: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
     fontFamily: fontFamily.regular,
   },
 });

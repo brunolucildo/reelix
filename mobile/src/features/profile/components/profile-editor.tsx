@@ -6,7 +6,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import TmdbLogo from '@/assets/brand/logos/tmdb-logo-blue.svg';
 import { BackButton } from '@/components/navigation/back-button';
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { ProfileData } from '@/features/profile/api/profile-api';
 import { AvatarPicker } from '@/features/profile/components/avatar-picker';
@@ -20,7 +20,7 @@ import {
   type ProfileFormValues,
 } from '@/features/profile/schemas';
 import { getInitials } from '@/lib/format';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, letterSpacings, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 /** Profile form: avatar, achievements, name and bio, privacy switches, preferences and credits. */
 export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData }) {
@@ -116,7 +116,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData 
           <Text style={styles.sectionTitle}>Créditos</Text>
           <Link href="https://www.themoviedb.org" asChild>
             <Pressable accessibilityRole="link" style={styles.tmdbLink}>
-              <TmdbLogo accessibilityLabel="The Movie Database (TMDB)" width={150} height={38} />
+              <TmdbLogo accessibilityLabel="The Movie Database (TMDB)" width={dimensions.attributionLogoWidth} height={dimensions.attributionLogoHeight} />
             </Pressable>
           </Link>
           <Text style={styles.creditNotice}>
@@ -129,7 +129,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: ProfileData 
             {feedback}
           </Text>
         ) : null}
-        <PrimaryButton label="Salvar alterações" loading={save.isPending} onPress={() => void submit()} />
+        <Button label="Salvar alterações" loading={save.isPending} onPress={() => void submit()} />
       </View>
     </ScrollView>
   );
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   container: {
     width: '100%',
-    maxWidth: 560,
+    maxWidth: dimensions.contentMaxWidth,
     alignSelf: 'center',
     gap: spacing.large,
   },
@@ -157,13 +157,13 @@ const styles = StyleSheet.create({
     color: colors.brandSecondary,
     fontSize: typography.eyebrow,
     fontFamily: fontFamily.extraBold,
-    letterSpacing: 1,
+    letterSpacing: letterSpacings.wide,
   },
   heading: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.medium,
-    paddingVertical: 8,
+    paddingVertical: spacing.small,
   },
   headingText: {
     flex: 1,
@@ -172,36 +172,36 @@ const styles = StyleSheet.create({
   title: {
     color: colors.textPrimary,
     fontSize: typography.title,
-    lineHeight: 36,
+    lineHeight: lineHeights.title,
     fontFamily: fontFamily.extraBold,
   },
   secondaryText: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
     fontFamily: fontFamily.regular,
   },
   formSection: {
     gap: spacing.medium,
-    paddingTop: 16,
-    borderTopWidth: 1,
+    paddingTop: spacing.medium,
+    borderTopWidth: borderWidths.thin,
     borderTopColor: colors.border,
   },
   creditsSection: {
     gap: spacing.small,
-    paddingTop: 16,
-    borderTopWidth: 1,
+    paddingTop: spacing.medium,
+    borderTopWidth: borderWidths.thin,
     borderTopColor: colors.border,
   },
   tmdbLink: {
     alignSelf: 'flex-start',
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
   },
   creditNotice: {
     color: colors.textSecondary,
     fontSize: typography.eyebrow,
-    lineHeight: 16,
+    lineHeight: lineHeights.eyebrow,
     fontFamily: fontFamily.regular,
   },
   sectionTitle: {
@@ -210,12 +210,12 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
   },
   preferenceButton: {
-    minHeight: 48,
+    minHeight: dimensions.comfortableTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.small,
     backgroundColor: colors.surface,

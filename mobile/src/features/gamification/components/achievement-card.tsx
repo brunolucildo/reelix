@@ -4,7 +4,7 @@ import type { AchievementProgress } from '@/features/gamification/api/gamificati
 import { AchievementMedal } from '@/features/gamification/components/achievement-medal';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import { formatDate } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 /** One achievement: medal, progress bar and status notes. */
 export function AchievementCard({ achievement }: { achievement: AchievementProgress }) {
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing.small,
     padding: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.medium,
     backgroundColor: colors.surface,
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
   },
   progressTrack: {
-    height: 7,
+    height: dimensions.progressBarHeight,
     overflow: 'hidden',
     borderRadius: radii.pill,
     backgroundColor: colors.surfaceElevated,

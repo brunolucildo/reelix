@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { MediaTitleRow } from '@/features/catalog/components/media-title-row';
 import { ListActionButton } from '@/features/lists/components/list-action-button';
-import { ListInput } from '@/features/lists/components/list-input';
+import { Input } from '@/components/ui/input';
 import { listsStyles as styles } from '@/features/lists/components/lists-styles';
 import type { ListMutations } from '@/features/lists/hooks/use-list-mutations';
 import { useListsCatalogSearch } from '@/features/lists/hooks/use-lists-search';
 import AddListIcon from '@/assets/brand/navigation-icons/list-add.svg';
 import ClockIcon from '@/assets/brand/navigation-icons/clock.svg';
 import FavoritesIcon from '@/assets/brand/navigation-icons/favorites.svg';
-import { colors, radii, spacing } from '@/theme/tokens';
+import { borderWidths, colors, radii, spacing } from '@/theme/tokens';
 
 type Props = {
   mutations: ListMutations;
@@ -29,18 +29,19 @@ export function CatalogSearchSection({ mutations, activeListId, showAddToList }:
   return (
     <View style={localStyles.container}>
       <Text style={styles.sectionTitle}>Buscar no catálogo</Text>
-      <ListInput
-        accessibilityLabel="Buscar filmes e séries no catálogo"
+      <Input
+        hideLabel
+        label="Buscar filmes e séries no catálogo"
         onChangeText={setText}
         placeholder="Nome de um filme ou série"
         value={text}
       />
       {query.length >= 2 && search.isPending ? <ActivityIndicator color={colors.brand} /> : null}
       {search.isError ? (
-        <PrimaryButton label="Tentar novamente" onPress={() => void search.refetch()} variant="secondary" />
+        <Button label="Tentar novamente" onPress={() => void search.refetch()} variant="secondary" />
       ) : null}
       {statuses.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar verificar títulos salvos"
           onPress={() => void statuses.refetch()}
           variant="secondary"
@@ -97,7 +98,7 @@ const localStyles = StyleSheet.create({
     gap: spacing.small,
     padding: spacing.medium,
     borderRadius: radii.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },

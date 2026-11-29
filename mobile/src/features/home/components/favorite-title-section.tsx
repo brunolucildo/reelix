@@ -4,7 +4,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { IconAction } from '@/components/ui/icon-action';
 import ClockIcon from '@/assets/brand/navigation-icons/clock.svg';
 import { useHomeCollection } from '@/features/lists/hooks/use-home-collection';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, radii, spacing, typography, zIndices } from '@/theme/tokens';
 import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
 
 type Props = {
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   section: {
     gap: spacing.medium,
   },
-  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small, zIndex: 1 },
+  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.small, zIndex: zIndices.raised },
   heading: {
     flexShrink: 1,
     color: colors.textPrimary,

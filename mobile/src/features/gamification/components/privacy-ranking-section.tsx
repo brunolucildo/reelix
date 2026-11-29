@@ -1,11 +1,11 @@
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { ToggleRow } from '@/components/ui/toggle-row';
+import { Button } from '@/components/ui/button';
+import { Switch } from '@/components/ui/switch';
 import type { GamificationDashboard } from '@/features/gamification/api/gamification-api';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import type { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 type Screen = ReturnType<typeof useGamificationScreen>;
 
@@ -20,7 +20,7 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
   return (
     <View style={shared.section}>
       <Text style={shared.sectionTitle}>Privacidade e ranking</Text>
-      <ToggleRow
+      <Switch
         label="Exibir badges no perfil"
         description="Compartilha somente conquistas obtidas, nunca seu histórico."
         value={preferences.badgesPublic}
@@ -30,7 +30,7 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
           rankingEnabled: preferences.rankingEnabled,
         })}
       />
-      <ToggleRow
+      <Switch
         label="Participar do ranking entre amigos"
         description="Ranking mensal de filmes distintos assistidos. A participação é opcional."
         value={preferences.rankingEnabled}
@@ -46,7 +46,7 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
           {ranking.isPending ? (
             <ActivityIndicator color={colors.brand} />
           ) : ranking.isError ? (
-            <PrimaryButton
+            <Button
               label="Tentar novamente"
               onPress={() => void ranking.refetch()}
               variant="secondary"
@@ -65,7 +65,7 @@ export function PrivacyRankingSection({ preferences, mutation, ranking }: Props)
                 </View>
               ))}
               {ranking.hasNextPage ? (
-                <PrimaryButton
+                <Button
                   label="Carregar mais"
                   loading={ranking.isFetchingNextPage}
                   onPress={() => void ranking.fetchNextPage()}
@@ -95,11 +95,11 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
   },
   rankingRow: {
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidths.thin,
     borderBottomColor: colors.border,
   },
   rankingName: {

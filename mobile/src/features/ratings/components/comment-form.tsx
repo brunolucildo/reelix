@@ -1,8 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AudienceSelector } from '@/features/ratings/components/audience-selector';
 import { reviewsStyles as shared } from '@/features/ratings/components/reviews-styles';
 import { SpoilerToggle } from '@/features/ratings/components/spoiler-toggle';
@@ -11,7 +12,6 @@ import {
   commentFormSchema,
   type CommentFormValues,
 } from '@/features/ratings/schemas';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 const EMPTY_VALUES: CommentFormValues = { content: '', containsSpoiler: false, audience: 'private' };
 
@@ -44,8 +44,9 @@ export function CommentForm({ editing, isSaving, onSave, onFinish }: Props) {
         control={form.control}
         name="content"
         render={({ field }) => (
-          <TextInput
-            accessibilityLabel="Texto do comentário"
+          <Input
+            hideLabel
+            label="Texto do comentário"
             accessibilityHint="Máximo de 2.000 caracteres"
             editable={!isSaving}
             maxLength={COMMENT_MAX_LENGTH}
@@ -53,14 +54,10 @@ export function CommentForm({ editing, isSaving, onSave, onFinish }: Props) {
             onBlur={field.onBlur}
             onChangeText={field.onChange}
             placeholder="Compartilhe sua opinião"
-            placeholderTextColor={colors.textSecondary}
-            style={styles.input}
-            textAlignVertical="top"
             value={field.value}
           />
         )}
       />
-      <Text style={styles.characterCount}>{content.length}/2.000</Text>
       <Controller
         control={form.control}
         name="containsSpoiler"
@@ -79,35 +76,16 @@ export function CommentForm({ editing, isSaving, onSave, onFinish }: Props) {
           <AudienceSelector audience={field.value} onChange={field.onChange} disabled={isSaving} />
         )}
       />
-      <PrimaryButton
+      <Button
         label={editing ? 'Salvar alterações' : 'Publicar comentário'}
         loading={isSaving}
         disabled={content.trim().length === 0}
         onPress={() => void submit()}
       />
       {editing ? (
-        <PrimaryButton label="Cancelar edição" variant="secondary" disabled={isSaving} onPress={finish} />
+        <Button label="Cancelar edição" variant="secondary" disabled={isSaving} onPress={finish} />
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  input: {
-    minHeight: 130,
-    padding: spacing.medium,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.small,
-    backgroundColor: colors.background,
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  characterCount: {
-    alignSelf: 'flex-end',
-    color: colors.textSecondary,
-    fontSize: typography.caption,
-    fontFamily: fontFamily.regular,
-  },
-});

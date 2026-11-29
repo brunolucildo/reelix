@@ -1,7 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { LoadingState, RetryState } from '@/components/ui/loading-state';
-import { Pager } from '@/components/ui/pager';
+import { EmptyState } from '@/components/ui/empty-state';
+import { ErrorState } from '@/components/ui/error-state';
+import { LoadingState } from '@/components/ui/loading-state';
+import { Pagination } from '@/components/ui/pagination';
 import { MediaTitleRow } from '@/features/catalog/components/media-title-row';
 import { trackingStyles as styles } from '@/features/tracking/components/tracking-styles';
 import { useTrackedSeries } from '@/features/tracking/hooks/use-tracking';
@@ -30,15 +32,16 @@ export function TrackedSeriesListSection({ page, onPageChange }: Props) {
       {series.isPending ? (
         <LoadingState label="Carregando suas séries..." />
       ) : series.isError && !series.data ? (
-        <RetryState onRetry={() => void series.refetch()} />
+        <ErrorState message="Não foi possível carregar suas séries." retrying={series.isFetching} onRetry={() => void series.refetch()} />
       ) : series.data ? (
         <>
           {series.data.items.length === 0 ? (
-            <Text style={styles.description}>
-              {series.data.totalCount === 0
+            <EmptyState
+              title={series.data.totalCount === 0 ? 'Nenhuma série acompanhada ainda' : 'Nenhuma série nesta página'}
+              description={series.data.totalCount === 0
                 ? 'Suas séries aparecerão aqui quando você registrar um episódio assistido.'
                 : 'Não há séries nesta página.'}
-            </Text>
+            />
           ) : (
             <>
               <Text style={styles.description}>
@@ -71,8 +74,8 @@ export function TrackedSeriesListSection({ page, onPageChange }: Props) {
               })}
             </>
           )}
-          {series.isError ? <RetryState onRetry={() => void series.refetch()} /> : null}
-          <Pager
+          {series.isError ? <ErrorState message="Não foi possível carregar suas séries." retrying={series.isFetching} onRetry={() => void series.refetch()} /> : null}
+          <Pagination
             variant="count"
             label="séries acompanhadas"
             unit="séries"

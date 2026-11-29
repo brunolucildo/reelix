@@ -1,13 +1,13 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { AudienceSelector } from '@/features/ratings/components/audience-selector';
 import { reviewsStyles as shared } from '@/features/ratings/components/reviews-styles';
 import type { ReviewTarget } from '@/features/ratings/hooks/use-review-cache';
 import { useRatingEditor } from '@/features/ratings/hooks/use-rating-editor';
 import { formatRatingStars } from '@/features/ratings/rating-stars';
 import { formatNumber } from '@/lib/format';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, opacities, radii, spacing, typography } from '@/theme/tokens';
 
 /** "Sua avaliação": public average, star picker with half stars, audience and save/remove. */
 export function RatingCard({ target }: { target: ReviewTarget }) {
@@ -24,7 +24,7 @@ export function RatingCard({ target }: { target: ReviewTarget }) {
       ) : rating.isError ? (
         <View style={shared.statusBlock}>
           <Text style={shared.secondaryText}>A avaliação não está disponível agora.</Text>
-          <PrimaryButton
+          <Button
             label="Tentar novamente"
             variant="secondary"
             onPress={() => void rating.refetch()}
@@ -121,14 +121,14 @@ export function RatingCard({ target }: { target: ReviewTarget }) {
             audience={audience}
             onChange={setAudience}
           />
-          <PrimaryButton
+          <Button
             label={rating.data.myRating ? 'Atualizar avaliação' : 'Salvar avaliação'}
             loading={save.isPending}
             disabled={selectedScore === null || rating.isError}
             onPress={() => save.mutate()}
           />
           {rating.data.myRating ? (
-            <PrimaryButton
+            <Button
               label="Remover minha avaliação"
               variant="quiet"
               loading={remove.isPending}
@@ -157,10 +157,10 @@ const styles = StyleSheet.create({
   },
   adjustment: {
     flex: 1,
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.small,
     paddingHorizontal: spacing.small,
@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
     borderColor: colors.brandSecondary,
   },
   disabledAdjustment: {
-    opacity: 0.5,
+    opacity: opacities.disabled,
   },
   adjustmentText: {
     color: colors.textPrimary,
@@ -179,8 +179,8 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   starButton: {
-    minWidth: 48,
-    minHeight: 48,
+    minWidth: dimensions.comfortableTouchTarget,
+    minHeight: dimensions.comfortableTouchTarget,
     alignItems: 'center',
     justifyContent: 'center',
   },

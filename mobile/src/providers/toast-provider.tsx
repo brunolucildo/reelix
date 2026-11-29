@@ -1,9 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Reanimated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Icon } from '@/components/ui/icon';
+
 import { isUnauthorizedError } from '@/lib/api-error';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { useMotionDuration } from '@/lib/use-reduced-motion';
+import { borderWidths, colors, dimensions, elevation, fontFamily, lineHeights, motion, radii, spacing, typography, zIndices } from '@/theme/tokens';
 
 type ToastTone = 'error' | 'success';
 
@@ -21,6 +25,7 @@ type ToastContextValue = {
 };
 
 const TOAST_DURATION_MS = 5000;
+const [x1, y1, x2, y2] = motion.easing.standard;
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
@@ -54,22 +59,25 @@ export function ToastViewport() {
 
 function ToastView({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }) {
   const insets = useSafeAreaInsets();
-  const [opacity] = useState(() => new Animated.Value(0));
+  const entranceDuration = useMotionDuration('base');
+  const opacity = useSharedValue(entranceDuration === 0 ? 1 : 0);
 
   useEffect(() => {
-    Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: false }).start();
+    opacity.set(withTiming(1, { duration: entranceDuration, easing: Easing.bezier(x1, y1, x2, y2) }));
     const timeout = setTimeout(onDismiss, TOAST_DURATION_MS);
     return () => clearTimeout(timeout);
-  }, [onDismiss, opacity]);
+  }, [entranceDuration, onDismiss, opacity]);
+
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
 
   const isError = toast.tone === 'error';
 
   return (
     <View pointerEvents="box-none" style={[styles.viewport, { top: insets.top + spacing.small }]}>
-      <Animated.View
+      <Reanimated.View
         accessibilityLiveRegion={isError ? 'assertive' : 'polite'}
         accessibilityRole={isError ? 'alert' : 'text'}
-        style={[styles.toast, isError ? styles.toastError : styles.toastSuccess, { opacity }]}
+        style={[styles.toast, isError ? styles.toastError : styles.toastSuccess, animatedStyle]}
       >
         <View style={[styles.indicator, isError ? styles.indicatorError : styles.indicatorSuccess]} />
         <View style={styles.content}>
@@ -81,13 +89,13 @@ function ToastView({ toast, onDismiss }: { toast: Toast; onDismiss: () => void }
         <Pressable
           accessibilityLabel="Fechar aviso"
           accessibilityRole="button"
-          hitSlop={8}
+          hitSlop={spacing.small}
           onPress={onDismiss}
           style={({ pressed }) => [styles.close, pressed ? styles.closePressed : null]}
         >
-          <Text style={styles.closeLabel}>×</Text>
+          <Icon name="close" />
         </Pressable>
-      </Animated.View>
+      </Reanimated.View>
     </View>
   );
 }
@@ -121,37 +129,34 @@ const styles = StyleSheet.create({
     left: spacing.medium,
     right: spacing.medium,
     alignItems: 'center',
-    zIndex: 1000,
-    elevation: 1000,
+    zIndex: zIndices.toast,
+    elevation: zIndices.toast,
   },
   toast: {
     width: '100%',
-    maxWidth: 480,
+    maxWidth: dimensions.toastMaxWidth,
     flexDirection: 'row',
     alignItems: 'flex-start',
     gap: spacing.small,
     padding: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderRadius: radii.medium,
     backgroundColor: colors.surfaceElevated,
-    shadowColor: '#000000',
-    shadowOpacity: 0.4,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 10 },
+    ...elevation.overlay,
   },
   toastError: {
-    borderColor: colors.brand,
+    borderColor: colors.error,
   },
   toastSuccess: {
     borderColor: colors.success,
   },
   indicator: {
-    width: 4,
+    width: dimensions.indicatorWidth,
     alignSelf: 'stretch',
     borderRadius: radii.pill,
   },
   indicatorError: {
-    backgroundColor: colors.brand,
+    backgroundColor: colors.error,
   },
   indicatorSuccess: {
     backgroundColor: colors.success,
@@ -165,7 +170,7 @@ const styles = StyleSheet.create({
     fontFamily: fontFamily.bold,
   },
   titleError: {
-    color: colors.brandSecondary,
+    color: colors.error,
   },
   titleSuccess: {
     color: colors.success,
@@ -174,11 +179,11 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-    lineHeight: 20,
+    lineHeight: lineHeights.bodySmall,
   },
   close: {
-    width: 44,
-    height: 44,
+    width: dimensions.minimumTouchTarget,
+    height: dimensions.minimumTouchTarget,
     marginTop: -spacing.small,
     marginRight: -spacing.small,
     alignItems: 'center',
@@ -187,11 +192,5 @@ const styles = StyleSheet.create({
   },
   closePressed: {
     backgroundColor: colors.surface,
-  },
-  closeLabel: {
-    color: colors.textSecondary,
-    fontSize: 24,
-    fontFamily: fontFamily.regular,
-    lineHeight: 28,
   },
 });

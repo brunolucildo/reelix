@@ -1,8 +1,9 @@
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 
-import { Pager } from '@/components/ui/pager';
-import { PrimaryButton } from '@/components/ui/primary-button';
-import { SmallButton } from '@/components/ui/small-button';
+import { Pagination } from '@/components/ui/pagination';
+import { Button } from '@/components/ui/button';
+import { Icon } from '@/components/ui/icon';
+import { IconAction } from '@/components/ui/icon-action';
 import { ListActionButton } from '@/features/lists/components/list-action-button';
 import { listsStyles as shared } from '@/features/lists/components/lists-styles';
 import { ReferenceCarousel } from '@/features/lists/components/reference-carousel';
@@ -12,7 +13,7 @@ import type { ListsScreenState } from '@/features/lists/hooks/use-lists-screen';
 import AddListIcon from '@/assets/brand/navigation-icons/list-add.svg';
 import ArrowDownIcon from '@/assets/brand/navigation-icons/arrow-down.svg';
 import ArrowUpIcon from '@/assets/brand/navigation-icons/arrow-up.svg';
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
 
 type Props = {
   screen: ListsScreenState;
@@ -35,7 +36,7 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
     <View style={styles.contents}>
       {selectedList.isPending ? <ActivityIndicator color={colors.brand} /> : null}
       {selectedList.isError ? (
-        <PrimaryButton label="Tentar novamente" onPress={() => void selectedList.refetch()} variant="secondary" />
+        <Button label="Tentar novamente" onPress={() => void selectedList.refetch()} variant="secondary" />
       ) : null}
       {selectedData?.titles.items.length === 0 ? (
         <Text style={shared.muted}>Esta lista ainda não tem títulos. Use a busca para adicionar.</Text>
@@ -71,7 +72,7 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
         )}
       />
       {selectedData ? (
-        <Pager
+        <Pagination
           page={selectedData.titles.page}
           pageSize={selectedData.titles.pageSize}
           totalCount={selectedData.titles.totalCount}
@@ -96,7 +97,7 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
       </View>
       {customLists.isPending ? <ActivityIndicator color={colors.brand} /> : null}
       {customLists.isError ? (
-        <PrimaryButton label="Tentar novamente" onPress={() => void customLists.refetch()} variant="secondary" />
+        <Button label="Tentar novamente" onPress={() => void customLists.refetch()} variant="secondary" />
       ) : null}
       {visibleLists.length === 0 && customLists.data && listPage === 1 ? (
         <Text style={shared.muted}>Você ainda não criou listas.</Text>
@@ -129,12 +130,9 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
                     {list.description ? <Text style={shared.muted}>{list.description}</Text> : null}
                   </View>
                 </Pressable>
-                <SmallButton
-                  label="..."
-                  accessibilityLabel={`Opções da lista ${list.name}`}
-                  onPress={() => dialog.openMenu(list)}
-                  iconOnly
-                />
+                <IconAction label={`Opções da lista ${list.name}`} onPress={() => dialog.openMenu(list)}>
+                  <Icon name="more" />
+                </IconAction>
               </View>
               {isActive ? listContents : null}
             </View>
@@ -142,7 +140,7 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
         })}
       </ScrollView>
       {customLists.data ? (
-        <Pager
+        <Pagination
           page={listPage}
           pageSize={customLists.data.pageSize}
           totalCount={customLists.data.totalCount}
@@ -164,7 +162,7 @@ const styles = StyleSheet.create({
   card: {
     gap: spacing.small,
     borderRadius: radii.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     padding: spacing.small,
     backgroundColor: colors.surface,
@@ -179,13 +177,13 @@ const styles = StyleSheet.create({
   },
   select: {
     flex: 1,
-    minHeight: 44,
+    minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
     borderRadius: radii.small,
     padding: spacing.small,
   },
   selected: {
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.brandSecondary,
     backgroundColor: colors.brandSurface,
   },

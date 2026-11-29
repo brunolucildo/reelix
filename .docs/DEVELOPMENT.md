@@ -80,7 +80,7 @@ Expo Router em `mobile/src/app` (cada arquivo é uma rota; `_layout.tsx` define 
 mobile/src/
   app/                    # rotas finas: compõem componentes e hooks da feature
   features/<modulo>/      # api/ (chamadas + schemas zod), hooks/ (queries e mutations), components/, query-keys.ts, schemas.ts (formulários)
-  components/ui/          # primitivos reutilizáveis (PrimaryButton, IconAction, ModalDialog, ConfirmDialog, ToggleRow, Chip, SmallButton, Pager...)
+  components/ui/          # primitivos reutilizáveis (Text, Button, Input, Card, Switch, SegmentedControl, Pagination, ConfirmDialog...; DESIGN_SYSTEM.md §5.1)
   components/navigation/  # AppHeader, UserDrawer, BackButton (compartilhados; consomem hooks das features)
   lib/                    # http-client único, ApiError, formatação pt-BR, paginação, stale-time
   providers/              # auth, toast
@@ -112,7 +112,7 @@ mobile/src/
 - Instale módulos Expo com `npx expo install <pacote>` (resolve versões do SDK); prefira módulos Expo recomendados a bibliotecas de terceiros.
 - Se `mobile/ios` e `mobile/android` não existirem, são gerados (CNG): configure em `app.json` e config plugins, nunca à mão. Módulos nativos exigem **development build** (`eas build --profile development`); Expo Go só tem os módulos embutidos.
 - `Pressable` para toques; `FlatList`/`SectionList` para listas longas (não `ScrollView` + `map`); `expo-image` para imagens remotas (com `alt`/`accessibilityLabel` quando informativa).
-- Animações: use `react-native-reanimated` quando precisar de desempenho (hoje o app usa `Animated` com `useNativeDriver: false`).
+- Animações: `react-native-reanimated` com tokens `motion` e `useReducedMotion` (`src/lib/use-reduced-motion.ts`); `Animated` do RN é proibido pelo lint (spec `0019`).
 - Sessão e tokens: `expo-secure-store` em iOS/Android; no web o fallback é `localStorage` e **não** é fronteira de segurança.
 - Nunca use `Alert.alert` para confirmar ações destrutivas (é no-op no React Native Web); use `ModalDialog`.
 - Variáveis `EXPO_PUBLIC_*` são públicas; nunca coloque segredo nelas.

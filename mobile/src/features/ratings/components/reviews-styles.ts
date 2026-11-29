@@ -1,13 +1,13 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 /** Styles shared by the cards of the ratings and comments section. */
 export const reviewsStyles = StyleSheet.create({
   card: {
     gap: spacing.small,
     padding: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.medium,
     backgroundColor: colors.surface,
@@ -21,7 +21,7 @@ export const reviewsStyles = StyleSheet.create({
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
     fontFamily: fontFamily.regular,
-    lineHeight: 21,
+    lineHeight: lineHeights.body,
   },
   statusBlock: {
     gap: spacing.small,

@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, dimensions, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, lineHeights, spacing, typography } from '@/theme/tokens';
 
 /** Row, button and text styles shared by the sections of the social screen. */
 export const socialStyles = StyleSheet.create({
@@ -15,7 +15,7 @@ export const socialStyles = StyleSheet.create({
   },
   section: {
     gap: spacing.small,
-    borderTopWidth: 1,
+    borderTopWidth: borderWidths.thin,
     borderTopColor: colors.border,
     paddingTop: spacing.medium,
   },
@@ -27,7 +27,7 @@ export const socialStyles = StyleSheet.create({
   secondaryText: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,
-    lineHeight: typography.bodySmall + spacing.small,
+    lineHeight: lineHeights.body,
     fontFamily: fontFamily.regular,
   },
   listRow: {
@@ -38,7 +38,7 @@ export const socialStyles = StyleSheet.create({
     justifyContent: 'space-between',
     gap: spacing.small,
     paddingVertical: spacing.small,
-    borderBottomWidth: 1,
+    borderBottomWidth: borderWidths.thin,
     borderBottomColor: colors.border,
   },
   personDetails: { flex: 1, minWidth: 0, gap: spacing.small },
@@ -69,18 +69,6 @@ export const socialStyles = StyleSheet.create({
     minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
   },
-  navigationTabActive: { borderBottomWidth: 2, borderBottomColor: colors.brand },
+  navigationTabActive: { borderBottomWidth: borderWidths.thick, borderBottomColor: colors.brand },
   emptyState: { gap: spacing.medium, alignItems: 'flex-start', paddingVertical: spacing.extraLarge },
-  input: {
-    minHeight: dimensions.minimumTouchTarget + spacing.small,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radii.small,
-    paddingHorizontal: spacing.medium,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  inputFocused: { borderColor: colors.brandSecondary },
 });

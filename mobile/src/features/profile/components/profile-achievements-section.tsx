@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native';
 
-import { PrimaryButton } from '@/components/ui/primary-button';
+import { Button } from '@/components/ui/button';
 import { AchievementGrid } from '@/features/gamification/components/achievement-grid';
 import { useGamificationDashboard } from '@/features/gamification/hooks/use-gamification-dashboard';
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 
 /** Achievement medals of the profile, with a shortcut to the full progress screen. */
 export function ProfileAchievementsSection() {
@@ -16,7 +16,7 @@ export function ProfileAchievementsSection() {
       {gamification.isPending ? (
         <ActivityIndicator color={colors.brand} />
       ) : gamification.isError ? (
-        <PrimaryButton
+        <Button
           label="Tentar carregar"
           onPress={() => void gamification.refetch()}
           variant="secondary"
@@ -42,16 +42,16 @@ const styles = StyleSheet.create({
   empty: {
     color: colors.textSecondary,
     fontSize: typography.caption,
-    lineHeight: 17,
+    lineHeight: lineHeights.caption,
     fontFamily: fontFamily.regular,
   },
   button: {
-    minHeight: 48,
+    minHeight: dimensions.comfortableTouchTarget,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.medium,
-    borderWidth: 1,
+    borderWidth: borderWidths.thin,
     borderColor: colors.border,
     borderRadius: radii.small,
     backgroundColor: colors.surface,
