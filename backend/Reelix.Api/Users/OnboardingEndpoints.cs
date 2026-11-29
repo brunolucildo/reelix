@@ -1,95 +1,41 @@
-using Microsoft.AspNetCore.Mvc;
-using Reelix.Api.Authentication;
 using Reelix.Api.Errors;
-using Reelix.Application.Catalog;
-using Reelix.Application.Users;
+using Reelix.Api.Users.Contracts;
+using Reelix.Api.Users.Handlers;
 
 namespace Reelix.Api.Users;
 
+/// <summary>Routes of the onboarding. A provider failure of the genre check shows only its message and type.</summary>
 public static class OnboardingEndpoints
 {
+    private static readonly ApplicationProblemOptions Problems = new()
+    {
+        ValidationTitle = "Preferências de onboarding inválidas.",
+        Dependency = DependencyProblemStyle.TypeOnly,
+    };
+
     public static RouteGroupBuilder MapOnboardingEndpoints(this IEndpointRouteBuilder endpoints)
     {
         var group = endpoints.MapGroup("/api/v1/onboarding")
             .WithTags("Onboarding")
             .RequireAuthorization();
 
-        group.MapGet("", Get)
+        group.MapGet("", GetOnboardingHandler.HandleAsync)
             .WithName("GetOnboardingPreferences")
-            .Produces<OnboardingPreferences>()
+            .Produces<OnboardingPreferencesResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
-        group.MapPut("/progress", SaveProgress)
+        group.MapPut("/progress", SaveOnboardingProgressHandler.HandleAsync)
             .WithName("SaveOnboardingProgress")
-            .Produces<OnboardingPreferences>()
+            .WithApplicationProblems(Problems)
+            .Produces<OnboardingPreferencesResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized)
             .ProducesProblem(StatusCodes.Status502BadGateway)
             .ProducesProblem(StatusCodes.Status503ServiceUnavailable);
-        group.MapPost("/complete", Complete)
+        group.MapPost("/complete", CompleteOnboardingHandler.HandleAsync)
             .WithName("CompleteOnboarding")
-            .Produces<OnboardingPreferences>()
+            .Produces<OnboardingPreferencesResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);
 
         return group;
     }
-
-    private static async Task<IResult> Get(
-        HttpContext context,
-        OnboardingService onboarding,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return Results.Ok(await onboarding.GetAsync(userId, cancellationToken));
-    }
-
-    private static async Task<IResult> SaveProgress(
-        HttpContext context,
-        OnboardingService onboarding,
-        SaveOnboardingProgress progress,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            return Results.Ok(await onboarding.SaveProgressAsync(userId, progress, cancellationToken));
-        }
-        catch (CatalogProviderException exception)
-        {
-            return Results.Problem(
-                statusCode: ExternalDependencyStatus.For(exception),
-                title: exception.Message,
-                type: $"https://reelix.local/problems/{exception.Code}");
-        }
-        catch (ArgumentException exception)
-        {
-            return Results.Problem(
-                statusCode: StatusCodes.Status400BadRequest,
-                title: "Preferências de onboarding inválidas.",
-                detail: exception.ToUserMessage());
-        }
-    }
-
-    private static async Task<IResult> Complete(
-        HttpContext context,
-        OnboardingService onboarding,
-        CancellationToken cancellationToken)
-    {
-        if (!TryGetUserId(context, out var userId))
-        {
-            return Results.Unauthorized();
-        }
-
-        return Results.Ok(await onboarding.CompleteAsync(userId, cancellationToken));
-    }
-
-    private static bool TryGetUserId(HttpContext context, out Guid userId) =>
-        context.User.ReadSubjectId(out userId);
 }

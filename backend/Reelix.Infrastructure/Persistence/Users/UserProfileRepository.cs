@@ -8,6 +8,11 @@ namespace Reelix.Infrastructure.Persistence.Users;
 public sealed class UserProfileRepository(ReelixDbContext dbContext)
     : IUserProfileRepository
 {
+    public Task<UserProfile?> FindAsync(Guid accountId, CancellationToken cancellationToken) =>
+        dbContext.UserProfiles.AsNoTracking().SingleOrDefaultAsync(
+            profile => profile.AccountId == accountId,
+            cancellationToken);
+
     public async Task<UserProfile> GetOrCreateAsync(
         Guid accountId,
         CancellationToken cancellationToken)

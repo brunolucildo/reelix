@@ -46,7 +46,7 @@ public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimePro
 
     public async Task SaveProgressAsync(
         Guid accountId,
-        SaveOnboardingProgress progress,
+        OnboardingProgress progress,
         CancellationToken cancellationToken)
     {
         await GetOrCreateAsync(accountId, cancellationToken);
@@ -74,26 +74,6 @@ public sealed class UserPreferencesRepository(ReelixDbContext dbContext, TimePro
 
         preferences.Complete(clock.GetUtcNow());
         await dbContext.SaveChangesAsync(cancellationToken);
-    }
-
-    public async Task<bool> CatalogTitlesExistAsync(
-        IReadOnlyCollection<Guid> titleIds,
-        CatalogContentType contentType,
-        CancellationToken cancellationToken)
-    {
-        var uniqueIds = titleIds.Distinct().ToArray();
-        if (uniqueIds.Length == 0)
-        {
-            return true;
-        }
-
-        var expectedType = contentType.ToString().ToLowerInvariant();
-        var count = await dbContext.ExternalCatalogReferences
-            .Where(reference => uniqueIds.Contains(reference.Id) && reference.ContentType == expectedType)
-            .Select(reference => reference.Id)
-            .Distinct()
-            .CountAsync(cancellationToken);
-        return count == uniqueIds.Length;
     }
 
     private Task<UserPreferences?> FindAsync(Guid accountId, CancellationToken cancellationToken) =>

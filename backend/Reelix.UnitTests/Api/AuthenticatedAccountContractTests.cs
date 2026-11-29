@@ -23,7 +23,7 @@ public sealed class AuthenticatedAccountContractTests(AuthenticationApiFactory f
     public void Response_SerializesWithTheHostOptionsToTheGoldenJson()
     {
         var response = AuthenticatedAccountResponse.From(
-            new AuthenticatedAccount(AccountId, "cinefila@example.com", CreatedAt));
+            new GetAuthenticatedAccountResult(AccountId, "cinefila@example.com", CreatedAt));
 
         HostJson.AssertSameJson(
             """
@@ -35,7 +35,7 @@ public sealed class AuthenticatedAccountContractTests(AuthenticationApiFactory f
     [Fact]
     public void Response_IsByteIdenticalToTheApplicationResultItReplaced()
     {
-        var account = new AuthenticatedAccount(AccountId, null, CreatedAt);
+        var account = new GetAuthenticatedAccountResult(AccountId, null, CreatedAt);
 
         Assert.Equal(
             HostJson.Serialize(factory.Services, account),

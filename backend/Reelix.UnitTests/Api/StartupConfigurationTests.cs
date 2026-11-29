@@ -28,7 +28,8 @@ public sealed class StartupConfigurationTests(AuthenticationApiFactory factory)
 {
     public static TheoryData<Type> ApplicationServices =>
     [
-        typeof(GetAuthenticatedAccount),
+        typeof(GetAuthenticatedAccountUseCase),
+        typeof(IAccountLock),
         typeof(GetCatalogGenresUseCase),
         typeof(SearchCatalogUseCase),
         typeof(DiscoverCatalogUseCase),
@@ -39,8 +40,12 @@ public sealed class StartupConfigurationTests(AuthenticationApiFactory factory)
         typeof(ICatalogSeriesSeasons),
         typeof(ICatalogTitleExistence),
         typeof(ICatalogReferenceReader),
-        typeof(OnboardingService),
-        typeof(UserProfileService),
+        typeof(GetOnboardingUseCase),
+        typeof(SaveOnboardingProgressUseCase),
+        typeof(CompleteOnboardingUseCase),
+        typeof(GetOwnProfileUseCase),
+        typeof(UpdateOwnProfileUseCase),
+        typeof(GetPublicProfileUseCase),
         typeof(GetWatchHistoryUseCase),
         typeof(MarkMovieWatchedUseCase),
         typeof(GetMovieTrackingStatusUseCase),

@@ -107,6 +107,28 @@ public sealed class UsersHttpCharacterizationTests(PostgresCharacterizationFixtu
         Golden("profile-public-unknown", await GetAsync(ana, $"/api/v1/profile/{Guid.NewGuid()}"));
     }
 
+    /// <summary>
+    /// Spec 0016 (R7): the reads answer a new subject exactly as before the refactoring (the golden
+    /// files above) but no longer create the account, preferences or profile rows.
+    /// </summary>
+    [Fact]
+    public async Task Reads_OfANewSubject_WriteNothing()
+    {
+        var subject = Guid.NewGuid();
+
+        var onboarding = await GetAsync(subject, "/api/v1/onboarding");
+        var profile = await GetAsync(subject, "/api/v1/profile");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, onboarding.Status);
+        Assert.Equal(System.Net.HttpStatusCode.OK, profile.Status);
+        Assert.Equal(0, await Fixture.CountAsync("user_accounts", "supabase_user_id", subject));
+        await using var dbContext = Fixture.CreateDbContext();
+        Assert.Equal(0, await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(
+            dbContext.UserPreferences, item => !dbContext.UserAccounts.Any(account => account.Id == item.AccountId)));
+        Assert.Equal(0, await Microsoft.EntityFrameworkCore.EntityFrameworkQueryableExtensions.CountAsync(
+            dbContext.UserProfiles, item => !dbContext.UserAccounts.Any(account => account.Id == item.AccountId)));
+    }
+
     private static object Progress(
         string step,
         int[]? movieGenreIds = null,
