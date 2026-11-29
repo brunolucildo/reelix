@@ -18,7 +18,7 @@ const SCREENS: AxeScreen[] = [
     id: 'detalhe',
     path: '/title/tmdb/movie/900001',
     heading: 'Farol de Areia',
-    ready: (page) => expect(page.getByRole('button', { name: 'Marcar Farol de Areia como assistido' })).toBeVisible(),
+    ready: (page) => expect(page.getByRole('button', { name: 'Marcar como assistido: Farol de Areia' })).toBeVisible(),
   },
   { id: 'acompanhamento', path: '/tracking', heading: 'Registrar e histórico' },
   { id: 'minha-lista', path: '/lists', heading: 'Minha Lista' },
@@ -26,7 +26,7 @@ const SCREENS: AxeScreen[] = [
     id: 'perfil',
     path: '/profile',
     heading: 'Perfil',
-    ready: (page) => expect(page.getByRole('link', { name: /^Conquistas, \d+ de \d+$/ })).toBeVisible(),
+    ready: (page) => expect(page.getByRole('link', { name: /^Conquistas\s*\d+ de \d+$/ })).toBeVisible(),
   },
   { id: 'configuracoes', path: '/settings', heading: 'Configurações' },
   { id: 'amigos', path: '/social', heading: 'Amigos' },
@@ -51,6 +51,7 @@ test.describe('acessibilidade (R10)', () => {
     test(`${screen.id}: sem violação serious ou critical do axe`, async ({ page, openAs }, testInfo) => {
       await openAs(screen.path);
       await expect(page.getByRole('heading', { name: screen.heading, exact: true }).first()).toBeVisible();
+      await expect(page).toHaveTitle(`${screen.heading} | Reelix`);
       // Sections load on their own; check the settled screen, not its skeletons (whose loading
       // labels are announced as "Carregando ..." or "Preparando ...").
       await expect(page.locator('[aria-label^="Carregando"], [aria-label^="Preparando"]')).toHaveCount(0);
@@ -75,4 +76,25 @@ test.describe('acessibilidade (R10)', () => {
       expect(stale, `exceções obsoletas em ${screen.id}: remova de support/axe-exceptions.ts`).toEqual([]);
     });
   }
+
+  test('inicio carregando: o esqueleto também passa no axe', async ({ page, openAs }) => {
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => { release = resolve; });
+    // Holds the Home sections' requests so the skeletons stay on screen while axe runs.
+    await page.route('**/api/v1/**', async (route) => {
+      if (route.request().url().includes('/onboarding')) return route.continue();
+      await held;
+      await route.continue();
+    });
+    await openAs('/home');
+    await expect(page.locator('[aria-label^="Carregando"]').first()).toBeVisible();
+
+    const results = await new AxeBuilder({ page }).analyze();
+    release();
+
+    const blocking = results.violations
+      .filter((violation) => BLOCKING.has(violation.impact ?? ''))
+      .map((violation) => ({ rule: violation.id, targets: violation.nodes.slice(0, 5).map((node) => node.target.join(' ')) }));
+    expect(blocking, 'axe na Início carregando').toEqual([]);
+  });
 });

@@ -21,8 +21,8 @@ test.describe('busca e acompanhamento (R5)', () => {
     await page.getByRole('link', { name: /^Farol de Areia/ }).click();
 
     await expect(page.getByRole('heading', { name: 'Farol de Areia' })).toBeVisible();
-    await page.getByRole('button', { name: 'Marcar Farol de Areia como assistido' }).click();
-    await expect(page.getByRole('button', { name: 'Farol de Areia está marcado como assistido. Desmarcar' })).toBeVisible();
+    await page.getByRole('button', { name: 'Marcar como assistido: Farol de Areia' }).click();
+    await expect(page.getByRole('button', { name: 'Assistido: Farol de Areia. Toque para desmarcar' })).toBeVisible();
 
     await page.goto('/tracking');
     await expect(page.getByRole('link', { name: /^Farol de Areia, visto em/ })).toBeVisible();

@@ -42,7 +42,7 @@ export default function SocialProfileScreen() {
     return (
       <Screen gap="large">
         <ScreenHeader title="Perfil" back={goBack} />
-        <View accessible accessibilityLabel="Carregando perfil" accessibilityLiveRegion="polite" style={styles.container}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando perfil" accessibilityLiveRegion="polite" style={styles.container}>
           <Skeleton width={dimensions.minimumTouchTarget * 2} height={dimensions.minimumTouchTarget * 2} radius="pill" />
           <Skeleton width="60%" height={spacing.large} />
           <Skeleton height={dimensions.controlHeight} radius="medium" />

@@ -1,7 +1,7 @@
-import { Pressable, Switch as NativeSwitch, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, Pressable, Switch as NativeSwitch, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
 import { Text } from '@/components/ui/text';
-import { borderWidths, colors, dimensions, opacities, spacing } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, opacities, radii, spacing } from '@/theme/tokens';
 
 type Props = {
   label: string;
@@ -18,7 +18,9 @@ type Props = {
 
 /**
  * Labelled on/off row. The whole row is one `switch` element for screen readers (label, description
- * and `checked` state); the native track is hidden from them and toggles the same value.
+ * and `checked` state). On Android and iOS the platform switch draws the track, hidden from screen
+ * readers; on web the row draws its own track, because React Native Web's switch is a focusable
+ * `<input>` without a name nested inside the row (spec 0024, R4).
  */
 export function Switch({
   label,
@@ -37,6 +39,7 @@ export function Switch({
       accessibilityLabel={description ? `${label}. ${description}` : label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ checked: value, disabled }}
+      aria-checked={value}
       disabled={disabled}
       onPress={() => onValueChange(!value)}
       testID={testID}
@@ -56,15 +59,21 @@ export function Switch({
           </Text>
         ) : null}
       </View>
-      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <NativeSwitch
-          disabled={disabled}
-          onValueChange={onValueChange}
-          thumbColor={colors.white}
-          trackColor={{ false: colors.surfaceElevated, true: colors.brand }}
-          value={value}
-        />
-      </View>
+      {Platform.OS === 'web' ? (
+        <View style={[styles.track, value ? styles.trackOn : null]}>
+          <View style={styles.thumb} />
+        </View>
+      ) : (
+        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <NativeSwitch
+            disabled={disabled}
+            onValueChange={onValueChange}
+            thumbColor={colors.white}
+            trackColor={{ false: colors.surfaceElevated, true: colors.brand }}
+            value={value}
+          />
+        </View>
+      )}
     </Pressable>
   );
 }
@@ -84,6 +93,22 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   copy: { flex: 1, minWidth: 0, gap: spacing.extraSmall },
+  track: {
+    width: dimensions.switchTrackWidth,
+    height: dimensions.switchTrackHeight,
+    justifyContent: 'center',
+    alignItems: 'flex-start',
+    paddingHorizontal: (dimensions.switchTrackHeight - dimensions.switchThumbSize) / 2,
+    borderRadius: radii.pill,
+    backgroundColor: colors.surfaceElevated,
+  },
+  trackOn: { alignItems: 'flex-end', backgroundColor: colors.brand },
+  thumb: {
+    width: dimensions.switchThumbSize,
+    height: dimensions.switchThumbSize,
+    borderRadius: radii.pill,
+    backgroundColor: colors.white,
+  },
   pressed: { opacity: opacities.pressed },
   disabled: { opacity: opacities.disabled },
 });

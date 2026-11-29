@@ -48,7 +48,7 @@ export default function CatalogTitleScreen() {
   if (details.isPending) {
     return (
       <Screen edges={['left', 'right', 'bottom']}>
-        <View accessible accessibilityLabel="Carregando o título" accessibilityLiveRegion="polite" style={styles.loading}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando o título" accessibilityLiveRegion="polite" style={styles.loading}>
           <Skeleton height={dimensions.heroHeight + insets.top} radius="extraSmall" style={styles.heroSkeleton} />
           <Skeleton width="70%" height={spacing.extraLarge} />
           <Skeleton width="45%" height={spacing.medium} />

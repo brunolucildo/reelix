@@ -52,7 +52,7 @@ export default function CatalogEpisodeScreen() {
     return (
       <Screen>
         <ScreenHeader title="Episódio" back />
-        <View accessible accessibilityLabel="Carregando o episódio" accessibilityLiveRegion="polite" style={styles.loading}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando o episódio" accessibilityLiveRegion="polite" style={styles.loading}>
           <Skeleton width={dimensions.stillWidth * 2} height={dimensions.stillHeight * 2} />
           <Skeleton width="70%" height={spacing.large} />
           <Skeleton height={spacing.extraLarge * 2} />

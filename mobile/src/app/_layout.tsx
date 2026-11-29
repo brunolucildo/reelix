@@ -18,6 +18,7 @@ import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
 import { SessionExpiryListener } from '@/providers/session-expiry-listener';
 import { ToastProvider } from '@/providers/toast-provider';
 import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { useHomeAfterSignIn } from '@/features/auth/hooks/use-home-after-sign-in';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
@@ -34,6 +35,7 @@ Notifications.setNotificationHandler({
 function RootNavigator() {
   const { session, isLoading, initializationError, retryInitialization } = useAuthSession();
   useOpenNotification(session !== null);
+  useHomeAfterSignIn(session !== null);
 
   if (isLoading) {
     return (

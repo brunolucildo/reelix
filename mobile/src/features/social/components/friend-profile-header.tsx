@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import FriendsIcon from '@/assets/brand/navigation-icons/friends.svg';
 import MoreIcon from '@/assets/brand/navigation-icons/more.svg';
 import { BackButton } from '@/components/navigation/back-button';
+import { DocumentTitle } from '@/components/navigation/document-title';
 import { Button } from '@/components/ui/button';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
@@ -37,6 +38,7 @@ export function FriendProfileHeader({ profile, badges, busy, isActing, onAction,
         <BackButton onPress={onBack} />
         {status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Gerenciar amizade" onPress={onManage} style={styles.iconButton}><MoreIcon width={dimensions.iconSize} height={dimensions.iconSize} /></Pressable> : null}
       </View>
+      <DocumentTitle title={profile.displayName} />
       <View style={styles.profileHeader}>
         <View style={styles.avatarRing}>
           <UserAvatar name={profile.displayName} avatarKey={profile.avatarKey} uri={profile.avatarUrl} size={dimensions.minimumTouchTarget * 2} />

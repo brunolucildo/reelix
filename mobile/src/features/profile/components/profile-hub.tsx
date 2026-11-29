@@ -42,7 +42,7 @@ export function ProfileHub() {
     <Screen gap="large">
       <ScreenHeader title="Perfil" actions={<HeaderActions />} />
       {profile.isPending ? (
-        <View accessibilityLabel="Carregando seu perfil" style={styles.identity}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando seu perfil" style={styles.identity}>
           <Skeleton width={dimensions.avatarSize} height={dimensions.avatarSize} radius="pill" />
           <View style={styles.identityText}>
             <Skeleton width="60%" height={spacing.large} />

@@ -52,7 +52,8 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
                 <Pressable
                   accessibilityRole="radio"
                   accessibilityLabel={`${list.name}, ${count}, privada`}
-                  accessibilityState={{ selected: isActive }}
+                  accessibilityState={{ checked: isActive, selected: isActive }}
+                  aria-checked={isActive}
                   onPress={() => screen.selectList(list.id)}
                   style={styles.select}
                 >

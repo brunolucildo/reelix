@@ -162,6 +162,10 @@ export const dimensions = {
   illustrationHeight: 150,
   badgeSize: 18,
   checkboxSize: 22,
+  /** Track and thumb of the switch drawn on web (the native one is the platform's). */
+  switchTrackWidth: 40,
+  switchTrackHeight: 24,
+  switchThumbSize: 18,
   dotSize: 8,
   accentBarWidth: 40,
   accentBarHeight: 4,

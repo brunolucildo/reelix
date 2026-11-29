@@ -21,6 +21,9 @@ export function IconAction({ label, onPress, children, selected, disabled = fals
       accessibilityRole={radio ? 'radio' : selected === undefined ? 'button' : 'checkbox'}
       accessibilityLabel={label}
       accessibilityState={{ checked: radio ? undefined : selected, selected: radio ? selected : undefined, disabled: disabled || loading, busy: loading }}
+      // React Native Web does not turn accessibilityState.checked into aria-checked; checkbox and
+      // radio require it (spec 0024, R3).
+      aria-checked={selected}
       disabled={disabled || loading}
       onPress={onPress}
       onHoverIn={() => setHintVisible(true)}

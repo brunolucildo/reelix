@@ -27,7 +27,7 @@ export function OwnRatingCard({ rating }: { rating: OwnRatingEntry }) {
   return (
     <View style={styles.pending}>
       {title.isFetching ? (
-        <View accessible accessibilityLabel="Carregando título" style={styles.skeleton}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando título" style={styles.skeleton}>
           <Skeleton width={dimensions.rowPosterWidth} height={dimensions.rowPosterHeight} />
           <Skeleton width="60%" height={spacing.medium} />
         </View>
