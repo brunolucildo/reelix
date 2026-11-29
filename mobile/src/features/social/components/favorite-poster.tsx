@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { Button, Skeleton } from '@/components/ui';
 import { TitlePosterCard } from '@/features/catalog/components/title-poster-card';
 import type { FriendProfileData } from '@/features/social/api/social-api';
 import { useFavoriteTitle } from '@/features/social/hooks/use-favorite-title';
@@ -13,7 +13,7 @@ export function FavoritePoster({ favorite }: { favorite: FriendProfileData['favo
   const title = useFavoriteTitle(favorite);
   return <View style={styles.favorite}>
     {title.data ? <TitlePosterCard title={title.data}><Text style={styles.caption}>{favorite.contentType === 'movie' ? 'Filme' : 'Série'}</Text></TitlePosterCard> : <View style={styles.placeholder}>
-      {title.isPending ? <ActivityIndicator accessibilityLabel="Carregando favorito" color={colors.brand} /> : <>
+      {title.isPending ? <View accessible accessibilityLabel="Carregando favorito"><Skeleton width={dimensions.posterWidth} height={dimensions.posterHeight} /></View> : <>
         <Button label="Tentar novamente" variant="quiet" onPress={() => void title.refetch()} />
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir detalhes do favorito" onPress={() => router.push({ pathname: '/title/[provider]/[contentType]/[externalId]', params: { provider: favorite.provider, contentType: favorite.contentType, externalId: favorite.externalId } })} style={styles.openLink}><Text style={styles.body}>Ver título</Text></Pressable>
       </>}

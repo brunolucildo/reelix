@@ -1,6 +1,7 @@
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { SectionState } from '@/components/feedback/section-state';
+import { Button, Screen } from '@/components/ui';
 import { ActivityHeader } from '@/features/social/components/activity-header';
 import { DiscoverSection } from '@/features/social/components/discover-section';
 import { FriendsSection } from '@/features/social/components/friends-section';
@@ -18,7 +19,7 @@ export default function SocialScreen() {
   const { feed, activeQuery, canLoad, isFeed, allIncoming, incoming, allActivities } = queries;
 
   return (
-    <>
+    <Screen scroll="none" edges={['top', 'left', 'right']} contentStyle={styles.frame}>
       <FlatList
         key={activeTab}
         data={isFeed ? visibleActivities : []}
@@ -38,8 +39,12 @@ export default function SocialScreen() {
               hasMorePendingRequests={Boolean(incoming.hasNextPage)}
             />
 
-            {canLoad && activeQuery.isPending ? <ActivityIndicator accessibilityLabel="Carregando" color={colors.brand} /> : null}
-            {canLoad && activeQuery.isError ? <Button label="Tentar novamente" onPress={() => void activeQuery.refetch()} variant="secondary" /> : null}
+            <SectionState
+              loading={canLoad && activeQuery.isPending}
+              loadingLabel="Carregando"
+              skeleton="rows"
+              error={canLoad && activeQuery.isError ? { message: 'Não foi possível carregar esta seção.', onRetry: () => void activeQuery.refetch(), retrying: activeQuery.isFetching } : null}
+            />
 
             {activeTab === 'discover' ? (
               <DiscoverSection
@@ -63,6 +68,7 @@ export default function SocialScreen() {
                 allFriends={queries.allFriends}
                 busy={mutations.busy}
                 onRemove={(id, name) => screen.setFriendToRemove({ id, name })}
+                onFindPeople={() => setActiveTab('discover')}
               />
             ) : null}
             {activeTab === 'feed' || activeTab === 'activities' ? (
@@ -86,15 +92,11 @@ export default function SocialScreen() {
         onConfirm={(id) => mutations.remove.mutate(id, { onSuccess: () => screen.setFriendToRemove(null) })}
         onClose={() => screen.setFriendToRemove(null)}
       />
-    </>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
-    paddingHorizontal: spacing.medium,
-    paddingVertical: spacing.large,
-  },
+  frame: { flex: 1 },
+  content: { flexGrow: 1, paddingBottom: spacing.large },
 });

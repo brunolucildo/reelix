@@ -1,13 +1,13 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
-import { Button } from '@/components/ui/button';
+import { SectionState } from '@/components/feedback/section-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Button, ConfirmDialog, ErrorState, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { AchievementMedal } from '@/features/gamification/components/achievement-medal';
 import { ModalDialog } from '@/components/ui/modal-dialog';
-import { BackButton } from '@/components/navigation/back-button';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
 import { FavoritePoster } from '@/features/social/components/favorite-poster';
 import { FriendProfileHeader } from '@/features/social/components/friend-profile-header';
@@ -15,7 +15,6 @@ import { SocialActivityCard } from '@/features/social/components/social-activity
 import { type FriendProfileTab, useFriendProfile } from '@/features/social/hooks/use-friend-profile';
 import { borderWidths, colors, dimensions, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
 import { formatDate } from '@/lib/format';
-import ActivityIcon from '@/assets/brand/navigation-icons/clock.svg';
 
 const profileTabs = [
   { value: 'overview', label: 'Visão geral', icon: 'profile' },
@@ -41,19 +40,23 @@ export default function SocialProfileScreen() {
 
   if (profile.isPending) {
     return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-      </View>
+      <Screen gap="large">
+        <ScreenHeader title="Perfil" back={goBack} />
+        <View accessible accessibilityLabel="Carregando perfil" accessibilityLiveRegion="polite" style={styles.container}>
+          <Skeleton width={dimensions.minimumTouchTarget * 2} height={dimensions.minimumTouchTarget * 2} radius="pill" />
+          <Skeleton width="60%" height={spacing.large} />
+          <Skeleton height={dimensions.controlHeight} radius="medium" />
+        </View>
+      </Screen>
     );
   }
 
   if (profile.isError) {
     return (
-      <View style={styles.centered}>
-        <Text accessibilityRole="header" style={styles.title}>Perfil indisponível</Text>
-        <Button label="Tentar novamente" onPress={() => void profile.refetch()} />
-        <BackButton onPress={goBack} />
-      </View>
+      <Screen gap="large">
+        <ScreenHeader title="Perfil indisponível" back={goBack} />
+        <ErrorState message="Não foi possível carregar este perfil." onRetry={() => void profile.refetch()} retrying={profile.isFetching} />
+      </Screen>
     );
   }
 
@@ -64,7 +67,7 @@ export default function SocialProfileScreen() {
   };
 
   return (
-    <SafeAreaView style={styles.screen}>
+    <Screen scroll="none" contentStyle={styles.frame}>
     <FlatList
       data={canSeeActivities && (tab === 'overview' || tab === 'activities') ? allActivities.slice(0, tab === 'overview' ? 2 : undefined) : []}
       keyExtractor={(activity) => `${activity.activityType}-${activity.id}`}
@@ -87,15 +90,16 @@ export default function SocialProfileScreen() {
         />
         <SegmentedControl appearance="underline" accessibilityLabel="Seções do perfil" options={profileTabs} value={tab} onChange={setTab} />
         {tab === 'overview' || tab === 'badges' ? <>
-        <Text style={styles.sectionTitle}>{tab === 'overview' ? 'Medalhas em destaque' : 'Conquistas públicas'}</Text>
-        {badges.isPending ? (
-          <ActivityIndicator color={colors.brand} />
-        ) : badges.isError ? (
-          <Pressable accessibilityRole="button" onPress={() => void badges.refetch()}>
-            <Text style={styles.body}>Tentar carregar os badges novamente.</Text>
-          </Pressable>
+        <SectionHeader title={tab === 'overview' ? 'Medalhas em destaque' : 'Conquistas públicas'} />
+        {badges.isPending || badges.isError ? (
+          <SectionState
+            loading={badges.isPending}
+            loadingLabel="Carregando conquistas"
+            skeleton="block"
+            error={badges.isError ? { message: 'Não foi possível carregar as conquistas.', onRetry: () => void badges.refetch(), retrying: badges.isFetching } : null}
+          />
         ) : !badges.data.isPublic ? (
-          <Text style={styles.body}>Este amigo não compartilha badges.</Text>
+          <Text style={styles.body}>As conquistas não estão compartilhadas com você.</Text>
         ) : badges.data.badges.length === 0 ? (
           <Text style={styles.body}>Ainda não há conquistas públicas.</Text>
         ) : (
@@ -112,7 +116,7 @@ export default function SocialProfileScreen() {
         )}
         </> : null}
         {tab === 'overview' || tab === 'favorites' ? <>
-        <Text style={styles.sectionTitle}>{tab === 'overview' ? 'Na estante de favoritos' : 'Favoritos compartilhados'}</Text>
+        <SectionHeader title={tab === 'overview' ? 'Favoritos' : 'Favoritos compartilhados'} />
         {tab === 'favorites' && profile.data.favoritesShared ? (
           <SegmentedControl
             appearance="underline"
@@ -133,8 +137,20 @@ export default function SocialProfileScreen() {
         {tab === 'overview' && profile.data.favorites.length > 4 ? <Button label="Ver todos os favoritos" variant="secondary" onPress={() => setTab('favorites')} /> : null}
         </> : null}
         {tab === 'overview' || tab === 'activities' ? <View style={styles.section}>
-          <View style={styles.sectionHeading}><Text style={styles.sectionTitle}>Atividades recentes</Text>{tab === 'overview' && allActivities.length > 0 ? <Pressable accessibilityRole="button" accessibilityLabel="Ver todas as atividades compartilhadas" onPress={() => setTab('activities')} style={styles.iconButton}><ActivityIcon width={dimensions.iconSize} height={dimensions.iconSize} /></Pressable> : null}</View>
-          {!canSeeActivities ? <Text style={styles.body}>As atividades não estão compartilhadas com você.</Text> : activities.isPending ? <ActivityIndicator accessibilityLabel="Carregando atividades" color={colors.brand} /> : activities.isError ? <Button label="Tentar carregar atividades" variant="secondary" onPress={() => void activities.refetch()} /> : allActivities.length === 0 ? <Text style={styles.body}>Ainda não há atividades compartilhadas.</Text> : null}
+          <SectionHeader
+            title="Atividades recentes"
+            action={tab === 'overview' && allActivities.length > 0 ? { label: 'Ver todas', onPress: () => setTab('activities') } : undefined}
+          />
+          {!canSeeActivities ? <Text style={styles.body}>As atividades não estão compartilhadas com você.</Text> : (
+            <SectionState
+              loading={activities.isPending}
+              loadingLabel="Carregando atividades"
+              skeleton="rows"
+              error={activities.isError ? { message: 'Não foi possível carregar as atividades.', onRetry: () => void activities.refetch(), retrying: activities.isFetching } : null}
+            >
+              {allActivities.length === 0 ? <Text style={styles.body}>Ainda não há atividades compartilhadas.</Text> : null}
+            </SectionState>
+          )}
         </View> : null}
       </View>
       }
@@ -148,44 +164,31 @@ export default function SocialProfileScreen() {
           <Text style={styles.badgeDate}>Conquistada em {formatDate(selectedBadge.firstEarnedAt)}</Text>
         </> : null}
       </ModalDialog>
-      <ModalDialog visible={manageFriendship} title="Gerenciar amizade" onClose={() => setManageFriendship(false)} busy={relationshipAction.isPending}>
-        <Text style={styles.body}>Ao remover {profile.data.displayName}, vocês deixarão de compartilhar atividades. O histórico de ambos será preservado.</Text>
-        <Button label="Remover amizade" loading={relationshipAction.isPending} disabled={profile.isFetching} onPress={() => relationshipAction.mutate('remove')} />
-        <Button label="Manter amizade" variant="secondary" disabled={relationshipAction.isPending} onPress={() => setManageFriendship(false)} />
-      </ModalDialog>
-    </SafeAreaView>
+      <ConfirmDialog
+        visible={manageFriendship}
+        title="Remover amizade?"
+        description={`Você deixará de compartilhar atividades com ${profile.data.displayName}. O histórico de vocês não será apagado.`}
+        confirmLabel="Remover amizade"
+        cancelLabel="Manter amizade"
+        destructive
+        busy={relationshipAction.isPending}
+        onConfirm={() => relationshipAction.mutate('remove')}
+        onCancel={() => setManageFriendship(false)}
+      />
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  content: {
-    flexGrow: 1,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
+  frame: { flex: 1 },
+  content: { flexGrow: 1, paddingBottom: spacing.large },
   container: {
     width: '100%',
     maxWidth: dimensions.drawerWidth * 2,
     alignSelf: 'center',
     gap: spacing.medium,
   },
-  iconButton: { width: dimensions.minimumTouchTarget, minHeight: dimensions.minimumTouchTarget, alignItems: 'center', justifyContent: 'center' },
   section: { gap: spacing.medium },
-  sectionHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  centered: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.medium,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    fontFamily: fontFamily.extraBold,
-  },
   sectionTitle: {
     marginTop: spacing.small,
     color: colors.textPrimary,

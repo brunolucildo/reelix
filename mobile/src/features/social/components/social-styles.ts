@@ -69,6 +69,4 @@ export const socialStyles = StyleSheet.create({
     minHeight: dimensions.minimumTouchTarget,
     justifyContent: 'center',
   },
-  navigationTabActive: { borderBottomWidth: borderWidths.thick, borderBottomColor: colors.brand },
-  emptyState: { gap: spacing.medium, alignItems: 'flex-start', paddingVertical: spacing.extraLarge },
 });

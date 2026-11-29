@@ -2,7 +2,8 @@ import { useRouter } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { SocialAvatar } from '@/features/social/components/social-avatar';
+import { EmptyState } from '@/components/ui/empty-state';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { useSocialQueries } from '@/features/social/hooks/use-social-queries';
 
@@ -11,22 +12,27 @@ type Props = {
   allFriends: ReturnType<typeof useSocialQueries>['allFriends'];
   busy: boolean;
   onRemove: (relationshipId: string, displayName: string) => void;
+  onFindPeople: () => void;
 };
 
 /** "Amigos": accepted friends, with a shortcut to each profile and the remove action. */
-export function FriendsSection({ friends, allFriends, busy, onRemove }: Props) {
+export function FriendsSection({ friends, allFriends, busy, onRemove, onFindPeople }: Props) {
   const router = useRouter();
 
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle}>Seus amigos</Text>
       {allFriends.length === 0 && !friends.isPending && !friends.isError ? (
-        <Text style={styles.secondaryText}>Quando você aceitar uma solicitação, seus amigos aparecerão aqui.</Text>
+        <EmptyState
+          title="Você ainda não segue ninguém"
+          description="Busque pessoas pelo nome de exibição."
+          action={{ label: 'Buscar pessoas', onPress: onFindPeople }}
+        />
       ) : allFriends.map((friend) => (
         <View key={friend.relationshipId} style={styles.listRow}>
-          <SocialAvatar name={friend.displayName} uri={friend.avatarUrl} />
+          <UserAvatar name={friend.displayName} uri={friend.avatarUrl} />
           <Pressable
-            accessibilityRole="button"
+            accessibilityRole="link"
             disabled={busy}
             onPress={() => router.push({
               pathname: '/social-profile/[accountId]',
@@ -39,6 +45,7 @@ export function FriendsSection({ friends, allFriends, busy, onRemove }: Props) {
           <Pressable
             accessibilityRole="button"
             disabled={busy}
+            accessibilityLabel={`Remover ${friend.displayName} dos amigos`}
             onPress={() => onRemove(friend.relationshipId, friend.displayName)}
             style={styles.actionButton}
           >

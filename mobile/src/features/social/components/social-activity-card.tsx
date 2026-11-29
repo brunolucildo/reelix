@@ -1,14 +1,13 @@
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import FilmIcon from '@/assets/brand/navigation-icons/films.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
-import { Button } from '@/components/ui/button';
+import { Button, Poster, Skeleton } from '@/components/ui';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { SocialActivityData } from '@/features/social/api/social-api';
 import { useActivityTitle } from '@/features/social/hooks/use-activity-title';
-import { borderWidths, colors, dimensions, fontFamily, lineHeights, opacities, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, lineHeights, opacities, spacing, typography } from '@/theme/tokens';
 import { formatActivityTime } from '@/lib/format';
 
 export function SocialActivityCard({ activity, compact = false }: { activity: SocialActivityData; compact?: boolean }) {
@@ -23,7 +22,7 @@ export function SocialActivityCard({ activity, compact = false }: { activity: So
   };
 
   return <View style={styles.activity}>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${activity.actorDisplayName}`} onPress={() => router.push({ pathname: '/social-profile/[accountId]', params: { accountId: activity.actorAccountId } })} style={styles.authorRow}>
+    <Pressable accessibilityRole="link" accessibilityLabel={`Ver perfil de ${activity.actorDisplayName}`} onPress={() => router.push({ pathname: '/social-profile/[accountId]', params: { accountId: activity.actorAccountId } })} style={styles.authorRow}>
       <UserAvatar name={activity.actorDisplayName} avatarKey={activity.actorAvatarKey} />
       <View style={styles.copy}>
         <Text style={styles.authorName}>{activity.actorDisplayName}</Text>
@@ -33,18 +32,18 @@ export function SocialActivityCard({ activity, compact = false }: { activity: So
     </Pressable>
     <Text style={styles.action}>{isRating ? 'Compartilhou uma avaliação' : 'Registrou uma visualização'}</Text>
     <Pressable
-      accessibilityRole={activity.targetType !== 'episode' ? 'button' : undefined}
+      accessibilityRole={activity.targetType !== 'episode' ? 'link' : undefined}
       accessibilityLabel={activity.targetType !== 'episode' ? `Abrir ${title.data?.title ?? typeLabel.toLocaleLowerCase('pt-BR')}` : undefined}
       disabled={activity.targetType === 'episode'}
       onPress={openTitle}
       style={({ pressed }) => [styles.publication, pressed && styles.pressed]}
     >
     {compact ? <Text style={styles.secondaryText}>{typeLabel}</Text> : <>
-      {title.data?.posterUrl ? <Image accessibilityLabel={`Pôster de ${title.data.title}`} source={{ uri: title.data.posterUrl }} contentFit="cover" style={styles.poster} /> : <View style={[styles.poster, styles.posterFallback]}><Icon width={dimensions.avatarSize} height={dimensions.avatarSize} /></View>}
+      <Poster uri={title.data?.posterUrl} title={title.data?.title ?? typeLabel} size="row" decorative />
       <View style={styles.copy}>
         <Text style={styles.secondaryText}>{typeLabel}</Text>
         <Text style={styles.title}>{title.data?.title ?? (activity.targetType === 'episode' ? (isRating ? 'Episódio avaliado' : 'Episódio assistido') : 'Atividade compartilhada')}</Text>
-        {title.isFetching ? <ActivityIndicator accessibilityLabel="Carregando título" color={colors.brand} /> : null}
+        {title.isFetching ? <Skeleton width="60%" height={spacing.medium} /> : null}
       </View>
     </>}
     </Pressable>
@@ -56,13 +55,10 @@ const styles = StyleSheet.create({
   activity: { width: '100%', maxWidth: dimensions.drawerWidth * 2, alignSelf: 'center', gap: spacing.medium, paddingVertical: spacing.large, borderBottomWidth: borderWidths.thin, borderBottomColor: colors.border },
   authorRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.small, minHeight: dimensions.minimumTouchTarget },
   copy: { flex: 1, minWidth: 0, gap: spacing.small },
-  avatar: { width: dimensions.minimumTouchTarget, height: dimensions.minimumTouchTarget, borderRadius: radii.pill, backgroundColor: colors.surfaceElevated, alignItems: 'center', justifyContent: 'center' },
   authorName: { color: colors.textPrimary, fontFamily: fontFamily.bold, fontSize: typography.body },
   secondaryText: { color: colors.textSecondary, fontSize: typography.bodySmall, lineHeight: lineHeights.body, fontFamily: fontFamily.regular },
   action: { color: colors.textPrimary, fontSize: typography.bodySmall, fontFamily: fontFamily.medium },
   publication: { flexDirection: 'row', alignItems: 'center', gap: spacing.medium, minHeight: dimensions.minimumTouchTarget },
   pressed: { opacity: opacities.pressed },
-  poster: { width: dimensions.posterWidth, height: dimensions.posterHeight, borderRadius: radii.small, backgroundColor: colors.surface },
-  posterFallback: { alignItems: 'center', justifyContent: 'center' },
   title: { color: colors.textPrimary, fontSize: typography.section, fontFamily: fontFamily.bold },
 });

@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { SegmentedControl } from '@/components/ui/segmented-control';
-import { SocialAvatar } from '@/features/social/components/social-avatar';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { SocialMutations } from '@/features/social/hooks/use-social-mutations';
 import type { RequestDirection, useSocialQueries } from '@/features/social/hooks/use-social-queries';
@@ -43,7 +43,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             <Text style={styles.secondaryText}>Você não tem solicitações pendentes.</Text>
           ) : allIncoming.map((item) => (
             <View key={item.relationshipId} style={styles.listRow}>
-              <SocialAvatar name={item.displayName} uri={item.avatarUrl} />
+              <UserAvatar name={item.displayName} uri={item.avatarUrl} />
               <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${item.displayName}`} onPress={() => openProfile(item.accountId)} style={styles.friendLink}><Text style={styles.rowTitle}>{item.displayName}</Text></Pressable>
               <View style={styles.inlineActions}>
                 <Pressable
@@ -76,7 +76,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             <Text style={styles.secondaryText}>Você não tem solicitações enviadas pendentes.</Text>
           ) : allOutgoing.map((item) => (
             <View key={item.relationshipId} style={styles.listRow}>
-              <SocialAvatar name={item.displayName} uri={item.avatarUrl} />
+              <UserAvatar name={item.displayName} uri={item.avatarUrl} />
               <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${item.displayName}`} onPress={() => openProfile(item.accountId)} style={styles.friendLink}><Text style={styles.rowTitle}>{item.displayName}</Text></Pressable>
               <Pressable
                 accessibilityRole="button"

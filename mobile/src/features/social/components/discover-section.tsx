@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 import { Input } from '@/components/ui/input';
 
 import type { SocialUser } from '@/features/social/api/social-api';
-import { SocialAvatar } from '@/features/social/components/social-avatar';
+import { UserAvatar } from '@/components/ui/user-avatar';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { SocialMutations } from '@/features/social/hooks/use-social-mutations';
 
@@ -39,7 +39,7 @@ export function DiscoverSection({ searchText, onSearchTextChange, results, mutat
       ) : null}
       {results?.map((user) => (
         <View key={user.accountId} style={styles.listRow}>
-          <SocialAvatar name={user.displayName} uri={user.avatarUrl} />
+          <UserAvatar name={user.displayName} uri={user.avatarUrl} />
           <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${user.displayName}`} onPress={() => openProfile(user.accountId)} style={[styles.personDetails, styles.friendLink]}>
             <Text style={styles.rowTitle}>{user.displayName}</Text>
             {user.relationshipStatus === 'accepted' ? <Text style={styles.secondaryText}>Amigos</Text> : user.relationshipStatus === 'pending' ? <Text style={styles.secondaryText}>{user.requestSentByMe ? 'Solicitação enviada' : 'Quer ser seu amigo'}</Text> : null}

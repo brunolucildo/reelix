@@ -35,7 +35,6 @@ export function FriendProfileHeader({ profile, badges, busy, isActing, onAction,
     <>
       <View style={styles.toolbar}>
         <BackButton onPress={onBack} />
-        <Text style={styles.eyebrow}>PERFIL</Text>
         {status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Gerenciar amizade" onPress={onManage} style={styles.iconButton}><MoreIcon width={dimensions.iconSize} height={dimensions.iconSize} /></Pressable> : null}
       </View>
       <View style={styles.profileHeader}>
@@ -44,7 +43,7 @@ export function FriendProfileHeader({ profile, badges, busy, isActing, onAction,
         </View>
         <View style={styles.identity}>
           <Text accessibilityRole="header" style={styles.title}>{profile.displayName}</Text>
-          <Text style={styles.eyebrow}>{profile.isSelf ? 'Seu perfil' : status === 'accepted' ? 'Na sua rede' : 'Perfil Reelix'}</Text>
+          {profile.isSelf || status === 'accepted' ? <Text style={styles.caption}>{profile.isSelf ? 'Este é o seu perfil' : 'Vocês são amigos'}</Text> : null}
         </View>
       </View>
       {profile.biography ? <Text style={styles.body}>{profile.biography}</Text> : null}
@@ -52,7 +51,7 @@ export function FriendProfileHeader({ profile, badges, busy, isActing, onAction,
         {profile.favoritesShared ? <Pressable accessibilityRole="button" accessibilityLabel="Ver favoritos compartilhados" onPress={() => onSelectTab('favorites')} style={styles.stat}><Text style={styles.statValue}>{profile.favorites.length}{profile.favorites.length === 100 ? '+' : ''}</Text><Text style={styles.caption}>Favoritos compartilhados</Text></Pressable> : null}
         {badges?.isPublic ? <Pressable accessibilityRole="button" accessibilityLabel="Ver conquistas públicas" onPress={() => onSelectTab('badges')} style={styles.stat}><Text style={styles.statValue}>{badges.badges.length}</Text><Text style={styles.caption}>Conquistas públicas</Text></Pressable> : null}
       </View>
-      {profile.isSelf ? <Button label="Editar meu perfil" variant="secondary" onPress={() => router.push('/profile')} /> : status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Amigos, gerenciar amizade" onPress={onManage} style={styles.friendButton}><FriendsIcon width={dimensions.iconSize} height={dimensions.iconSize} /><Text style={styles.friendLabel}>Amigos</Text></Pressable> : status === 'pending' ? profile.requestSentByMe ? <>
+      {profile.isSelf ? <Button label="Editar meu perfil" variant="secondary" onPress={() => router.push('/edit-profile')} /> : status === 'accepted' ? <Pressable accessibilityRole="button" accessibilityLabel="Amigos, gerenciar amizade" onPress={onManage} style={styles.friendButton}><FriendsIcon width={dimensions.iconSize} height={dimensions.iconSize} /><Text style={styles.friendLabel}>Amigos</Text></Pressable> : status === 'pending' ? profile.requestSentByMe ? <>
         <Button label="Solicitação enviada" disabled variant="secondary" onPress={() => {}} />
         <Button label="Cancelar solicitação" disabled={busy} loading={isActing} variant="quiet" onPress={() => onAction('cancel')} />
       </> : <View style={styles.relationshipActions}><View style={styles.grow}><Button label="Aceitar" disabled={busy} loading={isActing} onPress={() => onAction('accept')} /></View><View style={styles.grow}><Button label="Recusar" disabled={busy} variant="secondary" onPress={() => onAction('decline')} /></View></View> : <Button label="Adicionar amigo" disabled={busy} loading={isActing} onPress={() => onAction('send')} />}
@@ -66,7 +65,6 @@ const styles = StyleSheet.create({
   profileHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.large },
   avatarRing: { borderWidth: borderWidths.thick, borderColor: colors.brand, borderRadius: radii.pill, padding: spacing.extraSmall },
   identity: { flex: 1, minWidth: 0, gap: spacing.small },
-  eyebrow: { color: colors.textSecondary, fontSize: typography.caption, fontFamily: fontFamily.medium },
   statistics: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.large },
   stat: { minHeight: dimensions.minimumTouchTarget, flexBasis: dimensions.posterWidth, flexGrow: 1, gap: spacing.extraSmall },
   statValue: { color: colors.textPrimary, fontFamily: fontFamily.bold, fontSize: typography.section },

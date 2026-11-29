@@ -1,11 +1,11 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import FriendsIcon from '@/assets/brand/navigation-icons/friends.svg';
-import { Button } from '@/components/ui/button';
+import { SectionHeader } from '@/components/ui/section-header';
+
+import { EmptyState } from '@/components/ui/empty-state';
 import { SegmentedControl } from '@/components/ui/segmented-control';
 import { socialStyles as styles } from '@/features/social/components/social-styles';
 import type { ActivityFilter } from '@/features/social/hooks/use-social-screen';
-import { dimensions } from '@/theme/tokens';
 
 const filters = [
   { key: 'all', label: 'Todas' },
@@ -29,7 +29,7 @@ type Props = {
 export function ActivityHeader({ tab, filter, onFilterChange, loadedCount, visibleCount, isEmptyState, onFindPeople }: Props) {
   return (
     <View style={styles.heading}>
-      <Text style={styles.sectionTitle}>{tab === 'feed' ? 'Na sua rede' : 'Histórico de atividades'}</Text>
+      <SectionHeader title={tab === 'feed' ? 'Na sua rede' : 'Histórico de atividades'} />
       {tab === 'activities' ? (
         <SegmentedControl
           appearance="underline"
@@ -40,12 +40,13 @@ export function ActivityHeader({ tab, filter, onFilterChange, loadedCount, visib
           onChange={onFilterChange}
         />
       ) : null}
-      {visibleCount === 0 && isEmptyState ? <View style={styles.emptyState}>
-        <FriendsIcon width={dimensions.avatarSize} height={dimensions.avatarSize} />
-        <Text style={styles.sectionTitle}>{loadedCount ? 'Nenhuma atividade deste tipo' : 'Sua próxima descoberta vem de uma amizade'}</Text>
-        <Text style={styles.secondaryText}>{loadedCount ? 'Não há atividades deste tipo entre as carregadas.' : 'As atividades que seus amigos compartilharem com você aparecerão aqui.'}</Text>
-        {!loadedCount ? <Button label="Encontrar pessoas" onPress={onFindPeople} /> : null}
-      </View> : null}
+      {visibleCount === 0 && isEmptyState ? (
+        <EmptyState
+          title={loadedCount ? 'Nenhuma atividade deste tipo' : 'Nada na sua rede ainda'}
+          description={loadedCount ? 'Troque o filtro para ver as outras atividades carregadas.' : 'O que seus amigos compartilharem com você aparece aqui.'}
+          action={!loadedCount ? { label: 'Buscar pessoas', onPress: onFindPeople } : undefined}
+        />
+      ) : null}
     </View>
   );
 }
