@@ -10,11 +10,6 @@ export const gamificationStyles = StyleSheet.create({
     borderTopWidth: borderWidths.thin,
     borderTopColor: colors.border,
   },
-  sectionTitle: {
-    color: colors.textPrimary,
-    fontSize: typography.section,
-    fontFamily: fontFamily.bold,
-  },
   body: {
     color: colors.textSecondary,
     fontSize: typography.bodySmall,

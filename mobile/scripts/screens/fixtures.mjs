@@ -204,11 +204,11 @@ function populated(method, path, query, body, screen) {
   }
   if (path === '/api/v1/gamification/preferences') return { badgesPublic: true, rankingEnabled: true, updatedAt: NOW };
   if (path === '/api/v1/gamification/dashboard') {
-    return { preferences: { badgesPublic: true, rankingEnabled: true, updatedAt: NOW }, lifetimeStatistics: { ...statistics, periodStart: '2029-01-01T00:00:00+00:00' }, achievements: [achievement('first-movie', 'Primeira sessão', 'Registre seu primeiro filme.', 14, 1), achievement('ten-movies', 'Cinéfilo', 'Registre 10 filmes.', 14, 10), achievement('fifty-episodes', 'Maratonista', 'Registre 50 episódios.', 86, 50), achievement('hundred-movies', 'Sala cheia', 'Registre 100 filmes.', 14, 100), achievement('ten-genres', 'Eclético', 'Assista a filmes de 10 gêneros.', 11, 10), achievement('five-series', 'Colecionador de séries', 'Acompanhe 5 séries.', 6, 5)] };
+    return { preferences: { badgesPublic: true, rankingEnabled: true, updatedAt: NOW }, lifetimeStatistics: { ...statistics, periodStart: '2029-01-01T00:00:00+00:00' }, achievements: [achievement('first-movie', 'Primeiro filme', 'Registre seu primeiro filme assistido.', 14, 1), achievement('cinephile', 'Cinéfilo', 'Registre 10 filmes distintos como assistidos.', 14, 10), achievement('first-marathon', 'Maratona inicial', 'Registre 10 episódios distintos como assistidos.', 86, 10), achievement('series-in-focus', 'Séries em foco', 'Assista a pelo menos um episódio em três séries distintas.', 2, 3), achievement('genre-explorer', 'Explorador de gêneros', 'Assista a filmes de cinco gêneros canônicos distintos.', 4, 5)] };
   }
   if (path === '/api/v1/gamification/statistics') return statistics;
   if (path === '/api/v1/gamification/friends/ranking') return { isEnabled: true, periodStart: statistics.periodStart, periodEnd: statistics.periodEnd, totalParticipants: 4, items: [{ position: 1, accountId: friends[0].id, displayName: friends[0].name, moviesWatched: 9 }, { position: 2, accountId: ME, displayName: 'Ana Souza', moviesWatched: 7 }, { position: 3, accountId: friends[1].id, displayName: friends[1].name, moviesWatched: 4 }], nextCursor: null };
-  if (m(/^\/api\/v1\/gamification\/users\/[^/]+\/badges$/)) return { isPublic: true, badges: [{ code: 'ten-movies', title: 'Cinéfilo', description: 'Registre 10 filmes.', firstEarnedAt: '2030-05-02T20:00:00+00:00' }] };
+  if (m(/^\/api\/v1\/gamification\/users\/[^/]+\/badges$/)) return { isPublic: true, badges: [{ code: 'cinephile', title: 'Cinéfilo', description: 'Registre 10 filmes distintos como assistidos.', firstEarnedAt: '2030-05-02T20:00:00+00:00' }] };
   if (method !== 'GET') return {};
   return undefined;
 }

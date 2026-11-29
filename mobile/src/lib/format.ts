@@ -124,3 +124,20 @@ export function formatDayMonthShort(date: Date): string {
 export function formatEpisodeCode(seasonNumber: number, episodeNumber?: number | null): string {
   return episodeNumber == null ? `T${seasonNumber}` : `T${seasonNumber} E${episodeNumber}`;
 }
+
+const timeShortFormat = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit' });
+
+/** "13:20". */
+export function formatTimeShort(value: string | Date): string {
+  return timeShortFormat.format(new Date(value));
+}
+
+/** Heading of a group of items by local day: "Hoje", "Ontem" or "23 de novembro de 2026". */
+export function formatDayHeading(value: string | Date, now: Date = new Date()): string {
+  const key = localDateKey(new Date(value));
+  if (key === localDateKey(now)) return 'Hoje';
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (key === localDateKey(yesterday)) return 'Ontem';
+  return formatDateLong(new Date(value));
+}

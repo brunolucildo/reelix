@@ -20,7 +20,8 @@ type Props = {
 export function AchievementMedal({ code, title, earned, size = 64 }: Props) {
   const graphic = medalGraphic(code, size);
   if (!graphic) {
-    return null;
+    // Unknown code (newer server): keep the slot so rows stay aligned.
+    return <View accessibilityLabel={`Medalha ${title}, ${earned ? 'conquistada' : 'bloqueada'}`} style={{ width: size, height: size }} />;
   }
 
   return (

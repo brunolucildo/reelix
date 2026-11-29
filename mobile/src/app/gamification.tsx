@@ -1,14 +1,14 @@
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { View } from 'react-native';
 
-import { BackButton } from '@/components/navigation/back-button';
-import { Button } from '@/components/ui/button';
+import { SectionState } from '@/components/feedback/section-state';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Screen, SectionHeader, Text } from '@/components/ui';
 import { AchievementCard } from '@/features/gamification/components/achievement-card';
 import { ActivityHistorySection } from '@/features/gamification/components/activity-history-section';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import { PrivacyRankingSection } from '@/features/gamification/components/privacy-ranking-section';
 import { StatisticsSummary } from '@/features/gamification/components/statistics-summary';
 import { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 
 export default function GamificationScreen() {
   const {
@@ -16,100 +16,64 @@ export default function GamificationScreen() {
     activityGroups, ranking, preferencesMutation,
   } = useGamificationScreen();
 
-  if (dashboard.isPending) {
-    return (
-      <View style={styles.centered}>
-        <ActivityIndicator color={colors.brand} size="large" />
-        <Text style={shared.body}>Carregando conquistas...</Text>
-      </View>
-    );
-  }
+  const header = <ScreenHeader title="Conquistas" subtitle="Calculadas a partir do que você registra como assistido." back />;
 
   if (!dashboard.data) {
     return (
-      <View style={styles.centered}>
-        <Text accessibilityRole="header" style={styles.title}>Conquistas e estatísticas</Text>
-        <Button label="Tentar novamente" onPress={() => void dashboard.refetch()} />
-        <BackButton />
-      </View>
+      <Screen gap="large">
+        {header}
+        <SectionState
+          loading={dashboard.isPending}
+          loadingLabel="Carregando conquistas"
+          skeleton="rows"
+          error={{ message: 'Não foi possível carregar suas conquistas.', onRetry: () => void dashboard.refetch(), retrying: dashboard.isFetching }}
+        />
+      </Screen>
     );
   }
 
+  const achievements = dashboard.data.achievements;
+  const earned = achievements.filter((achievement) => achievement.isEarned).length;
+
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <View style={styles.container}>
-        <BackButton />
-        <Text accessibilityRole="header" style={styles.title}>Conquistas e estatísticas</Text>
-        {dashboard.isError ? (
-          <Button label="Atualizar conquistas" onPress={() => void dashboard.refetch()} variant="secondary" />
-        ) : null}
-        <Text style={shared.body}>
-          Progresso calculado a partir dos seus registros de acompanhamento.
+    <Screen gap="large">
+      {header}
+
+      <View>
+        <Text variant="bodySmall" tone="secondary" numeric>
+          {achievements.length === 0
+            ? 'Ainda não há conquistas disponíveis.'
+            : `${earned} de ${achievements.length} conquistadas`}
         </Text>
-
-        <View style={shared.section}>
-          <Text style={shared.sectionTitle}>Sua atividade total</Text>
-          <StatisticsSummary statistics={dashboard.data.lifetimeStatistics} />
-        </View>
-
-        <View style={shared.section}>
-          <Text style={shared.sectionTitle}>Este mês · {monthLabel}</Text>
-          {periodStatistics.isPending ? (
-            <ActivityIndicator color={colors.brand} />
-          ) : periodStatistics.isError ? (
-            <Button
-              label="Tentar novamente"
-              onPress={() => void periodStatistics.refetch()}
-              variant="secondary"
-            />
-          ) : (
-            <StatisticsSummary statistics={periodStatistics.data} />
-          )}
-        </View>
-
-        <ActivityHistorySection history={activityHistory} groups={activityGroups} titleById={activityTitleById} />
-
-        <View style={shared.section}>
-          <Text style={shared.sectionTitle}>Conquistas</Text>
-          {dashboard.data.achievements.length === 0 ? <Text style={shared.body}>Ainda não há conquistas disponíveis.</Text> : null}
-          {dashboard.data.achievements.map((achievement) => (
-            <AchievementCard key={achievement.code} achievement={achievement} />
-          ))}
-        </View>
-
-        <PrivacyRankingSection
-          preferences={dashboard.data.preferences}
-          mutation={preferencesMutation}
-          ranking={ranking}
-        />
+        {achievements.map((achievement) => (
+          <AchievementCard key={achievement.code} achievement={achievement} />
+        ))}
       </View>
-    </ScrollView>
+
+      <View style={shared.section}>
+        <SectionHeader title={`Este mês, ${monthLabel}`} />
+        <SectionState
+          loading={periodStatistics.isPending}
+          loadingLabel="Carregando estatísticas do mês"
+          skeleton="block"
+          error={periodStatistics.isError ? { message: 'Não foi possível carregar as estatísticas do mês.', onRetry: () => void periodStatistics.refetch(), retrying: periodStatistics.isFetching } : null}
+        >
+          {periodStatistics.data ? <StatisticsSummary statistics={periodStatistics.data} /> : null}
+        </SectionState>
+      </View>
+
+      <View style={shared.section}>
+        <SectionHeader title="Desde o começo" />
+        <StatisticsSummary statistics={dashboard.data.lifetimeStatistics} />
+      </View>
+
+      <ActivityHistorySection history={activityHistory} groups={activityGroups} titleById={activityTitleById} />
+
+      <PrivacyRankingSection
+        preferences={dashboard.data.preferences}
+        mutation={preferencesMutation}
+        ranking={ranking}
+      />
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  content: {
-    flexGrow: 1,
-    backgroundColor: colors.background,
-    padding: spacing.large,
-  },
-  container: {
-    width: '100%',
-    maxWidth: dimensions.contentMaxWidth,
-    alignSelf: 'center',
-    gap: spacing.large,
-  },
-  centered: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.medium,
-    padding: spacing.large,
-    backgroundColor: colors.background,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    fontFamily: fontFamily.extraBold,
-  },
-});
