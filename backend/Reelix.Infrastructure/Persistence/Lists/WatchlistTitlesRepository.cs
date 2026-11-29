@@ -6,10 +6,11 @@ using static Reelix.Infrastructure.Persistence.Lists.ListsPersistenceErrors;
 
 namespace Reelix.Infrastructure.Persistence.Lists;
 
-/// <summary><c>user_watchlist_titles</c> of an account (page joined with the catalog reference).</summary>
+/// <summary><c>user_watchlist_titles</c> of an account (page enriched with the catalog reference through the Catalog port).</summary>
 public sealed class WatchlistTitlesRepository(
     ReelixDbContext dbContext,
     ICatalogTitleExistence catalog,
+    ICatalogReferenceReader references,
     TimeProvider clock) : IWatchlistTitles
 {
     public async Task<PagedTitleList> GetPageAsync(
@@ -25,20 +26,12 @@ public sealed class WatchlistTitlesRepository(
         var ordered = oldestFirst
             ? watchlist.OrderBy(title => title.AddedAt).ThenBy(title => title.TitleId)
             : watchlist.OrderByDescending(title => title.AddedAt).ThenBy(title => title.TitleId);
-        var items = await (
-                from title in ordered
-                join reference in dbContext.ExternalCatalogReferences
-                    on title.TitleId equals reference.Id
-                select new TitleListItem(
-                    title.TitleId,
-                    title.ContentType,
-                    reference.Provider,
-                    reference.ExternalId,
-                    title.AddedAt,
-                    null))
+        var rows = await ordered
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(title => new ListedRow(title.TitleId, title.ContentType, title.AddedAt, null))
             .ToArrayAsync(cancellationToken);
+        var items = await rows.WithReferencesAsync(references, cancellationToken);
         return new PagedTitleList(items, page, pageSize, totalCount);
     }
 

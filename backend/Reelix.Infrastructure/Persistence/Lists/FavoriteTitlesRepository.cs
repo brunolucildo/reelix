@@ -13,7 +13,8 @@ namespace Reelix.Infrastructure.Persistence.Lists;
 /// </summary>
 public sealed class FavoriteTitlesRepository(
     ReelixDbContext dbContext,
-    ICatalogTitleExistence catalog) : IFavoriteTitles
+    ICatalogTitleExistence catalog,
+    ICatalogReferenceReader references) : IFavoriteTitles
 {
     public async Task<PagedTitleList> GetPageAsync(
         Guid accountId,
@@ -24,21 +25,13 @@ public sealed class FavoriteTitlesRepository(
         var favorites = dbContext.UserFavoriteTitles
             .Where(favorite => favorite.AccountId == accountId);
         var totalCount = await favorites.CountAsync(cancellationToken);
-        var items = await (
-                from favorite in favorites
-                join reference in dbContext.ExternalCatalogReferences
-                    on favorite.TitleId equals reference.Id
-                orderby favorite.TitleId
-                select new TitleListItem(
-                    favorite.TitleId,
-                    favorite.ContentType.ToLower(),
-                    reference.Provider,
-                    reference.ExternalId,
-                    null,
-                    null))
+        var rows = await favorites
+            .OrderBy(favorite => favorite.TitleId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(favorite => new ListedRow(favorite.TitleId, favorite.ContentType.ToLower(), null, null))
             .ToArrayAsync(cancellationToken);
+        var items = await rows.WithReferencesAsync(references, cancellationToken);
         return new PagedTitleList(items, page, pageSize, totalCount);
     }
 

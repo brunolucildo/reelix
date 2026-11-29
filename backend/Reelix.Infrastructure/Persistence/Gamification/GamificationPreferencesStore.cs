@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Reelix.Application.Authentication;
 using Reelix.Application.Errors;
 using Reelix.Application.Gamification;
 using Reelix.Domain.Gamification;
@@ -6,7 +7,7 @@ using Reelix.Domain.Gamification;
 namespace Reelix.Infrastructure.Persistence.Gamification;
 
 /// <summary>The write adapter of <c>gamification_preferences</c>.</summary>
-public sealed class GamificationPreferencesStore(ReelixDbContext dbContext, TimeProvider clock)
+public sealed class GamificationPreferencesStore(ReelixDbContext dbContext, IAccountLock accountLock, TimeProvider clock)
     : IGamificationPreferencesStore
 {
     public async Task<GamificationPreferencesData?> FindAsync(
@@ -42,11 +43,7 @@ public sealed class GamificationPreferencesStore(ReelixDbContext dbContext, Time
         CancellationToken cancellationToken)
     {
         await using var transaction = await dbContext.Database.BeginTransactionAsync(cancellationToken);
-        var account = await dbContext.UserAccounts
-            .FromSqlInterpolated(
-                $"SELECT * FROM public.user_accounts WHERE id = {accountId} FOR UPDATE")
-            .ToArrayAsync(cancellationToken);
-        if (account.Length == 0)
+        if (!await accountLock.TryLockAsync(accountId, cancellationToken))
         {
             throw new NotFoundError("Conta não encontrada.");
         }

@@ -1,3 +1,4 @@
+using Reelix.Application.Catalog;
 using Microsoft.EntityFrameworkCore;
 using Reelix.Application.Lists;
 using Reelix.Domain.Users;
@@ -5,7 +6,10 @@ using Reelix.Domain.Users;
 namespace Reelix.Infrastructure.Persistence.Lists;
 
 /// <summary><c>user_custom_lists</c> of an account; a list of another account is never read or changed.</summary>
-public sealed class CustomListsRepository(ReelixDbContext dbContext, TimeProvider clock) : ICustomLists
+public sealed class CustomListsRepository(
+    ReelixDbContext dbContext,
+    ICatalogReferenceReader references,
+    TimeProvider clock) : ICustomLists
 {
     public async Task<PagedCustomLists> GetPageAsync(
         Guid accountId,
@@ -57,21 +61,15 @@ public sealed class CustomListsRepository(ReelixDbContext dbContext, TimeProvide
         var titles = dbContext.Set<UserCustomListTitle>()
             .Where(title => title.ListId == listId);
         var totalCount = await titles.CountAsync(cancellationToken);
-        var items = await (
-                from title in titles
-                join reference in dbContext.ExternalCatalogReferences
-                    on title.TitleId equals reference.Id
-                orderby title.Position, title.AddedAt, title.TitleId
-                select new TitleListItem(
-                    title.TitleId,
-                    title.ContentType,
-                    reference.Provider,
-                    reference.ExternalId,
-                    title.AddedAt,
-                    title.Position))
+        var rows = await titles
+            .OrderBy(title => title.Position)
+            .ThenBy(title => title.AddedAt)
+            .ThenBy(title => title.TitleId)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
+            .Select(title => new ListedRow(title.TitleId, title.ContentType, title.AddedAt, title.Position))
             .ToArrayAsync(cancellationToken);
+        var items = await rows.WithReferencesAsync(references, cancellationToken);
         return new CustomListData(list, new PagedTitleList(items, page, pageSize, totalCount));
     }
 
