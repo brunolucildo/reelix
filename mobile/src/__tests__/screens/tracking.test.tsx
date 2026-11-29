@@ -26,12 +26,12 @@ describe('marcar um filme como assistido', () => {
     await renderWithProviders(<MovieWatchedAction titleId={TITLE} title="Duna: Parte Dois" />);
     const user = userEvent.setup();
 
-    await user.press(await screen.findByRole('button', { name: 'Marcar Duna: Parte Dois como assistido', busy: false, disabled: false }));
-    const watched = await screen.findByRole('button', { name: 'Duna: Parte Dois está marcado como assistido. Desmarcar', busy: false, disabled: false });
+    await user.press(await screen.findByRole('button', { name: 'Marcar como assistido: Duna: Parte Dois', busy: false, disabled: false }));
+    const watched = await screen.findByRole('button', { name: 'Assistido: Duna: Parte Dois. Toque para desmarcar', busy: false, disabled: false });
     expect(sentRequests('PUT', path)).toHaveLength(1);
 
     await user.press(watched);
-    expect(await screen.findByRole('button', { name: 'Marcar Duna: Parte Dois como assistido', busy: false, disabled: false })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Marcar como assistido: Duna: Parte Dois', busy: false, disabled: false })).toBeOnTheScreen();
     expect(sentRequests('DELETE', path)).toHaveLength(1);
   });
 
@@ -40,11 +40,11 @@ describe('marcar um filme como assistido', () => {
     onRequest('PUT', path, { status: 503 });
     await renderWithProviders(<MovieWatchedAction titleId={TITLE} title="Duna: Parte Dois" />);
 
-    await userEvent.setup().press(await screen.findByRole('button', { name: 'Marcar Duna: Parte Dois como assistido', busy: false, disabled: false }));
+    await userEvent.setup().press(await screen.findByRole('button', { name: 'Marcar como assistido: Duna: Parte Dois', busy: false, disabled: false }));
 
     await screen.findByText(/Não foi possível salvar seu acompanhamento/);
     expect(errorToastText()).toMatch(/Algo deu errado/);
-    expect(screen.getByRole('button', { name: 'Marcar Duna: Parte Dois como assistido' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Marcar como assistido: Duna: Parte Dois' })).toBeOnTheScreen();
   });
 
   it('offers to retry when the status cannot be read', async () => {
@@ -54,6 +54,6 @@ describe('marcar um filme como assistido', () => {
 
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Tentar carregar se você já viu' }));
 
-    expect(await screen.findByRole('button', { name: 'Duna: Parte Dois está marcado como assistido. Desmarcar', busy: false, disabled: false })).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Assistido: Duna: Parte Dois. Toque para desmarcar', busy: false, disabled: false })).toBeOnTheScreen();
   });
 });

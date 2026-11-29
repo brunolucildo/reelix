@@ -17,13 +17,19 @@ export const mockRouter = {
 };
 
 let searchParams: Record<string, string | undefined> = {};
+let pathname = '/';
 
 export function setSearchParams(params: Record<string, string | undefined>): void {
   searchParams = params;
 }
 
+export function setPathname(path: string): void {
+  pathname = path;
+}
+
 export function resetRouter(): void {
   searchParams = {};
+  pathname = '/';
   Object.values(mockRouter).forEach((mock) => mock.mockClear());
 }
 
@@ -33,7 +39,7 @@ export const router = mockRouter;
 export const useRouter = () => mockRouter;
 export const useLocalSearchParams = () => searchParams;
 export const useGlobalSearchParams = () => searchParams;
-export const usePathname = () => '/';
+export const usePathname = () => pathname;
 export const usePreventRemove = jest.fn();
 export const useFocusEffect = jest.fn();
 

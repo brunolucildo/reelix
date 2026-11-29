@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { BackButton } from '@/components/navigation/back-button';
+import { DocumentTitle } from '@/components/navigation/document-title';
 import { Poster, Text } from '@/components/ui';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { describeTitle } from '@/features/catalog/components/media-title-row';
@@ -65,6 +66,7 @@ export function TitleHeader({ title, primaryAction, secondaryActions }: Props) {
         </Animated.View>
       </View>
       <View style={styles.titles}>
+        <DocumentTitle title={title.title} />
         <Text header variant="title">
           {title.title}
         </Text>

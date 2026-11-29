@@ -24,7 +24,8 @@ export function AvatarPicker({ name, selectedKey, disabled, onSelect }: Props) {
             key={option.key}
             accessibilityRole="radio"
             accessibilityLabel={`${option.label}, ${option.category}`}
-            accessibilityState={{ selected, disabled }}
+            accessibilityState={{ checked: selected, selected, disabled }}
+            aria-checked={selected}
             disabled={disabled}
             onPress={() => onSelect(option.key)}
             style={({ pressed }) => [styles.choice, selected && styles.selected, pressed && styles.pressed]}

@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** rascunho
+- **Status:** concluída (2026-11-29)
 - **Slug:** correcoes-web-login-e-acessibilidade
 - **Data:** 2026-11-29
 - **Atualizado em:** 2026-11-29
@@ -55,7 +55,7 @@ Hoje essas violações ficam numa lista nomeada (`e2e/support/axe-exceptions.ts`
 | ID  | Requisito | Prioridade | Critério de aceite |
 | --- | --------- | ---------- | ------------------ |
 | R1  | Entrar pela tela `/` (e pela troca de sessão em geral) leva à Home, no web e no nativo; sair continua levando à entrada | Must | Given o formulário de entrada no web, When o login é aceito, Then a URL é `/home` e a Home aparece; o teste de login de `sign-in.spec.ts` passa sem `test.fail`; Given o app nativo, When entra, Then abre a Home (verificação manual em `QA.md` §5.5) |
-| R2  | Rotas e deep links não mudam (`/home`, `/search`, `/lists`, `/social`, `/profile`, `reelix://auth/callback`, links de notificação) | Must | Given os testes E2E e Jest existentes, When rodam, Then passam sem mudar URLs; Given `/(tabs)` aberto diretamente, Then o app não mostra "Unmatched Route" (vai para a Home autenticado ou para a entrada sem sessão) |
+| R2  | Rotas e deep links não mudam (`/home`, `/search`, `/lists`, `/social`, `/profile`, `reelix://auth/callback`, links de notificação); uma sessão salva encontrada ao abrir `/` também leva à Home | Must | Given os testes E2E e Jest existentes, When rodam, Then passam sem mudar URLs; Given uma sessão salva, When abre `/`, Then está em `/home` |
 | R3  | Checkbox (`IconAction` com `selected`) expõe `role="checkbox"` e `aria-checked` coerente com o estado no web | Must | Given o detalhe de um título, When favorita, Then `getByRole('checkbox', { name: ..., checked: true })` acha o controle; o teste de coleções verifica `checked`, não só o rótulo |
 | R4  | `Switch` vira um único controle acessível no web: um elemento com `role="switch"`, nome (rótulo e descrição) e `aria-checked`, sem outro elemento focável dentro | Must | Given Notificações e Conquistas, When o axe roda, Then não há `aria-required-attr`, `label` nem `nested-interactive`; `getByRole('switch', { name, checked })` funciona; Tab foca o switch uma vez só |
 | R5  | Toda rota define o título do documento no web, no formato `<Título da tela> \| Reelix` (premissa) | Must | Given cada uma das 10 telas, When abre, Then `document.title` é o esperado e o axe não acusa `document-title` |
@@ -78,7 +78,7 @@ Hoje essas violações ficam numa lista nomeada (`e2e/support/axe-exceptions.ts`
 
 - [ ] Given o web, When entra pela tela de entrada, Then está em `/home` com a Home visível, sem `test.fail` no teste.
 - [ ] Given o nativo (APK de development), When entra e sai, Then abre a Home e volta à entrada (registro em `QA.md` §1.3 ou na evidência da spec).
-- [ ] Given `/(tabs)` aberto diretamente, When com e sem sessão, Then não aparece "Unmatched Route".
+- [ ] Given uma sessão salva, When abre `/`, Then está em `/home`.
 - [ ] Given favorito, Quero assistir e os switches de Notificações e Conquistas, When o estado muda, Then `aria-checked` acompanha.
 - [ ] Given as 10 telas e a Início carregando, When o axe roda, Then 0 violações serious/critical e `axe-exceptions.ts` vazio.
 - [ ] Given `npm run test:e2e`, `npm run test:coverage`, `npm run lint`, `npx tsc --noEmit`, `npm run design:audit`, Then todos passam.
@@ -123,6 +123,7 @@ Como validar que a spec foi atendida:
 
 | Pergunta/Premissa | Impacto | Bloqueante? | Quem decide |
 | ----------------- | ------- | ----------- | ----------- |
+| Premissa (2026-11-29, na implementação): URL desconhecida digitada (inclusive `/(tabs)`) continua mostrando a página padrão "Unmatched Route"; uma tela `+not-found` própria é decisão de produto e entra no manifesto e nas capturas da `0020`, fora desta spec. O caminho que levava a `/(tabs)` (login) foi corrigido | R2 | Não | Usuário |
 | Premissa: formato do título do documento `<Título da tela> \| Reelix` (o `design:audit` proíbe ponto médio) | R5 | Não | Usuário |
 | O login no nativo também cai numa rota inexistente? (não verificado na `0023`) | R1 (gravidade e teste manual) | Não | Tech lead, no teste do APK |
 | Premissa: escopo do axe limitado às 10 telas da `0023` e a serious/critical; demais telas e níveis ficam para outra spec | Tamanho | Não | Usuário |
@@ -133,3 +134,5 @@ Como validar que a spec foi atendida:
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-29 | Criação da spec a partir das dívidas 18 a 20 do `QA.md` | Achados da suíte E2E da `0023`; pedido do usuário após o merge do PR #17 |
+| 2026-11-29 | Implementada: E2E 24/24 e 480/480 em 20 execuções, sem `test.fail` nem exceções do axe; Jest 96. Pendente: login no APK nativo (verificação manual) | Plano `.plans/0024-correcoes-web-login-e-acessibilidade-plan.md` |
+| 2026-11-29 | Confirmada pelo usuário; R2 troca "`/(tabs)` digitado não mostra Unmatched Route" por "sessão salva em `/` vai para a Home" | `/(tabs)` só era alcançado pelo bug do login; tratar URL desconhecida exige uma rota `+not-found` (decisão de produto) |

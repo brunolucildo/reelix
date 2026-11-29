@@ -18,6 +18,7 @@ export function TitleResult({ title, selected, onPress }: Props) {
       accessibilityRole="checkbox"
       accessibilityLabel={year ? `${title.title}, ${year}` : title.title}
       accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={({ pressed }) => [styles.row, pressed ? styles.pressed : null]}
     >

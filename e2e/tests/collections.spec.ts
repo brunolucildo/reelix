@@ -8,11 +8,10 @@ test.describe('coleções (R6)', () => {
     await openAs(MOVIE);
     await expect(page.getByRole('heading', { name: 'Órbita Lenta' })).toBeVisible();
 
-    await page.getByRole('checkbox', { name: 'Adicionar aos favoritos' }).click();
-    // On web the toggle exposes its state through the label only (no aria-checked; QA.md debt 19).
-    await expect(page.getByRole('checkbox', { name: 'Remover dos favoritos' })).toBeVisible();
-    await page.getByRole('checkbox', { name: 'Adicionar a Quero assistir' }).click();
-    await expect(page.getByRole('checkbox', { name: 'Remover de Quero assistir' })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Adicionar aos favoritos', checked: false }).click();
+    await expect(page.getByRole('checkbox', { name: 'Remover dos favoritos', checked: true })).toBeVisible();
+    await page.getByRole('checkbox', { name: 'Adicionar a Quero assistir', checked: false }).click();
+    await expect(page.getByRole('checkbox', { name: 'Remover de Quero assistir', checked: true })).toBeVisible();
 
     await page.getByRole('button', { name: 'Adicionar à minha lista' }).click();
     await page.getByLabel('Nome da nova lista').fill('Ficção para domingo');

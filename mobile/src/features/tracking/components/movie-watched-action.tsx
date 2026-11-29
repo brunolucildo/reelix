@@ -20,7 +20,8 @@ export function MovieWatchedAction({ titleId, title }: { titleId: string; title:
       label={isWatched ? 'Assistido' : 'Marcar como assistido'}
       icon={isWatched ? 'check' : 'eye'}
       variant={isWatched ? 'secondary' : 'primary'}
-      accessibilityLabel={isWatched ? `${title} está marcado como assistido. Desmarcar` : `Marcar ${title} como assistido`}
+      // The name starts with the visible label (WCAG 2.5.3, spec 0024 R6) and adds the title.
+      accessibilityLabel={isWatched ? `Assistido: ${title}. Toque para desmarcar` : `Marcar como assistido: ${title}`}
       loading={status.isPending || isBusy}
       disabled={status.isFetching}
       onPress={toggle}

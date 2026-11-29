@@ -13,7 +13,7 @@ export function FavoritePoster({ favorite }: { favorite: FriendProfileData['favo
   const title = useFavoriteTitle(favorite);
   return <View style={styles.favorite}>
     {title.data ? <TitlePosterCard title={title.data}><Text style={styles.caption}>{favorite.contentType === 'movie' ? 'Filme' : 'Série'}</Text></TitlePosterCard> : <View style={styles.placeholder}>
-      {title.isPending ? <View accessible accessibilityLabel="Carregando favorito"><Skeleton width={dimensions.posterWidth} height={dimensions.posterHeight} /></View> : <>
+      {title.isPending ? <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando favorito"><Skeleton width={dimensions.posterWidth} height={dimensions.posterHeight} /></View> : <>
         <Button label="Tentar novamente" variant="quiet" onPress={() => void title.refetch()} />
         <Pressable accessibilityRole="button" accessibilityLabel="Abrir detalhes do favorito" onPress={() => router.push({ pathname: '/title/[provider]/[contentType]/[externalId]', params: { provider: favorite.provider, contentType: favorite.contentType, externalId: favorite.externalId } })} style={styles.openLink}><Text style={styles.body}>Ver título</Text></Pressable>
       </>}

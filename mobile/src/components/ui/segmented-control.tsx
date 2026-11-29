@@ -117,6 +117,7 @@ function Segment<TValue extends string | number>({
       accessibilityRole={kind === 'tabs' ? 'tab' : 'radio'}
       accessibilityLabel={option.accessibilityLabel ?? option.label}
       accessibilityState={kind === 'tabs' ? { selected } : { checked: selected }}
+      aria-checked={kind === 'radio' ? selected : undefined}
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}

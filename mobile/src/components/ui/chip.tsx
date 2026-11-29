@@ -20,6 +20,7 @@ export function Chip({ label, selected, onPress, disabled = false, style, testID
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected, disabled }}
+      aria-checked={selected}
       disabled={disabled}
       onPress={onPress}
       onFocus={() => setFocused(true)}

@@ -67,7 +67,7 @@ export function SeriesSeasonsSection({ title, onLayout }: Props) {
         <SeasonTabs seasons={availableSeasons} selected={seasonNumber} onSelect={select} />
       ) : null}
       {season.isPending && seasonNumber !== null ? (
-        <View accessible accessibilityLabel="Carregando episódios" accessibilityLiveRegion="polite" style={styles.loadingSeason}>
+        <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando episódios" accessibilityLiveRegion="polite" style={styles.loadingSeason}>
           <Skeleton height={dimensions.stillHeight} />
           <Skeleton height={dimensions.stillHeight} />
         </View>

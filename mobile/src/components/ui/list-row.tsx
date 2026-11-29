@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -22,7 +22,9 @@ export function ListRow({ label, detail, onPress, role = 'link', testID }: Props
   return (
     <Pressable
       accessibilityRole={role}
-      accessibilityLabel={detail ? `${label}, ${detail}` : label}
+      // On web the name comes from the visible text, so it always contains it (WCAG 2.5.3, spec 0024
+      // R6); native screen readers get the label and the detail joined with a pause.
+      accessibilityLabel={Platform.OS === 'web' ? undefined : detail ? `${label}, ${detail}` : label}
       onPress={onPress}
       testID={testID}
       style={({ pressed }) => [styles.row, pressed && styles.pressed]}

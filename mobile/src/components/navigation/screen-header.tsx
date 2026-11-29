@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { BackButton } from '@/components/navigation/back-button';
+import { DocumentTitle } from '@/components/navigation/document-title';
 import { Badge } from '@/components/ui/badge';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
@@ -29,6 +30,7 @@ type Props = {
 export function ScreenHeader({ title, subtitle, back, actions }: Props) {
   return (
     <View style={styles.container}>
+      <DocumentTitle title={title} />
       {back ? <BackButton onPress={typeof back === 'function' ? back : undefined} /> : null}
       <View style={styles.row}>
         <View style={styles.titles}>

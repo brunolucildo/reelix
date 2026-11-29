@@ -14,6 +14,7 @@ export function SpoilerToggle({ selected, label, onPress }: Props) {
     <Pressable
       accessibilityRole="checkbox"
       accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={styles.toggle}
     >

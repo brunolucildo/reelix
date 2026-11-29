@@ -1,15 +1,10 @@
-import { expect, test } from '../support/fixtures';
+import { expect, injectSession, test } from '../support/fixtures';
 import { storedSession } from '../support/session';
 
 const TOKEN = '**/auth/v1/token?grant_type=password';
 
 test.describe('entrada pela tela (R11)', () => {
   test('com e-mail e senha aceitos pelo Supabase simulado o app entra na Home', async ({ page, user }) => {
-    // Known defect found by this suite (QA.md, debt 18): on web, once the session exists the
-    // protected stack navigates to `/(tabs)`, which no route matches, so the app shows "Unmatched
-    // Route" instead of the Home (the session is saved; opening /home works). This test expects
-    // the Home and is marked as failing until the app is fixed; then remove `test.fail`.
-    test.fail(true, 'Login no web abre /(tabs) (Unmatched Route) em vez da Home; dívida 18 do QA.md');
     let body: unknown;
     // Registered after the `authCalls` fixture, so it answers first; nothing reaches a real Supabase.
     await page.route(TOKEN, async (route) => {
@@ -24,6 +19,7 @@ test.describe('entrada pela tela (R11)', () => {
 
     await expect(page.getByRole('heading', { name: 'Séries', exact: true })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Início/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/home$/);
     expect(body).toMatchObject({ email: user.email, password: 'senha-de-teste' });
   });
 
@@ -42,5 +38,13 @@ test.describe('entrada pela tela (R11)', () => {
     await expect(page.getByRole('alert').filter({ hasText: 'E-mail ou senha inválidos' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Suas histórias começam aqui.' })).toBeVisible();
     await expect(page.getByRole('tab', { name: /Início/ })).toHaveCount(0);
+  });
+
+  test('com uma sessão já salva, abrir a entrada leva à Home', async ({ page, user }) => {
+    await injectSession(page, user);
+    await page.goto('/');
+
+    await expect(page.getByRole('heading', { name: 'Séries', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/home$/);
   });
 });

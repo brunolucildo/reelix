@@ -29,7 +29,14 @@ type Props = {
 export function SectionState({ loading, error, empty, skeleton = 'carousel', loadingLabel, children }: Props) {
   if (loading) {
     return (
-      <View accessible accessibilityLabel={loadingLabel} accessibilityLiveRegion="polite">
+      <View
+        accessible
+        // A named element needs a role on web (aria-label on a bare div is not allowed; spec 0024, R7).
+        accessibilityRole="progressbar"
+        accessibilityLabel={loadingLabel}
+        accessibilityState={{ busy: true }}
+        accessibilityLiveRegion="polite"
+      >
         <SkeletonFor shape={skeleton} />
       </View>
     );
