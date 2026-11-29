@@ -1,6 +1,6 @@
 import { StyleSheet } from 'react-native';
 
-import { colors, fontFamily, radii, spacing, typography } from '@/theme/tokens';
+import { borderWidths, colors, fontFamily, spacing, typography } from '@/theme/tokens';
 
 /** Text and card styles shared by the sections of the tracking screen. */
 export const trackingStyles = StyleSheet.create({
@@ -22,11 +22,12 @@ export const trackingStyles = StyleSheet.create({
     fontFamily: fontFamily.regular,
     fontSize: typography.body,
   },
+  /** A block of the tracking screen: separated by a hairline, never boxed (design plan §2). */
   card: {
     gap: spacing.small,
-    padding: spacing.medium,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surfaceElevated,
+    paddingVertical: spacing.medium,
+    borderBottomWidth: borderWidths.thin,
+    borderBottomColor: colors.border,
   },
   cardTitle: {
     color: colors.textPrimary,
@@ -34,7 +35,7 @@ export const trackingStyles = StyleSheet.create({
     fontSize: typography.body,
   },
   watchedCount: {
-    color: colors.success,
+    color: colors.textPrimary,
     fontFamily: fontFamily.medium,
     fontSize: typography.body,
   },

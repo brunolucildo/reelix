@@ -7,6 +7,12 @@ export const listsStyles = StyleSheet.create({
   section: {
     gap: spacing.medium,
   },
+  toolbar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: spacing.small,
+  },
   sectionTitle: {
     color: colors.textPrimary,
     fontSize: typography.section,

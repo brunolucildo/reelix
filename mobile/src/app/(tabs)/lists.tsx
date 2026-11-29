@@ -1,9 +1,8 @@
-import { useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useLocalSearchParams, useRouter } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
 
-import { BackButton } from '@/components/navigation/back-button';
-import { SegmentedControl } from '@/components/ui/segmented-control';
+import { ScreenHeader } from '@/components/navigation/screen-header';
+import { Button, Screen, SectionHeader, SegmentedControl, Text } from '@/components/ui';
 import { CatalogSearchSection } from '@/features/lists/components/catalog-search-section';
 import { CollectionSection } from '@/features/lists/components/collection-section';
 import { CustomListsSection } from '@/features/lists/components/custom-lists-section';
@@ -11,80 +10,66 @@ import { ListDialog } from '@/features/lists/components/list-dialog';
 import { useListDialog } from '@/features/lists/hooks/use-list-dialog';
 import { useListMutations } from '@/features/lists/hooks/use-list-mutations';
 import { useListsScreen } from '@/features/lists/hooks/use-lists-screen';
-import { colors, fontFamily, spacing, typography } from '@/theme/tokens';
+import { TrackedSeriesListSection } from '@/features/tracking/components/tracked-series-list-section';
+import { spacing } from '@/theme/tokens';
+import { useState } from 'react';
 
+/**
+ * Minha Lista: what is in progress (Acompanhando, the default), what to watch, favorites and the
+ * caller's lists. Each segment is paginated (≤ 20 per page), so it renders one page of rows.
+ */
 export default function ListsScreen() {
+  const router = useRouter();
   const params = useLocalSearchParams<{ section?: string }>();
   const screen = useListsScreen(params.section);
   const mutations = useListMutations();
   const dialog = useListDialog();
+  const [trackingPage, setTrackingPage] = useState(1);
   const { section, changeSection } = screen;
 
   return (
-    <SafeAreaView style={styles.screen}>
-      <ScrollView contentContainerStyle={styles.container} keyboardShouldPersistTaps="handled">
-        <View style={styles.heading}>
-          <BackButton />
-          <Text accessibilityRole="header" style={styles.title}>Seus títulos e listas</Text>
-          <Text style={styles.subtitle}>Organize o que você gosta e quer assistir.</Text>
+    <Screen gap="large">
+      <ScreenHeader title="Minha Lista" />
+      <SegmentedControl
+        accessibilityLabel="Seções de Minha Lista"
+        scrollable
+        options={[
+          { value: 'tracking', label: 'Acompanhando' },
+          { value: 'watchlist', label: 'Quero assistir' },
+          { value: 'favorites', label: 'Favoritos' },
+          { value: 'lists', label: 'Listas' },
+        ]}
+        value={section}
+        onChange={changeSection}
+      />
+      {mutations.successMessage ? (
+        <Text variant="bodySmall" weight="semiBold" accessibilityLiveRegion="polite">
+          {mutations.successMessage}
+        </Text>
+      ) : null}
+      {section === 'tracking' ? (
+        <View style={styles.section}>
+          <TrackedSeriesListSection page={trackingPage} onPageChange={setTrackingPage} />
+          <Button label="Registrar e ver histórico" variant="secondary" icon="clock" onPress={() => router.push('/tracking')} />
         </View>
-        <SegmentedControl
-          accessibilityLabel="Seções de listas"
-          options={[
-            { value: 'favorites', label: 'Favoritos' },
-            { value: 'watchlist', label: 'Watchlist' },
-            { value: 'lists', label: 'Minhas listas' },
-          ]}
-          value={section}
-          onChange={changeSection}
-        />
-        {mutations.successMessage ? <Text style={styles.successMessage}>{mutations.successMessage}</Text> : null}
-        <CatalogSearchSection
-          mutations={mutations}
-          activeListId={screen.activeListId}
-          showAddToList={section === 'lists'}
-        />
-        {section === 'lists' ? (
-          <CustomListsSection screen={screen} mutations={mutations} dialog={dialog} />
-        ) : (
-          <CollectionSection screen={screen} mutations={mutations} />
-        )}
-        <ListDialog
-          dialog={dialog}
-          mutations={mutations}
-          onListSaved={screen.showList}
-          onListDeleted={screen.resetAfterDelete}
-        />
-      </ScrollView>
-    </SafeAreaView>
+      ) : (
+        <>
+          {section === 'lists' ? (
+            <CustomListsSection screen={screen} mutations={mutations} dialog={dialog} />
+          ) : (
+            <CollectionSection screen={screen} mutations={mutations} />
+          )}
+          <View style={styles.section}>
+            <SectionHeader title={section === 'lists' ? 'Adicionar à lista' : section === 'watchlist' ? 'Adicionar a Quero assistir' : 'Adicionar aos favoritos'} />
+            <CatalogSearchSection mutations={mutations} activeListId={screen.activeListId} showAddToList={section === 'lists'} />
+          </View>
+          <ListDialog dialog={dialog} mutations={mutations} onListSaved={screen.showList} onListDeleted={screen.resetAfterDelete} />
+        </>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.background },
-  container: {
-    flexGrow: 1,
-    gap: spacing.large,
-    padding: spacing.medium,
-    paddingBottom: spacing.extraLarge,
-    backgroundColor: colors.background,
-  },
-  heading: {
-    gap: spacing.small,
-  },
-  title: {
-    color: colors.textPrimary,
-    fontSize: typography.title,
-    fontFamily: fontFamily.bold,
-  },
-  subtitle: {
-    color: colors.textSecondary,
-    fontSize: typography.body,
-    fontFamily: fontFamily.regular,
-  },
-  successMessage: {
-    color: colors.success,
-    fontSize: typography.bodySmall,
-    fontFamily: fontFamily.semiBold,
-  },
+  section: { gap: spacing.medium },
 });

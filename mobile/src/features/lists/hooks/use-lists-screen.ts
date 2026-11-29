@@ -8,7 +8,8 @@ import {
 } from '@/features/lists/hooks/use-lists-queries';
 import { useListTitleDetails } from '@/features/lists/hooks/use-list-title-details';
 
-export type ListsSection = 'favorites' | 'watchlist' | 'lists';
+/** The segments of the Minha Lista tab; `tracking` (Acompanhando) is the default. */
+export type ListsSection = 'tracking' | 'favorites' | 'watchlist' | 'lists';
 
 /**
  * Navigation state of the lists screen (tab, pages, selected list) and the queries that feed it.
@@ -16,7 +17,9 @@ export type ListsSection = 'favorites' | 'watchlist' | 'lists';
  */
 export function useListsScreen(initialSection: string | undefined) {
   const [section, setSection] = useState<ListsSection>(() =>
-    initialSection === 'lists' || initialSection === 'watchlist' ? initialSection : 'favorites');
+    initialSection === 'lists' || initialSection === 'watchlist' || initialSection === 'favorites'
+      ? initialSection
+      : 'tracking');
   const [page, setPage] = useState(1);
   const [listPage, setListPage] = useState(1);
   const [oldestFirst, setOldestFirst] = useState(false);

@@ -1,14 +1,13 @@
-import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { IconAction } from '@/components/ui/icon-action';
+import { Poster } from '@/components/ui/poster';
 import type { CatalogSeason } from '@/features/catalog/api/catalog-api';
 import { formatCatalogDate } from '@/lib/format';
 import CheckIcon from '@/assets/brand/navigation-icons/check.svg';
 import EyeIcon from '@/assets/brand/navigation-icons/eye.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
-import SeriesIcon from '@/assets/brand/navigation-icons/series.svg';
-import { borderWidths, colors, dimensions, fontFamily, radii, spacing, typography, zIndices } from '@/theme/tokens';
+import { borderWidths, colors, dimensions, fontFamily, spacing, typography, zIndices } from '@/theme/tokens';
 
 type Props = {
   episode: CatalogSeason['episodes'][number];
@@ -41,7 +40,7 @@ export function EpisodeTrackingCard({
 }: Props) {
   return (
     <View style={styles.card}>
-      {episode.stillUrl ? <Image accessibilityLabel={`Cena de ${episode.title}`} source={{ uri: episode.stillUrl }} contentFit="cover" style={styles.image} /> : <View style={[styles.image, styles.imageFallback]}><SeriesIcon width={dimensions.avatarSize} height={dimensions.avatarSize} /></View>}
+      <Poster uri={episode.stillUrl} title={episode.title} size="still" decorative />
       <View style={styles.copy}>
         <Text numberOfLines={2} style={styles.title}>
           {episode.episodeNumber === null
@@ -50,7 +49,7 @@ export function EpisodeTrackingCard({
         </Text>
         {episode.releaseDate ? (
           <Text style={styles.secondaryText}>
-            Lançamento: {formatCatalogDate(episode.releaseDate)}
+            Exibido em {formatCatalogDate(episode.releaseDate)}
           </Text>
         ) : null}
         {episode.overview ? (
@@ -90,17 +89,12 @@ export function EpisodeTrackingCard({
 
 const styles = StyleSheet.create({
   card: {
-    width: dimensions.posterWidth * 2,
     gap: spacing.small,
-    padding: spacing.medium,
-    borderWidth: borderWidths.thin,
-    borderColor: colors.border,
-    borderRadius: radii.medium,
-    backgroundColor: colors.surface,
+    paddingVertical: spacing.medium,
+    borderBottomWidth: borderWidths.thin,
+    borderBottomColor: colors.border,
   },
-  image: { width: '100%', aspectRatio: 16 / 9, borderRadius: radii.small, backgroundColor: colors.surfaceElevated },
-  imageFallback: { alignItems: 'center', justifyContent: 'center' },
-  actions: { flexDirection: 'row', gap: spacing.small, marginTop: 'auto', zIndex: zIndices.raised },
+  actions: { flexDirection: 'row', gap: spacing.small, zIndex: zIndices.raised },
   copy: { gap: spacing.extraSmall },
   title: {
     color: colors.textPrimary,
