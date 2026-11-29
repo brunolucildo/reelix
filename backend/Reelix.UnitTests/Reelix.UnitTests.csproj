@@ -28,6 +28,7 @@
     <ProjectReference Include="..\Reelix.Api\Reelix.Api.csproj" />
     <ProjectReference Include="..\Reelix.Infrastructure\Reelix.Infrastructure.csproj" />
     <ProjectReference Include="..\Reelix.TestSupport\Reelix.TestSupport.csproj" />
+    <ProjectReference Include="..\Reelix.E2EHost\Reelix.E2EHost.csproj" />
   </ItemGroup>
 
 </Project>

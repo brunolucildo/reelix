@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Reelix.Application.Catalog;
 using Reelix.Infrastructure.Catalog;
 using Reelix.Infrastructure.Persistence.Catalog;
@@ -28,21 +29,23 @@ public static class CatalogInfrastructureModule
             .Validate(
                 options => ConfiguredSecret.IsWellFormed(options.AccessToken),
                 "Catalog:Tmdb:AccessToken must not contain control characters or leading/trailing spaces.")
+            .ValidateBaseUrl(options => options.BaseUrl, TmdbCatalogOptions.DefaultBaseUrl, "Catalog:Tmdb:BaseUrl")
             .ValidateOnStart();
         services.AddOptions<OmdbCatalogOptions>()
             .Bind(configuration.GetSection(OmdbCatalogOptions.SectionName))
             .Validate(
                 options => ConfiguredSecret.IsWellFormed(options.ApiKey),
                 "Catalog:Omdb:ApiKey must not contain control characters or leading/trailing spaces.")
+            .ValidateBaseUrl(options => options.BaseUrl, OmdbCatalogOptions.DefaultBaseUrl, "Catalog:Omdb:BaseUrl")
             .ValidateOnStart();
-        services.AddHttpClient<TmdbCatalogProvider>(client =>
+        services.AddHttpClient<TmdbCatalogProvider>((serviceProvider, client) =>
         {
-            client.BaseAddress = new Uri("https://api.themoviedb.org/");
+            client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptions<TmdbCatalogOptions>>().Value.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(10);
         });
-        services.AddHttpClient<OmdbCatalogProvider>(client =>
+        services.AddHttpClient<OmdbCatalogProvider>((serviceProvider, client) =>
         {
-            client.BaseAddress = new Uri("https://www.omdbapi.com/");
+            client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptions<OmdbCatalogOptions>>().Value.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(10);
         });
         services.AddScoped<ICatalogProvider>(serviceProvider =>

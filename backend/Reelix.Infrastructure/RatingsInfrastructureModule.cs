@@ -30,6 +30,7 @@ public static class RatingsInfrastructureModule
             .Validate(
                 options => options.TimeoutSeconds is >= 1 and <= 30,
                 "OpenAI:SpoilerAnalysis:TimeoutSeconds must be between 1 and 30.")
+            .ValidateBaseUrl(options => options.BaseUrl, OpenAiSpoilerOptions.DefaultBaseUrl, "OpenAI:SpoilerAnalysis:BaseUrl")
             .ValidateOnStart();
         services.AddSingleton<ICommentModerationConfiguration, OpenAiCommentModerationConfiguration>();
         services.AddHttpClient<ICommentSpoilerClassifier, OpenAiCommentSpoilerClassifier>(
@@ -38,7 +39,7 @@ public static class RatingsInfrastructureModule
                 var options = serviceProvider
                     .GetRequiredService<IOptions<OpenAiSpoilerOptions>>()
                     .Value;
-                client.BaseAddress = new Uri("https://api.openai.com/v1/");
+                client.BaseAddress = new Uri(options.BaseUrl);
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
         return services;

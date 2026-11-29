@@ -16,7 +16,12 @@ public sealed class TmdbCatalogOptions
 {
     public const string SectionName = "Catalog:Tmdb";
 
+    public const string DefaultBaseUrl = "https://api.themoviedb.org/";
+
     public string? AccessToken { get; set; }
+
+    /// <summary>The TMDB API address; only Development and Testing may change it.</summary>
+    public string BaseUrl { get; set; } = DefaultBaseUrl;
 }
 
 public sealed class TmdbCatalogProvider(

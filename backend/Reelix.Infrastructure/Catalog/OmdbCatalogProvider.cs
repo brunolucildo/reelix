@@ -12,7 +12,12 @@ public sealed class OmdbCatalogOptions
 {
     public const string SectionName = "Catalog:Omdb";
 
+    public const string DefaultBaseUrl = "https://www.omdbapi.com/";
+
     public string? ApiKey { get; set; }
+
+    /// <summary>The OMDb API address; only Development and Testing may change it.</summary>
+    public string BaseUrl { get; set; } = DefaultBaseUrl;
 }
 
 public sealed class OmdbCatalogProvider(
