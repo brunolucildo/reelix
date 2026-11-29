@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using Reelix.Api.Authentication;
+using Reelix.Api.Errors;
 using Reelix.Application.Catalog;
 using Reelix.Application.Users;
 
@@ -63,7 +64,7 @@ public static class OnboardingEndpoints
         catch (CatalogProviderException exception)
         {
             return Results.Problem(
-                statusCode: exception.StatusCode,
+                statusCode: ExternalDependencyStatus.For(exception),
                 title: exception.Message,
                 type: $"https://reelix.local/problems/{exception.Code}");
         }

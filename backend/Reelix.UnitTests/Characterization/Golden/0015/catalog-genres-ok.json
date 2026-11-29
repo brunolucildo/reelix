@@ -1,0 +1,17 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "id": 18,
+      "name": "Drama"
+    },
+    {
+      "id": 10765,
+      "name": "Sci-Fi"
+    }
+  ],
+  "providerCalls": [
+    "api.themoviedb.org/3/genre/tv/list?language=it-IT"
+  ]
+}

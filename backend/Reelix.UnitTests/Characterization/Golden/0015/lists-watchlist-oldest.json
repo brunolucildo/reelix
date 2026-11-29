@@ -1,0 +1,27 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "items": [
+      {
+        "titleId": "{series}",
+        "contentType": "series",
+        "provider": "tmdb",
+        "externalId": "940002",
+        "addedAt": "2030-06-15T10:21:30+00:00",
+        "position": null
+      },
+      {
+        "titleId": "{movie}",
+        "contentType": "movie",
+        "provider": "tmdb",
+        "externalId": "940001",
+        "addedAt": "2030-06-15T10:22:30+00:00",
+        "position": null
+      }
+    ],
+    "page": 1,
+    "pageSize": 20,
+    "totalCount": 2
+  }
+}

@@ -9,11 +9,12 @@ public static class TrackingInfrastructureModule
     public static IServiceCollection AddTrackingInfrastructure(this IServiceCollection services)
     {
         services.AddScoped<TrackingRepository>();
-        services.AddScoped<ITrackingRepository>(provider =>
+        services.AddScoped<ITrackingRecordReader>(provider =>
+            provider.GetRequiredService<TrackingRepository>());
+        services.AddScoped<ITrackingRecordWriter>(provider =>
             provider.GetRequiredService<TrackingRepository>());
         services.AddScoped<IEpisodeTrackingLookup>(provider =>
             provider.GetRequiredService<TrackingRepository>());
-        services.AddScoped<ITrackingCatalog, TrackingCatalog>();
         return services;
     }
 }

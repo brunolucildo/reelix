@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Solicitação de acompanhamento inválida.",
+    "status": 400,
+    "detail": "O número da temporada não pode ser negativo."
+  }
+}

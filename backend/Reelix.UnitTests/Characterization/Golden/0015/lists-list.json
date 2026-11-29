@@ -1,0 +1,37 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "list": {
+      "id": "{list}",
+      "name": "Clássicos 2",
+      "description": null,
+      "createdAt": "2030-06-15T10:20:30+00:00",
+      "updatedAt": "2030-06-15T10:25:30+00:00",
+      "totalCount": 2
+    },
+    "titles": {
+      "items": [
+        {
+          "titleId": "{movie}",
+          "contentType": "movie",
+          "provider": "tmdb",
+          "externalId": "940101",
+          "addedAt": "2030-06-15T10:20:30+00:00",
+          "position": 0
+        },
+        {
+          "titleId": "{series}",
+          "contentType": "series",
+          "provider": "tmdb",
+          "externalId": "940102",
+          "addedAt": "2030-06-15T10:20:30+00:00",
+          "position": 1
+        }
+      ],
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 2
+    }
+  }
+}

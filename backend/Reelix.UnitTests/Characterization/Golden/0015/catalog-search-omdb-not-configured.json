@@ -1,0 +1,11 @@
+{
+  "status": 503,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_not_configured",
+    "title": "O catálogo não está configurado no servidor.",
+    "status": 503,
+    "code": "catalog_provider_not_configured"
+  },
+  "providerCalls": []
+}

@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_invalid_external_id",
+    "title": "Identificadores TMDB devem ser números inteiros positivos.",
+    "status": 400,
+    "code": "catalog_invalid_external_id"
+  },
+  "providerCalls": []
+}

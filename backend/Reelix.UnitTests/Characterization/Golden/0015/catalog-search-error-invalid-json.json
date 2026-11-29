@@ -1,0 +1,13 @@
+{
+  "status": 502,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_invalid_response",
+    "title": "O catálogo retornou uma resposta inválida.",
+    "status": 502,
+    "code": "catalog_provider_invalid_response"
+  },
+  "providerCalls": [
+    "api.themoviedb.org/3/search/movie?query=matrix&include_adult=false&page=1&language=pt-BR"
+  ]
+}

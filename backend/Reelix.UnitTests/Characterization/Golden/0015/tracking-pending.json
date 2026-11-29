@@ -1,0 +1,12 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "episodeId": "{old}",
+      "episodeNumber": 3,
+      "title": "Antigo",
+      "releaseDate": "2030-01-01"
+    }
+  ]
+}

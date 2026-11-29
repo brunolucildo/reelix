@@ -5,8 +5,7 @@ using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Reelix.Application.Catalog;
-using Reelix.Application.Tracking;
-using Reelix.Domain.Tracking;
+using Reelix.Application.Errors;
 
 namespace Reelix.UnitTests.Api;
 
@@ -250,12 +249,12 @@ public sealed class ErrorContractApiFactory : AuthenticationApiFactory
     {
         services.RemoveAll<ICatalogProvider>();
         services.RemoveAll<ICatalogGenreProvider>();
-        services.RemoveAll<ITrackingRepository>();
-        services.RemoveAll<ITrackingCatalog>();
+        services.RemoveAll<ICatalogTitleExistence>();
+        services.RemoveAll<ICatalogSeriesSeasons>();
         services.AddSingleton<ICatalogProvider, FailingCatalogProvider>();
         services.AddSingleton<ICatalogGenreProvider, FailingGenreProvider>();
-        services.AddSingleton<ITrackingRepository, ReferenceOnlyTrackingRepository>();
-        services.AddSingleton<ITrackingCatalog, FailingTrackingCatalog>();
+        services.AddSingleton<ICatalogTitleExistence, EveryTitleExists>();
+        services.AddSingleton<ICatalogSeriesSeasons, FailingTrackingCatalog>();
     }
 
     private sealed class FailingCatalogProvider : ICatalogProvider
@@ -273,7 +272,7 @@ public sealed class ErrorContractApiFactory : AuthenticationApiFactory
                 "rate-limited" => throw new CatalogProviderException(
                     "catalog_rate_limited",
                     "O provedor limitou as consultas.",
-                    429,
+                    ExternalDependencyFailure.RateLimited,
                     TimeSpan.FromSeconds(2.2)),
                 "boom" => throw new InvalidOperationException("internal secret detail"),
                 _ => Task.FromResult(new ProviderCatalogPage([], page, 1, 0)),
@@ -311,74 +310,36 @@ public sealed class ErrorContractApiFactory : AuthenticationApiFactory
             throw new CatalogProviderException(
                 "catalog_unavailable",
                 "O catálogo está indisponível.",
-                503,
+                ExternalDependencyFailure.Unavailable,
                 TimeSpan.FromSeconds(5));
     }
 
-    private sealed class FailingTrackingCatalog : ITrackingCatalog
+    private sealed class FailingTrackingCatalog : ICatalogSeriesSeasons
     {
         public Task<IReadOnlyList<CatalogSeasonSummary>?> GetSeasonsAsync(
             Guid seriesId,
             CatalogProvider provider,
             CancellationToken cancellationToken) =>
-            throw new CatalogProviderException("catalog_unavailable", "Falha do provedor.", 503);
+            throw new CatalogProviderException("catalog_unavailable", "Falha do provedor.", ExternalDependencyFailure.Unavailable);
 
         public Task<CatalogSeason?> GetSeasonAsync(
             Guid seriesId,
             int seasonNumber,
             CatalogProvider provider,
             CancellationToken cancellationToken) =>
-            throw new CatalogProviderException("catalog_unavailable", "Falha do provedor.", 503);
+            throw new CatalogProviderException("catalog_unavailable", "Falha do provedor.", ExternalDependencyFailure.Unavailable);
     }
 
-    private sealed class ReferenceOnlyTrackingRepository : ITrackingRepository
+    private sealed class EveryTitleExists : ICatalogTitleExistence
     {
-        public Task<bool> CatalogReferenceExistsAsync(
+        public Task<bool> ExistsAsync(
             Guid id,
             CatalogReferenceType type,
             CancellationToken cancellationToken) => Task.FromResult(true);
 
-        public Task<string?> GetSeriesExternalIdAsync(
-            Guid seriesId,
-            CatalogProvider provider,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<TrackingRecord?> GetAsync(
-            Guid accountId,
-            Guid targetId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<TrackingRecord> AddOrUpdateAsync(
-            TrackingRecord record,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task RemoveAsync(
-            TrackingRecord record,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<TrackingPage<TrackingHistoryEntry>> GetHistoryAsync(
-            Guid accountId,
-            TrackingItemType? type,
-            int page,
-            int pageSize,
-            TrackingHistoryOrder order,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<TrackingPage<TrackedSeries>> GetSeriesAsync(
-            Guid accountId,
-            int page,
-            int pageSize,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<int> GetWatchedEpisodeCountAsync(
-            Guid accountId,
-            Guid seriesId,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
-
-        public Task<HashSet<Guid>> GetWatchedEpisodeIdsAsync(
-            Guid accountId,
-            Guid seriesId,
-            IReadOnlyCollection<Guid> episodeIds,
-            CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<bool> AllExistAsync(
+            IReadOnlyCollection<Guid> ids,
+            CatalogReferenceType type,
+            CancellationToken cancellationToken) => Task.FromResult(true);
     }
 }

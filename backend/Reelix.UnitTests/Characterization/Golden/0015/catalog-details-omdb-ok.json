@@ -1,0 +1,25 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": {
+    "id": "972f0e2f-ae08-4514-9c46-9e45ea4be8b6",
+    "provider": "omdb",
+    "externalId": "tt0133093",
+    "contentType": "movie",
+    "title": "The Matrix",
+    "originalTitle": null,
+    "overview": "Neo.",
+    "genres": [
+      "Action",
+      "Sci-Fi"
+    ],
+    "releaseDate": "1999-03-31",
+    "originalLanguage": null,
+    "runtimeMinutes": 136,
+    "posterUrl": null,
+    "backdropUrl": null
+  },
+  "providerCalls": [
+    "www.omdbapi.com/?i=tt0133093&plot=full&apikey=test-omdb-key"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "status": 200,
+  "contentType": "application/json",
+  "body": [
+    {
+      "titleId": "{movie}",
+      "isFavorite": true,
+      "isInWatchlist": true
+    },
+    {
+      "titleId": "{series}",
+      "isFavorite": true,
+      "isInWatchlist": true
+    },
+    {
+      "titleId": "{episode}",
+      "isFavorite": false,
+      "isInWatchlist": false
+    }
+  ]
+}

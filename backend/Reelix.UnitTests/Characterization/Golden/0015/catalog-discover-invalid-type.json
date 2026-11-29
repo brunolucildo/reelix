@@ -1,0 +1,11 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+    "title": "Parâmetro de descoberta inválido.",
+    "status": 400,
+    "detail": "Use o provedor 'tmdb', um tipo válido e a seção 'popular' ou 'upcoming'."
+  },
+  "providerCalls": []
+}

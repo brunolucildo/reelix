@@ -57,6 +57,9 @@ public sealed class PostgresCharacterizationFixture : IAsyncLifetime
 
     public FakeExpoHandler Expo { get; } = new();
 
+    /// <summary>The TMDB and OMDb APIs seen by the catalog adapters (spec 0015).</summary>
+    public FakeCatalogHttp Catalog { get; } = new();
+
     /// <summary>Every SQL command the hosts send, so a test can prove a read wrote nothing.</summary>
     public CommandLog Commands { get; } = new();
 
@@ -280,6 +283,7 @@ public sealed class CharacterizationApiFactory : WebApplicationFactory<Program>
                 ["ExpoPush:ProjectId"] = PostgresCharacterizationFixture.ExpoProjectId.ToString(),
                 ["ExpoPush:AccessToken"] = "test-access-token",
                 ["ExpoPush:MaxAttempts"] = "5",
+                ["Catalog:Tmdb:AccessToken"] = "test-tmdb-token",
             }));
         builder.ConfigureTestServices(services =>
         {
@@ -294,7 +298,9 @@ public sealed class CharacterizationApiFactory : WebApplicationFactory<Program>
                 .AddInterceptors(_fixture.Commands));
             services.ConfigureAll<HttpClientFactoryOptions>(options =>
                 options.HttpMessageHandlerBuilderActions.Add(
-                    handler => handler.PrimaryHandler = _fixture.Expo));
+                    handler => handler.PrimaryHandler = handler.Name?.Contains("CatalogProvider", StringComparison.Ordinal) == true
+                        ? _fixture.Catalog
+                        : _fixture.Expo));
             services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,
                 options =>

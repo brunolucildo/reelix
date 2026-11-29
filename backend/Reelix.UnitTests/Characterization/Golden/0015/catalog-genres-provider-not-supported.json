@@ -1,0 +1,10 @@
+{
+  "status": 400,
+  "contentType": "application/problem+json",
+  "body": {
+    "type": "https://reelix.local/problems/catalog_provider_not_supported",
+    "title": "O provedor de catálogo Omdb não oferece lista de gêneros.",
+    "status": 400
+  },
+  "providerCalls": []
+}
