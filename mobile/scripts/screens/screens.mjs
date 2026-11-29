@@ -25,5 +25,6 @@ export const SCREENS = [
   { id: 'notificacoes', path: '/notifications', auth: true, states: ['loading', 'empty', 'error'] },
   { id: 'conquistas', path: '/gamification', auth: true, states: ['loading', 'empty', 'error'] },
   { id: 'perfil', path: '/profile', auth: true, states: ['loading', 'error'], reason: 'O perfil próprio nunca é vazio: sem linha, mostra os valores de um perfil novo.' },
-  { id: 'configuracoes', path: '/settings', auth: true, states: ['loading', 'error'], reason: 'Preferências sempre têm valor (padrões do servidor).' },
+  { id: 'editar-perfil', path: '/edit-profile', auth: true, states: ['loading', 'error'], reason: 'O formulário nunca é vazio: sem linha, mostra os valores de um perfil novo.' },
+  { id: 'configuracoes', path: '/settings', auth: true, states: [], reason: 'Lista fixa de atalhos, sem dados remotos.' },
 ];
