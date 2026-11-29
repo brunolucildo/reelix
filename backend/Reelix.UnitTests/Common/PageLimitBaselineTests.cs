@@ -163,8 +163,7 @@ public sealed class PageLimitBaselineTests
 
     private static ListsFlows ListsService() => new(new ReachedAccounts(), null!, null!);
 
-    private static RatingsCommentsService RatingsService() =>
-        new(new ReachedAccounts(), null!, null!, null!, FixedTimeProvider.AtDefault());
+    private static RatingsFlows RatingsService() => new(new ReachedAccounts());
 
     private static TrackingFlows TrackingService() =>
         new(new ReachedAccounts(), null!, null!, FixedTimeProvider.AtDefault());

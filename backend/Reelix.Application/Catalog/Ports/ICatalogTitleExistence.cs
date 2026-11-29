@@ -3,8 +3,7 @@ namespace Reelix.Application.Catalog;
 /// <summary>
 /// Port exposed by the Catalog to the other modules: "does this title exist in the catalog?".
 /// The type is compared as the lower-case <c>content_type</c> of the reference (<c>movie</c>,
-/// <c>series</c>, <c>season</c>, <c>episode</c>). Tracking and Lists use it; Ratings and Users
-/// adopt it in spec 0016.
+/// <c>series</c>, <c>season</c>, <c>episode</c>). Tracking, Lists, Ratings and Users use it.
 /// </summary>
 public interface ICatalogTitleExistence
 {
@@ -18,5 +17,11 @@ public interface ICatalogTitleExistence
     Task<bool> AllExistAsync(
         IReadOnlyCollection<Guid> ids,
         CatalogReferenceType type,
+        CancellationToken cancellationToken);
+
+    /// <summary>True when the catalog links the episode to the series.</summary>
+    Task<bool> EpisodeBelongsToSeriesAsync(
+        Guid episodeId,
+        Guid seriesId,
         CancellationToken cancellationToken);
 }

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Reelix.Application.Errors;
 using Reelix.Application.Ratings;
 using Reelix.Domain.Catalog;
 using Reelix.Domain.Ratings;
@@ -33,10 +34,10 @@ public sealed class CommentModerationCharacterizationTests(PostgresCharacterizat
         var account = await Fixture.CreateAccountAsync();
         var comments = await SeedPendingCommentsAsync(account.AccountId, 7);
         classifier.Order.AddRange(comments);
-        classifier.Script(comments[0], () => throw new HttpRequestException("down"));
+        classifier.Script(comments[0], () => throw Failure(ExternalDependencyFailure.Unavailable, new HttpRequestException("down")));
         classifier.Script(comments[1], () => new SpoilerClassification(true, 0.9m, "Revela o final."));
-        classifier.Script(comments[2], () => throw new JsonException("bad"));
-        classifier.Script(comments[3], () => throw new TimeoutException("slow"));
+        classifier.Script(comments[2], () => throw Failure(ExternalDependencyFailure.BadResponse, new JsonException("bad")));
+        classifier.Script(comments[3], () => throw Failure(ExternalDependencyFailure.Timeout, new TimeoutException("slow")));
         var start = Clock.GetUtcNow();
 
         await RunBatchAsync(factory.Services);
@@ -72,12 +73,19 @@ public sealed class CommentModerationCharacterizationTests(PostgresCharacterizat
         Assert.Empty(classifier.Seen);
     }
 
+    /// <summary>
+    /// A provider failure as the classifier adapter reports it (spec 0016, R8): before the
+    /// refactoring the adapter let the raw HTTP, JSON and timeout exceptions escape.
+    /// </summary>
+    private static CommentClassificationFailedException Failure(ExternalDependencyFailure kind, Exception cause) =>
+        new(kind, cause);
+
     /// <summary>Runs one moderation batch the way the worker does: one scope, one call.</summary>
     private static async Task RunBatchAsync(IServiceProvider services)
     {
         await using var scope = services.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<CommentModerationProcessor>()
-            .ProcessBatchAsync(CancellationToken.None);
+        await scope.ServiceProvider.GetRequiredService<ProcessCommentModerationUseCase>()
+            .ExecuteAsync(new ProcessCommentModerationCommand(), CancellationToken.None);
     }
 
     private async Task<List<Guid>> SeedPendingCommentsAsync(Guid accountId, int count)

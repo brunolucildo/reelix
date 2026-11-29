@@ -38,6 +38,34 @@ const owners = {
   GamificationPreferences: ['Gamification'],
 };
 
+// Entity type of each DbSet, so `dbContext.Set<Entity>()` counts like the property.
+const entities = {
+  UserAccounts: 'UserAccount',
+  UserProfiles: 'UserProfile',
+  UserPreferences: 'UserPreferences',
+  UserGenrePreferences: 'UserGenrePreference',
+  UserFavoriteTitles: 'UserFavoriteTitle',
+  TrackingRecords: 'TrackingRecord',
+  UserWatchlistTitles: 'UserWatchlistTitle',
+  UserCustomLists: 'UserCustomList',
+  UserCustomListTitles: 'UserCustomListTitle',
+  ExternalCatalogReferences: 'ExternalCatalogReference',
+  CatalogReferenceGenres: 'CatalogReferenceGenre',
+  CatalogEpisodeSeries: 'CatalogEpisodeSeries',
+  UserRatings: 'UserRating',
+  UserComments: 'UserComment',
+  FriendRelationships: 'FriendRelationship',
+  SocialEvents: 'SocialEvent',
+  NotificationPreferences: 'NotificationPreferences',
+  NotificationDevices: 'NotificationDevice',
+  UserNotifications: 'UserNotification',
+  NotificationDeliveries: 'NotificationDelivery',
+  ProcessedNotificationEvents: 'ProcessedNotificationEvent',
+  AchievementDefinitions: 'AchievementDefinition',
+  UserAchievements: 'UserAchievement',
+  GamificationPreferences: 'GamificationPreferences',
+};
+
 // Documented exceptions: "Module->DbSet" (E1: the social_events outbox read by Notifications, ADR 0007).
 const exceptions = new Set(['Notifications->SocialEvents']);
 
@@ -63,7 +91,7 @@ for (const file of walk(persistence)) {
     if (setOwners.includes(module)) {
       continue;
     }
-    const matches = text.match(new RegExp(`\\.${set}\\b`, 'g'));
+    const matches = text.match(new RegExp(`\\.${set}\\b|\\bSet<${entities[set]}>\\(`, 'g'));
     if (!matches) {
       continue;
     }

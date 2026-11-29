@@ -341,5 +341,10 @@ public sealed class ErrorContractApiFactory : AuthenticationApiFactory
             IReadOnlyCollection<Guid> ids,
             CatalogReferenceType type,
             CancellationToken cancellationToken) => Task.FromResult(true);
+
+        public Task<bool> EpisodeBelongsToSeriesAsync(
+            Guid episodeId,
+            Guid seriesId,
+            CancellationToken cancellationToken) => Task.FromResult(true);
     }
 }

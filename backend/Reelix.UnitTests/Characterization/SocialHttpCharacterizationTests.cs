@@ -89,6 +89,7 @@ public sealed class SocialHttpCharacterizationTests(PostgresCharacterizationFixt
         NameFrom(evaBruno, "relationshipId", "eva-bruno");
         Golden("social-decline", await PutAsync(bruno.Subject, $"/api/v1/social/friend-requests/{Names.First(item => item.Value == "eva-bruno").Key}/decline", new { }));
         Golden("social-decline-again", await PutAsync(bruno.Subject, $"/api/v1/social/friend-requests/{Names.First(item => item.Value == "eva-bruno").Key}/decline", new { }));
+        Clock.Advance(TimeSpan.FromMinutes(1));
         Golden("social-request-after-decline", await PostAsync(eva.Subject, "/api/v1/social/friend-requests", new { accountId = bruno.AccountId }));
 
         var fabioBruno = await PostAsync(fabio.Subject, "/api/v1/social/friend-requests", new { accountId = bruno.AccountId });
@@ -99,6 +100,7 @@ public sealed class SocialHttpCharacterizationTests(PostgresCharacterizationFixt
         Golden("social-cancel-again", await DeleteAsync(fabio.Subject, $"/api/v1/social/friend-requests/{fabioBrunoId}"));
         Golden("social-cancel-unknown", await DeleteAsync(fabio.Subject, $"/api/v1/social/friend-requests/{Guid.NewGuid()}"));
 
+        Clock.Advance(TimeSpan.FromMinutes(1));
         var gilBruno = await PostAsync(gil.Subject, "/api/v1/social/friend-requests", new { accountId = bruno.AccountId });
         NameFrom(gilBruno, "relationshipId", "gil-bruno");
 

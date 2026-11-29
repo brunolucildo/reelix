@@ -220,6 +220,11 @@ public sealed class UserListsServiceTests
             CancellationToken cancellationToken) =>
             Task.FromResult(CatalogTitleExists);
 
+        public Task<bool> EpisodeBelongsToSeriesAsync(
+            Guid episodeId,
+            Guid seriesId,
+            CancellationToken cancellationToken) => Task.FromResult(true);
+
         public Task<bool> AllExistAsync(
             IReadOnlyCollection<Guid> ids,
             CatalogReferenceType type,

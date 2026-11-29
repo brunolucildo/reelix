@@ -336,6 +336,11 @@ public sealed class TrackingServiceTests
             CancellationToken cancellationToken) =>
             Task.FromResult(ids.All(id => _catalogReferences.TryGetValue(id, out var actualType) && actualType == type));
 
+        public Task<bool> EpisodeBelongsToSeriesAsync(
+            Guid episodeId,
+            Guid seriesId,
+            CancellationToken cancellationToken) => Task.FromResult(true);
+
         public Task<TrackingRecord?> GetAsync(
             Guid accountId,
             Guid targetId,

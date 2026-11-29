@@ -18,7 +18,6 @@ public static class NotificationsInfrastructureModule
         services.AddScoped<INotificationDeviceLookup, NotificationDeviceLookup>();
         services.AddScoped<INotificationDeliveries, NotificationDeliveryStore>();
         services.AddScoped<IUserNotifications, UserNotificationStore>();
-        services.AddScoped<IFriendships, FriendshipLookup>();
         services.AddScoped<INotificationsUnitOfWork, NotificationsUnitOfWork>();
         services.AddScoped<ISocialEventOutbox, SocialEventOutbox>();
         services.AddScoped<IPushDeliveryQueue, PushDeliveryQueue>();

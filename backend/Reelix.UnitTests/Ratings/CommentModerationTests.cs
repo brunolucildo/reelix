@@ -3,7 +3,7 @@ using System.Text;
 using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
-using Reelix.Application.Catalog;
+using Reelix.Application.Errors;
 using Reelix.Application.Ratings;
 using Reelix.Domain.Ratings;
 using Reelix.Infrastructure.Ratings;
@@ -37,8 +37,11 @@ public sealed class CommentModerationTests
         using var client = CreateClient(_ => Task.FromResult(JsonResponse(content)));
         var classifier = CreateClassifier(client);
 
-        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() =>
+        var exception = await Assert.ThrowsAsync<CommentClassificationFailedException>(() =>
             classifier.ClassifyAsync("A plot comment", CancellationToken.None));
+
+        Assert.Equal(ExternalDependencyFailure.BadResponse, exception.Kind);
+        Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
     }
 
     [Fact]
@@ -50,8 +53,11 @@ public sealed class CommentModerationTests
         }));
         var classifier = CreateClassifier(client);
 
-        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() =>
+        var exception = await Assert.ThrowsAsync<CommentClassificationFailedException>(() =>
             classifier.ClassifyAsync("A plot comment", CancellationToken.None));
+
+        Assert.Equal(ExternalDependencyFailure.BadResponse, exception.Kind);
+        Assert.IsAssignableFrom<System.Text.Json.JsonException>(exception.InnerException);
     }
 
     [Fact]
@@ -60,21 +66,25 @@ public sealed class CommentModerationTests
         using var client = CreateClient(_ => Task.FromResult(new HttpResponseMessage(HttpStatusCode.TooManyRequests)));
         var classifier = CreateClassifier(client);
 
-        var exception = await Assert.ThrowsAsync<HttpRequestException>(() =>
+        var exception = await Assert.ThrowsAsync<CommentClassificationFailedException>(() =>
             classifier.ClassifyAsync("A plot comment", CancellationToken.None));
 
-        Assert.Equal(HttpStatusCode.TooManyRequests, exception.StatusCode);
+        Assert.Equal(ExternalDependencyFailure.Unavailable, exception.Kind);
+        Assert.Equal(HttpStatusCode.TooManyRequests, Assert.IsType<HttpRequestException>(exception.InnerException).StatusCode);
     }
 
     [Fact]
-    public async Task Classifier_TranslatesHttpTimeoutToTimeoutException()
+    public async Task Classifier_TranslatesHttpTimeoutToATimeoutFailure()
     {
         using var client = CreateClient(_ =>
             Task.FromException<HttpResponseMessage>(new TaskCanceledException("Request timed out.")));
         var classifier = CreateClassifier(client);
 
-        await Assert.ThrowsAsync<TimeoutException>(() =>
+        var exception = await Assert.ThrowsAsync<CommentClassificationFailedException>(() =>
             classifier.ClassifyAsync("A plot comment", CancellationToken.None));
+
+        Assert.Equal(ExternalDependencyFailure.Timeout, exception.Kind);
+        Assert.IsType<TimeoutException>(exception.InnerException);
     }
 
     [Fact]
@@ -115,16 +125,18 @@ public sealed class CommentModerationTests
     {
         var failedWork = CreateWorkItem();
         var successfulWork = CreateWorkItem();
-        var repository = new FakeRatingsCommentsRepository([failedWork, successfulWork]);
+        var repository = new FakeModerationQueue([failedWork, successfulWork]);
         var classifier = new QueueClassifier(
-            new HttpRequestException("Temporary provider failure."),
+            new CommentClassificationFailedException(
+                ExternalDependencyFailure.Unavailable,
+                new HttpRequestException("Temporary provider failure.")),
             new SpoilerClassification(true, 0.9m, "Plot detail"));
-        var processor = new CommentModerationProcessor(
+        var processor = new ProcessCommentModerationUseCase(
             repository,
             classifier,
-            NullLogger<CommentModerationProcessor>.Instance, FixedTimeProvider.AtDefault());
+            NullLogger<ProcessCommentModerationUseCase>.Instance, FixedTimeProvider.AtDefault());
 
-        await processor.ProcessBatchAsync(CancellationToken.None);
+        await processor.ExecuteAsync(new ProcessCommentModerationCommand(), CancellationToken.None);
 
         Assert.Equal([failedWork], repository.FailedItems);
         Assert.Equal([successfulWork], repository.CompletedItems);
@@ -189,97 +201,33 @@ public sealed class CommentModerationTests
         }
     }
 
-    private sealed class FakeRatingsCommentsRepository(
-        IReadOnlyList<ModerationWorkItem> workItems) : IRatingsCommentsRepository
+    private sealed class FakeModerationQueue(
+        IReadOnlyList<ModerationWorkItem> workItems) : ICommentModerationQueue
     {
-        public Task<OwnRatingsPage> GetOwnRatingsAsync(Guid accountId, int page, int pageSize, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
         public List<ModerationWorkItem> FailedItems { get; } = [];
+
         public List<ModerationWorkItem> CompletedItems { get; } = [];
+
         public int MaxAttempts { get; private set; }
 
-        public Task<bool> CatalogTargetExistsAsync(
-            Guid targetId,
-            CatalogReferenceType expectedType,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<bool> EpisodeBelongsToSeriesAsync(
-            Guid episodeId,
-            Guid seriesId,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<RatingSummary> GetRatingSummaryAsync(
-            Guid viewerAccountId,
-            Guid targetId,
-            ReviewTargetType targetType,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task UpsertRatingAsync(UserRating rating, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task DeleteRatingAsync(
-            Guid accountId,
-            Guid targetId,
-            ReviewTargetType targetType,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task AddCommentAsync(UserComment comment, CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<CommentItem?> UpdateCommentAsync(
-            Guid accountId,
-            Guid commentId,
-            string content,
-            bool containsSpoiler,
-            ReviewAudience audience,
-            bool requestAutomatedAnalysis,
-            bool automatedAnalysisEnabled,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<bool> DeleteCommentAsync(
-            Guid accountId,
-            Guid commentId,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<PagedComments> GetCommentsAsync(
-            Guid viewerAccountId,
-            Guid targetId,
-            ReviewTargetType targetType,
-            int page,
-            int pageSize,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<RevealedComment?> RevealCommentAsync(
-            Guid viewerAccountId,
-            Guid commentId,
-            CancellationToken cancellationToken) =>
-            throw new NotSupportedException();
-
-        public Task<IReadOnlyList<ModerationWorkItem>> ClaimModerationWorkAsync(
+        public Task<IReadOnlyList<ModerationWorkItem>> ClaimAsync(
             int batchSize,
             DateTimeOffset now,
             TimeSpan leaseDuration,
             CancellationToken cancellationToken) =>
             Task.FromResult(workItems);
 
-        public Task CompleteModerationAsync(
+        public Task CompleteAsync(
             ModerationWorkItem workItem,
-            SpoilerClassification classification,
+            bool possibleSpoiler,
+            DateTimeOffset now,
             CancellationToken cancellationToken)
         {
             CompletedItems.Add(workItem);
             return Task.CompletedTask;
         }
 
-        public Task FailModerationAsync(
+        public Task FailAsync(
             ModerationWorkItem workItem,
             int maxAttempts,
             DateTimeOffset retryAfter,

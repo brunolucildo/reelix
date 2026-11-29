@@ -3,7 +3,7 @@ using Npgsql;
 using Reelix.Application.Authentication;
 using Reelix.Domain.Users;
 
-namespace Reelix.Infrastructure.Persistence.Users;
+namespace Reelix.Infrastructure.Persistence.Authentication;
 
 public sealed class UserAccountRepository(ReelixDbContext dbContext, TimeProvider clock)
     : IUserAccountRepository

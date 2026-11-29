@@ -6,7 +6,7 @@ namespace Reelix.Infrastructure.Persistence.Catalog;
 
 /// <summary>
 /// The only reads of <c>catalog_external_references</c> other modules depend on: existence of a
-/// title and the provider data of a reference. The type is compared as the stored lower-case
+/// title, the episode-series link and the provider data of a reference. The type is compared as the stored lower-case
 /// <c>content_type</c>.
 /// </summary>
 public sealed class CatalogReferenceQueries(ReelixDbContext dbContext)
@@ -42,6 +42,14 @@ public sealed class CatalogReferenceQueries(ReelixDbContext dbContext)
             .CountAsync(cancellationToken);
         return count == uniqueIds.Length;
     }
+
+    public Task<bool> EpisodeBelongsToSeriesAsync(
+        Guid episodeId,
+        Guid seriesId,
+        CancellationToken cancellationToken) =>
+        dbContext.CatalogEpisodeSeries.AnyAsync(
+            link => link.EpisodeId == episodeId && link.SeriesId == seriesId,
+            cancellationToken);
 
     public async Task<IReadOnlyDictionary<Guid, CatalogReferenceInfo>> GetReferencesAsync(
         IReadOnlyCollection<Guid> ids,

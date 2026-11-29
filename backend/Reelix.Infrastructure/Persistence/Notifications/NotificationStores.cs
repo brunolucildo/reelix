@@ -170,23 +170,6 @@ public sealed class UserNotificationStore(ReelixDbContext dbContext) : IUserNoti
             cancellationToken);
 }
 
-/// <summary>
-/// Reads the friend table, which belongs to Social, until Social exposes a port (spec 0016).
-/// </summary>
-public sealed class FriendshipLookup(ReelixDbContext dbContext) : IFriendships
-{
-    public Task<FriendRelationship?> FindBetweenAsync(
-        Guid firstAccountId,
-        Guid secondAccountId,
-        CancellationToken cancellationToken) =>
-        dbContext.FriendRelationships
-            .AsNoTracking()
-            .SingleOrDefaultAsync(
-                item => item.FirstAccountId == firstAccountId && item.SecondAccountId == secondAccountId ||
-                    item.FirstAccountId == secondAccountId && item.SecondAccountId == firstAccountId,
-                cancellationToken);
-}
-
 public sealed class NotificationsUnitOfWork(ReelixDbContext dbContext) : INotificationsUnitOfWork
 {
     public Task SaveChangesAsync(CancellationToken cancellationToken) =>

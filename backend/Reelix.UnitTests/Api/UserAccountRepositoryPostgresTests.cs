@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Reelix.Infrastructure.Persistence;
-using Reelix.Infrastructure.Persistence.Users;
+using Reelix.Infrastructure.Persistence.Authentication;
 using Reelix.UnitTests.Common;
 using Testcontainers.PostgreSql;
 

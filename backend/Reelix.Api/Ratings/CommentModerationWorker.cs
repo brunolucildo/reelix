@@ -16,9 +16,9 @@ public sealed class CommentModerationWorker(
                 try
                 {
                     await using var scope = scopeFactory.CreateAsyncScope();
-                    var processor = scope.ServiceProvider
-                        .GetRequiredService<CommentModerationProcessor>();
-                    await processor.ProcessBatchAsync(stoppingToken);
+                    var useCase = scope.ServiceProvider
+                        .GetRequiredService<ProcessCommentModerationUseCase>();
+                    await useCase.ExecuteAsync(new ProcessCommentModerationCommand(), stoppingToken);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {

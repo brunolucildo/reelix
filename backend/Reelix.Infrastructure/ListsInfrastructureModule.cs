@@ -13,6 +13,7 @@ public static class ListsInfrastructureModule
         services.AddScoped<ITitleRelationStatuses, TitleRelationStatusReader>();
         services.AddScoped<ICustomLists, CustomListsRepository>();
         services.AddScoped<ICustomListTitles, CustomListTitlesRepository>();
+        services.AddScoped<ISharedFavoritesReader, SharedFavoritesReader>();
         return services;
     }
 }

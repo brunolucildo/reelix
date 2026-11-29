@@ -257,3 +257,16 @@ internal sealed class ListsFlows(
             new ReorderCustomListTitlesCommand(subjectId, listId, titleIds),
             cancellationToken)).Outcome;
 }
+
+/// <summary>The paginated Ratings read, through its use case (spec 0016), for the page limit baseline.</summary>
+internal sealed class RatingsFlows(IUserAccountRepository accounts)
+{
+    public async Task<Reelix.Application.Ratings.OwnRatingsPage> GetOwnRatingsAsync(
+        Guid subjectId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken) =>
+        (await new Reelix.Application.Ratings.GetOwnRatingsUseCase(accounts, null!, null!).ExecuteAsync(
+            new Reelix.Application.Ratings.GetOwnRatingsQuery(subjectId, page, pageSize),
+            cancellationToken)).Ratings;
+}
