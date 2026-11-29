@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** concluída (2026-11-29; ver relatório da execução e o ADR `XXXX-0019`)
+- **Status:** concluída (2026-11-29; ver relatório da execução e o ADR `0016`)
 - **Slug:** design-tokens-e-primitivos-ui
 - **Data:** 2026-11-19
 - **Atualizado em:** 2026-11-29

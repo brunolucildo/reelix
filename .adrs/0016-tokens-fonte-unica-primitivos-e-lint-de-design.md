@@ -1,9 +1,9 @@
-# XXXX — Tokens como fonte única verificada, primitivos de UI e lint de design no mobile
+# 0016 — Tokens como fonte única verificada, primitivos de UI e lint de design no mobile
 
 - **Status:** aceito
 - **Data:** 2026-11-29
 - **Origem:** spec `0019` (`.specs/0019-design-tokens-e-primitivos-ui.md`); complementa o ADR 0015 (primitivos em `components/ui`) e o ADR 0002
-- **Nota de numeração:** `XXXX` é provisório; o orquestrador atribui o número definitivo na integração.
+- **Nota de numeração:** número definitivo atribuído pelo orquestrador na integração (era provisório `XXXX`).
 
 ## Contexto
 
