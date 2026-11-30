@@ -115,3 +115,72 @@ describe('httpRequest', () => {
     expect(error.name).toBe('AbortError');
   });
 });
+
+describe('httpRequest timeout (a stalled connection must not hang a screen)', () => {
+  /** A fetch that never answers and only ends when its signal aborts, like a connection to a host that does not reply. */
+  function hangingFetch() {
+    return jest.spyOn(globalThis, 'fetch').mockImplementation(
+      (_input, init) =>
+        new Promise((_resolve, reject) => {
+          const abort = () => {
+            const error = new Error('aborted');
+            error.name = 'AbortError';
+            reject(error);
+          };
+          // Like the real fetch, a signal that is already aborted rejects at once.
+          if (init?.signal?.aborted) {
+            abort();
+          } else {
+            init?.signal?.addEventListener('abort', abort);
+          }
+        }),
+    );
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers();
+    signInTestUser();
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('gives up after 20 seconds and reports the network failure', async () => {
+    hangingFetch();
+    const request = httpRequest('/api/v1/titles/1', titleSchema);
+    const outcome = request.then(() => null, (error: unknown) => error);
+
+    await jest.advanceTimersByTimeAsync(19_999);
+    let settled = false;
+    void outcome.then(() => { settled = true; });
+    await Promise.resolve();
+    expect(settled).toBe(false);
+
+    await jest.advanceTimersByTimeAsync(1);
+    expect(await outcome).toBeInstanceOf(ApiNetworkError);
+  });
+
+  it('honors a shorter timeout asked by the caller', async () => {
+    hangingFetch();
+    const outcome = httpRequest('/api/v1/titles/1', titleSchema, { timeoutMs: 5_000 }).then(() => null, (error: unknown) => error);
+
+    await jest.advanceTimersByTimeAsync(5_000);
+
+    expect(await outcome).toBeInstanceOf(ApiNetworkError);
+  });
+
+  it('still lets the caller cancel: that is an abort, not a network failure', async () => {
+    hangingFetch();
+    const controller = new AbortController();
+    const outcome = httpRequest('/api/v1/titles/1', titleSchema, { signal: controller.signal }).then(() => null, (error: unknown) => error);
+
+    controller.abort();
+
+    const error = await outcome;
+    expect(error).not.toBeInstanceOf(ApiNetworkError);
+    expect((error as Error).name).toBe('AbortError');
+  });
+});
+
