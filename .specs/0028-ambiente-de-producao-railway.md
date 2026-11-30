@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** em implementação (código e CI prontos; falta o ambiente real: contas, segredos, primeiro deploy, exercício de rollback e restauração)
 - **Slug:** ambiente-de-producao-railway
 - **Data:** 2026-11-30
-- **Atualizado em:** 2026-11-30 (refinada)
+- **Atualizado em:** 2026-11-30 (implementada no código)
 - **Owner:** Usuário
 - **Relacionados:** REELIX-001 (migrations por ambiente), REELIX-006 (push remoto), REELIX-007 (alertas de catálogo), REELIX-016 (logs, métricas e alertas), REELIX-018 (termos TMDB/OMDb); `.docs/ARCHITECTURE.md` (lacunas: só `Development`, workers exigem hosting contínuo, rate limit em memória); spec `0027` (remoção real no Supabase exige `ServiceRoleKey`); `.github/workflows/ci.yml`
 
@@ -148,3 +148,4 @@ Só existe `Development`: a API roda na máquina local contra o Supabase de dese
 | ---------- | ----------- | ------ |
 | 2026-11-30 | Refinada: chaves obrigatórias x opcionais (R2); health sem rate limit e sem Swagger em produção (R3); bundle `dotnet-ef` e inventário (R4); SIGTERM e sobreposição de workers (R5); concorrência sem cancelamento e segredos de migrations no GitHub (R6, R7); forwarded headers como premissa de risco (R9); smoke com `/auth/me` = 401 em vez de catálogo, que exige login (R13); retenção em backups (R12); Auth do Supabase e SMTP e tipo de pooler no escopo e riscos | Auditoria contra o código: catálogo exige autenticação, `JwtSecret` é opcional, `ConnectionStrings` e `Supabase:Url` já validados, `dotnet-ef` fixado em 10.0.13, limitador usa `sub` e IP |
 | 2026-11-30 | Criação | Quiz do usuário: Railway, Supabase separado, só produção, deploy automático após merge |
+| 2026-11-30 | Implementada no código: `ProductionConfiguration`, `/health/*` com `X-Reelix-Version`, logs JSON e de acesso, forwarded headers, `Dockerfile`, `railway.json`, job `deploy` (desligado por `DEPLOY_ENABLED`), `scripts/smoke-production.sh`, ADR 0025, `.docs/OPERATIONS.md`; a imagem foi validada localmente (live 200, ready 503 sem banco e 200 com banco, usuário não root, SIGTERM em 0,2 s) e o bundle de migrations foi aplicado duas vezes em PostgreSQL 17 (11 migrations). `docker build` completo não rodou nesta máquina (proxy sem a CA do NuGet dentro do build): o CI passa a construí-lo | Plano `.plans/0028-ambiente-de-producao-railway-plan.md` |

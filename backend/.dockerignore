@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+**/TestResults/
+**/.vs/
+**/appsettings.Development.json
+**/*.user
+Reelix.ArchitectureTests/
+Reelix.E2EHost/
+Reelix.TestSupport/
+Reelix.UnitTests/
+Dockerfile
+.dockerignore

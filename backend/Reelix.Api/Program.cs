@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.HttpOverrides;
 using System.Text.Json.Serialization;
 using Reelix.Api.Account;
 using Reelix.Api.Authentication;
@@ -26,6 +27,13 @@ builder.Services.ConfigureHttpJsonOptions(options =>
     options.SerializerOptions.Converters.Add(
         new JsonStringEnumConverter(JsonNamingPolicy.CamelCase));
 });
+ProductionConfiguration.Validate(builder.Configuration, builder.Environment);
+if (builder.Environment.IsProduction())
+{
+    builder.Logging.ClearProviders();
+    builder.Logging.AddJsonConsole(options => options.IncludeScopes = true);
+}
+
 builder.Logging.AddFilter(
     "System.Net.Http.HttpClient.Reelix.Infrastructure.Catalog.OmdbCatalogProvider",
     LogLevel.Warning);
@@ -39,6 +47,16 @@ builder.Services.AddCors(options =>
 
 var supabaseUrl = builder.AddSupabaseAuthentication();
 builder.Services.AddReelixRateLimiting();
+builder.Services.AddReelixHealthChecks();
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    // Behind the Railway proxy (spec 0028, R9): its address is not fixed, so the only way in is the
+    // platform's private network. Clearing the known proxies is the documented trade-off (ADR 0025).
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.KnownIPNetworks.Clear();
+    options.KnownProxies.Clear();
+    options.ForwardLimit = 1;
+});
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<CommentModerationWorker>();
@@ -48,6 +66,9 @@ builder.Services.AddHostedService<NotificationDeliveryWorker>();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
+app.UseReelixVersionHeader(app.Configuration);
+app.UseMiddleware<RequestLoggingMiddleware>();
 app.UseExceptionHandler();
 app.UseStatusCodePages();
 
@@ -73,6 +94,7 @@ app.UseRateLimiter();
 app.UseAuthorization();
 app.UseMiddleware<ActiveAccountMiddleware>();
 
+app.MapReelixHealthEndpoints();
 app.MapAuthenticationEndpoints();
 app.MapAccountEndpoints();
 app.MapCatalogEndpoints();
@@ -84,6 +106,11 @@ app.MapRatingsCommentsEndpoints();
 app.MapSocialEndpoints();
 app.MapNotificationsEndpoints();
 app.MapGamificationEndpoints();
+
+foreach (var feature in ProductionConfiguration.DisabledOptionalFeatures(app.Configuration))
+{
+    app.Logger.LogWarning("Optional feature disabled: {Feature}", feature);
+}
 
 app.Run();
 

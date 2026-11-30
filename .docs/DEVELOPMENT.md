@@ -147,7 +147,7 @@ mobile/src/
 - Não logue token, senha, `Authorization`, connection string, corpo de requisição inteiro, e-mail ou texto de comentário.
 - Falha de provedor (catálogo, push, IA) não derruba a operação inteira: registre, isole e devolva erro tipado ou estado parcial honesto (nunca totais "completos" calculados de dados parciais).
 - Mobile: erros de API/rede em toast (`useErrorToast`); nunca `console.log` de dados do usuário em produção.
-- Observabilidade (métricas, traces, alertas, crash reporting) **não está implantada** (REELIX-016); ao implementá-la, evite labels com `userId` ou IDs de títulos e nunca inclua tokens ou dados pessoais.
+- Em `Production` os logs saem em JSON no stdout e cada requisição gera um log de acesso (método, padrão de rota, status, duração, `traceId`; `RequestLoggingMiddleware`, spec `0028`). Métricas, traces, alertas e crash reporting **não estão implantados** (REELIX-016); ao implementá-la, evite labels com `userId` ou IDs de títulos e nunca inclua tokens ou dados pessoais.
 
 ## 8. Acessibilidade e responsividade
 

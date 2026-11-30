@@ -37,6 +37,10 @@ jobs:
       - name: Build backend
         run: dotnet build Reelix.sln --no-restore --configuration Release
 
+      # Spec 0028: the production image must keep building.
+      - name: Build API image
+        run: docker build --tag reelix-api:ci backend
+
       # Spec 0021: architecture first, so a layer violation fails before the slower suites.
       - name: Architecture tests
         run: >-
@@ -225,3 +229,62 @@ jobs:
           path: e2e/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  # Spec 0028: publishes `main` to production once every required check is green. It stays off until
+  # the repository variable DEPLOY_ENABLED is "true" (the runbook lists the secrets and variables).
+  deploy:
+    needs: [backend, mobile, e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    # A deploy in progress is never cancelled by a newer push: the next one waits its turn.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    env:
+      RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+
+      - name: Build the migrations bundle
+        env:
+          Supabase__Url: https://migration-bundle.invalid
+          ConnectionStrings__Reelix: Host=localhost;Database=bundle;Username=none;Password=none
+        run: |
+          dotnet restore Reelix.sln --source https://api.nuget.org/v3/index.json
+          dotnet build backend/Reelix.Api/Reelix.Api.csproj --no-restore --configuration Release
+          dotnet tool restore
+          dotnet tool run dotnet-ef migrations bundle --no-build --configuration Release \
+            --project backend/Reelix.Infrastructure/Reelix.Infrastructure.csproj \
+            --startup-project backend/Reelix.Api/Reelix.Api.csproj \
+            --self-contained -r linux-x64 --output efbundle --force
+
+      # Runs before the new version is published; a failure stops the job and the current version keeps serving.
+      - name: Apply migrations
+        env:
+          Supabase__Url: https://migration-bundle.invalid
+          MIGRATIONS_CONNECTION_STRING: ${{ secrets.MIGRATIONS_CONNECTION_STRING }}
+        run: |
+          export ConnectionStrings__Reelix="$MIGRATIONS_CONNECTION_STRING"
+          ./efbundle --connection "$MIGRATIONS_CONNECTION_STRING"
+
+      - name: Install the Railway CLI
+        run: npm install --global @railway/cli@5.77.0
+
+      - name: Publish to Railway
+        env:
+          RAILWAY_SERVICE: ${{ vars.RAILWAY_SERVICE }}
+        run: |
+          railway variables --service "$RAILWAY_SERVICE" --set "APP_VERSION=$GITHUB_SHA" --skip-deploys
+          railway up backend --ci --service "$RAILWAY_SERVICE"
+
+      - name: Smoke test
+        run: scripts/smoke-production.sh "${{ vars.PRODUCTION_API_URL }}" "$GITHUB_SHA"

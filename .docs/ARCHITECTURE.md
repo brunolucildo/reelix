@@ -27,7 +27,7 @@ Monólito modular entregue como um app mobile (`mobile/`, Expo + React Native) a
 
 Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 
-- Existir no código **não** prova implantação: migrations, credenciais de provedores e hosting são verificados por ambiente. O único ambiente informado é `Development` (10 migrations aplicadas, até `20261103134321_ExpandFixedAvatars`).
+- Existir no código **não** prova implantação: migrations, credenciais de provedores e hosting são verificados por ambiente. O único ambiente **em uso** é `Development`; o ambiente `Production` (Railway + Supabase, spec `0028`, ADR `0025`, runbook em `OPERATIONS.md`) está **preparado no código e no CI, mas ainda não criado**: faltam contas, segredos e o primeiro deploy.
 - Push remoto (Expo) vem **desativado** por padrão; a análise de spoilers via OpenAI está **temporariamente desativada**; alertas de catálogo (novos episódios e estreias) não têm fonte nem agendamento.
 - Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar **não** existem. A exclusão e a exportação de conta existem desde a `0027` (REELIX-008): exportação em JSON, exclusão com 14 dias para desistir, confirmação por senha e anonimização de comentários e avaliações públicos.
 - Não há observabilidade implantada (métricas, traces, alertas, crash reporting); logs estruturados padrão do ASP.NET Core apenas.
@@ -79,7 +79,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 | ------------------------------ | ------------------------------------------- | ---------------------------------------------------------------------- | ------------------ |
 | E2E nativo                     | A definir (Maestro ou Detox)                | Deep link, SecureStore, push e leitor de tela, que o web não prova     | Decisão pendente   |
 | Observabilidade                | A definir (REELIX-016)                      | Métricas, traces, alertas e crash reporting                            | Decisão pendente   |
-| Hospedagem da API              | A definir                                   | API e workers continuamente ativos; pré-requisito de push e alertas    | Decisão pendente   |
+| Hospedagem da API              | Railway (container), Supabase (banco) — ADR 0025 | API e workers continuamente ativos; pré-requisito de push e alertas | Preparada (spec `0028`); ambiente ainda não criado |
 | Widgets Android                | `expo-widgets` (candidato)                  | Episódios pendentes e próximas estreias (REELIX-013)                   | Spec 0012          |
 
 **Regra:** só descreva como disponível o que estiver em `.csproj`/`package.json` e puder ser executado. Ao instalar algo novo, atualize esta tabela e `QA.md`. A avaliação das tecnologias do projeto de referência (Bun, NestJS, MikroORM, SQS, Prometheus etc.) concluiu pela **não** adoção: nada disso entra sem um caso de uso local e um ADR.
@@ -203,7 +203,7 @@ Regras que já valem (e a refatoração deve preservar): erros de API/rede/carre
 ### 4.6 Persistência e migrations (ADR 0004)
 
 - Um único `ReelixDbContext` (EF Core + Npgsql) para todos os módulos; migrations em `backend/Reelix.Infrastructure/Persistence/Migrations`. A API **não** aplica migrations ao subir.
-- O CI gera o script idempotente (`dotnet-ef migrations script --idempotent`) como artefato `reelix-idempotent-migrations`; ele é revisado manualmente e **não** é aplicado pelo CI.
+- O CI gera o script idempotente (`dotnet-ef migrations script --idempotent`) como artefato `reelix-idempotent-migrations` para revisão. Em produção (spec `0028`), o job `deploy` aplica as migrations com um bundle do `dotnet-ef` **antes** de publicar a nova versão; a versão anterior roda durante a migration, então use expand/contract (`OPERATIONS.md` §3).
 - Aplicar em desenvolvimento: `dotnet tool run dotnet-ef database update --project backend\Reelix.Infrastructure\Reelix.Infrastructure.csproj --startup-project backend\Reelix.Api\Reelix.Api.csproj`, com a connection string apontando explicitamente para o banco alvo. Nunca contra banco compartilhado sem autorização.
 - RLS está habilitado nas tabelas e os papéis da Data API do Supabase não têm acesso direto; só a API acessa o PostgreSQL com a connection string do servidor.
 - Tempo em UTC; IDs de provedor guardados ao lado dos IDs internos; unicidade e FKs protegem integridade (ex.: tracking único por conta e item).
@@ -343,7 +343,7 @@ Itens rastreados desde a auditoria de 2026-11-04 (o detalhamento longo ficou no 
 | REELIX-018   | Termos e uso comercial dos dados de catálogo                   | Alta       | Aguardando decisão      | Confirmar TMDB/OMDb para a finalidade comercial                                         |
 | REELIX-019   | Advisories moderados do `npm audit` (21)                       | Média      | Bloqueado               | Release compatível do Expo; não forçar downgrade                                        |
 
-Outras lacunas: sem observabilidade nem crash reporting (REELIX-016); contadores de rate limit por instância (`AddRateLimiter` em memória); push e workers exigem hosting contínuo; só existe `Development`; `adb` não está instalado na máquina de desenvolvimento (validação Android é feita no dispositivo Samsung pelo usuário).
+Outras lacunas: sem métricas, traces, alertas nem crash reporting (REELIX-016; logs JSON e de acesso existem desde a `0028`); contadores de rate limit por instância (`AddRateLimiter` em memória, por isso 1 réplica); push e workers exigem hosting contínuo (Railway, preparado na `0028`); só `Development` existe de fato, `Production` aguarda contas e primeiro deploy; `adb` não está instalado na máquina de desenvolvimento (validação Android é feita no dispositivo Samsung pelo usuário).
 
 ## 7. Regras ao evoluir a arquitetura
 

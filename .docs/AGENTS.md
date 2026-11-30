@@ -40,6 +40,7 @@ Requer **.NET 10 SDK** e **Node.js + npm** (a CI usa Node 22). **Docker** só é
 | só integração (Docker)         | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category=Integration"`                                                                                |
 | só arquitetura                 | `dotnet test backend\Reelix.ArchitectureTests --configuration Release`                                                                                                        |
 | cobertura com piso             | testes com `--settings coverage.runsettings --collect:"XPlat Code Coverage" --results-directory TestResults\<nome>`, depois `python3 scripts/coverage-gate.py --min 97 <relatórios>` (`TESTING.md` §7.6) |
+| imagem da API (Docker) | `docker build --tag reelix-api backend` (spec `0028`; o CI faz o mesmo) |
 | host de E2E (Docker)           | `dotnet run --project backend\Reelix.E2EHost --urls https://localhost:5135` (`GET /e2e/ready`; `TESTING.md` §7.4)                                                           |
 | subir a API (perfil `http`)    | `dotnet run --project backend\Reelix.Api\Reelix.Api.csproj --launch-profile http`                                                                                             |
 | segredos locais                | `dotnet user-secrets set "<chave>" "<valor>" --project backend\Reelix.Api\Reelix.Api.csproj`                                                                                  |
@@ -146,6 +147,7 @@ Se uma skill de terceiro esperada não estiver disponível, **não bloqueie a ta
 - `DEVELOPMENT.md` — princípios, camadas, padrões de código backend/mobile, convenções de API e definição de pronto.
 - `TESTING.md` — como os testes funcionam e a estratégia-alvo.
 - `QA.md` — gates, ambiente, baseline, checklist manual e evidências.
+- `OPERATIONS.md` — produção (Railway + Supabase): configuração inicial, deploy, rollback, segredos, backup e diagnóstico.
 - `RULES.md` — fluxo obrigatório, templates de plano/ADR/relatório e limites de atuação.
 - `design/` — wireframes HTML e o mood board `visual_identity.png`.
 
