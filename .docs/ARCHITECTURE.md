@@ -31,7 +31,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 - Push remoto (Expo) vem **desativado** por padrão; a análise de spoilers via OpenAI está **temporariamente desativada**; alertas de catálogo (novos episódios e estreias) não têm fonte nem agendamento.
 - Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar **não** existem. A exclusão e a exportação de conta existem desde a `0027` (REELIX-008): exportação em JSON, exclusão com 14 dias para desistir, confirmação por senha e anonimização de comentários e avaliações públicos.
 - Não há observabilidade implantada (métricas, traces, alertas, crash reporting); logs estruturados padrão do ASP.NET Core apenas.
-- Testes: backend com 917 xUnit (arquitetura, unidade e integração), mobile com 110 Jest/RNTL e E2E Playwright sobre o build web (31, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
+- Testes: backend com 934 xUnit (arquitetura, unidade e integração), mobile com 110 Jest/RNTL e E2E Playwright sobre o build web (31, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
 
 ### 2.1 Portas e endereços
 
