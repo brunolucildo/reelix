@@ -1,5 +1,6 @@
 using Reelix.Application.Authentication;
 using Reelix.Application.Common;
+using Reelix.Application.Moderation;
 using Reelix.Application.Users;
 
 namespace Reelix.Application.Ratings;
@@ -13,7 +14,8 @@ public sealed class GetCommentsUseCase(
     IUserAccountRepository accounts,
     ReviewTargets targets,
     ICommentReader comments,
-    IUserProfileDirectory profiles)
+    IUserProfileDirectory profiles,
+    IBlockDirectory blocks)
 {
     public async Task<GetCommentsResult> ExecuteAsync(
         GetCommentsQuery query,
@@ -23,8 +25,12 @@ public sealed class GetCommentsUseCase(
         await targets.ValidateAsync(query.TargetId, query.TargetType, query.SeriesId, cancellationToken);
         var account = await accounts.FindAsync(query.SubjectId, cancellationToken);
         var viewerId = account?.Id ?? Guid.Empty;
+        IReadOnlySet<Guid> hidden = viewerId == Guid.Empty
+            ? new HashSet<Guid>()
+            : await blocks.GetBlockedWithAsync(viewerId, cancellationToken);
         var page = await comments.GetListedPageAsync(
             viewerId,
+            hidden,
             query.TargetId,
             query.TargetType.ToDomain(),
             query.Page,

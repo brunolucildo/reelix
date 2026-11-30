@@ -1,8 +1,11 @@
+using Reelix.Application.Authentication;
+using Reelix.Application.Moderation;
+
 namespace Reelix.Application.Gamification;
 
 /// <summary>
 /// <c>GET /gamification/users/{accountId}/badges</c>: the earned badges of another account, or
-/// none when that account keeps them private.
+/// none when that account keeps them private, and nothing when either account blocked the other.
 /// </summary>
 /// <remarks>
 /// Preserved on purpose (spec 0014, Q1 option A): reading the badges of an account still
@@ -11,13 +14,23 @@ namespace Reelix.Application.Gamification;
 /// </remarks>
 public sealed class GetPublicBadgesUseCase(
     AchievementReconciler reconciler,
-    IPublicBadgesReader badges)
+    IPublicBadgesReader badges,
+    IUserAccountRepository accounts,
+    IBlockDirectory blocks)
 {
     /// <returns>The badges, or null when the account does not exist.</returns>
     public async Task<GetPublicBadgesResult?> ExecuteAsync(
         GetPublicBadgesQuery query,
         CancellationToken cancellationToken)
     {
+        var viewer = await accounts.FindAsync(query.SubjectId, cancellationToken);
+        if (viewer is not null &&
+            (await blocks.GetBlockedWithAsync(viewer.Id, cancellationToken)).Contains(query.AccountId))
+        {
+            // Blocked in either direction: "not found", and nothing is reconciled for the other account (spec 0030, R8).
+            return null;
+        }
+
         var reconciliation = await reconciler.ReconcileAsync(query.AccountId, cancellationToken);
         if (reconciliation is null)
         {

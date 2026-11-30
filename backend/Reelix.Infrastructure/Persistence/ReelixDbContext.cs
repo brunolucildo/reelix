@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Reelix.Domain.Catalog;
 using Reelix.Domain.Ratings;
+using Reelix.Domain.Moderation;
 using Reelix.Domain.Notifications;
 using Reelix.Domain.Gamification;
 using Reelix.Domain.Social;
@@ -61,6 +62,10 @@ public sealed class ReelixDbContext(DbContextOptions<ReelixDbContext> options)
     public DbSet<UserAchievement> UserAchievements => Set<UserAchievement>();
 
     public DbSet<GamificationPreferences> GamificationPreferences => Set<GamificationPreferences>();
+
+    public DbSet<Report> Reports => Set<Report>();
+
+    public DbSet<Block> Blocks => Set<Block>();
 
     /// <summary>
     /// Every mapping is an <see cref="IEntityTypeConfiguration{TEntity}"/> in the folder of the

@@ -13,12 +13,12 @@ internal static class GetPublicBadgesHandler
         GetPublicBadgesUseCase useCase,
         CancellationToken cancellationToken)
     {
-        if (currentUser.SubjectId is null)
+        if (currentUser.SubjectId is not { } subjectId)
         {
             return Results.Unauthorized();
         }
 
-        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(accountId), cancellationToken);
+        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(subjectId, accountId), cancellationToken);
         return result is null
             ? Results.NotFound()
             : Results.Ok(PublicBadgesResponse.From(result));

@@ -21,6 +21,7 @@ public static class NotificationsInfrastructureModule
         services.AddScoped<IUserNotifications, UserNotificationStore>();
         services.AddScoped<INotificationsUnitOfWork, NotificationsUnitOfWork>();
         services.AddScoped<ISocialEventOutbox, SocialEventOutbox>();
+        services.AddScoped<INotificationsAboutAccount, NotificationsAboutAccount>();
         services.AddScoped<IPushDeliveryQueue, PushDeliveryQueue>();
         services.AddSingleton<IJitterSource, RandomJitterSource>();
         services.AddOptions<ExpoPushOptions>()

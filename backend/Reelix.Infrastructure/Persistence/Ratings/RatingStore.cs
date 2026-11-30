@@ -81,7 +81,8 @@ public sealed class RatingStore(ReelixDbContext dbContext) : IRatingStore
             ON CONFLICT (account_id, target_id)
             DO UPDATE SET
                 score = EXCLUDED.score,
-                audience = EXCLUDED.audience,
+                -- A rating the owner hid after a report stays private whatever the author sets (spec 0030, R12).
+                audience = CASE WHEN public.user_ratings.hidden_by_moderator THEN 'private' ELSE EXCLUDED.audience END,
                 updated_at = EXCLUDED.updated_at
             """,
             cancellationToken);

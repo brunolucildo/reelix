@@ -52,7 +52,7 @@ Um aplicativo mobile onde a pessoa **descobre** títulos reais de um catálogo l
 - Widgets Android (aprovado, **não implementado**); widgets iOS e builds iOS (adiados).
 - Push remoto habilitado e alertas de novos episódios/estreias (dependem de credenciais, hosting e de uma fonte confiável de datas).
 - Recomendações por IA; análise automática de spoilers por IA (existe, **desativada**).
-- Posts autorais, curtidas e comentários em posts; denúncias e moderação administrativa.
+- Posts autorais, curtidas e comentários em posts. (Denúncias, bloqueio e moderação administrativa pela API existem desde a spec `0030`.)
 - Upload de avatar; exclusão e exportação de conta (decisão de privacidade pendente).
 - Streaming, reprodução ou disponibilidade por plataforma; qualquer cópia integral de metadados ou imagens do catálogo.
 - Recursos web/admin; monetização.
@@ -90,7 +90,7 @@ Não são defeitos; são decisões que bloqueiam trabalho e precisam de dono:
 | -------------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------- |
 | Política de exclusão, exportação e retenção de dados da conta (LGPD)       | Contrato de dados, social, conteúdo e provedores          | Lançamento público         |
 | Uso comercial de TMDB/OMDb e atribuição                                    | Distribuição e eventual licença                           | Lançamento comercial       |
-| Moderação: denúncias, revisão humana, papéis administrativos               | Publicação pública de comentários                         | Conteúdo público em escala |
+| Moderação: denúncias, bloqueio e revisão pelo dono **(feito na `0030`, só pela API)**; tela de administração e papéis seguem em aberto | Publicação pública de comentários | Conteúdo público em escala |
 | Reativar a análise de spoilers por IA (custo, consentimento, precisão)     | Experiência de comentários e custo                        | —                          |
 | Recomendações por IA                                                       | Orçamento, privacidade e explicabilidade                  | —                          |
 | Posts e reações no Social                                                  | Escopo, moderação e persistência                          | REELIX-010                 |

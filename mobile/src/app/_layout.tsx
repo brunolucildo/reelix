@@ -98,6 +98,7 @@ function RootNavigator() {
         <Stack.Screen name="gamification" />
         <Stack.Screen name="settings" />
         <Stack.Screen name="account" />
+        <Stack.Screen name="blocked-people" />
         <Stack.Screen name="my-ratings" />
         <Stack.Screen name="social-profile/[accountId]" />
         <Stack.Screen name="title/[provider]/[contentType]/[externalId]" />

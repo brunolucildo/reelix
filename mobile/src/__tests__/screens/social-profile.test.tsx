@@ -87,6 +87,28 @@ describe('Perfil aberto por link', () => {
     expect(screen.queryByText('Perfil indisponível')).not.toBeOnTheScreen();
   });
 
+  it('offers to report and to block the person on the profile of someone else', async () => {
+    onRequest('GET', PROFILE_PATH, { body: profile() });
+    onRequest('GET', `/api/v1/gamification/users/${ACCOUNT_ID}/badges`, { body: { badges: [] } });
+    onRequest('POST', '/api/v1/reports', { status: 201, body: { id: ACCOUNT_ID, ownerAccountId: ACCOUNT_ID } });
+    onRequest('PUT', `/api/v1/blocks/${ACCOUNT_ID}`, { status: 204 });
+    await renderScreen();
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Denunciar perfil' }));
+    await user.press(screen.getByRole('radio', { name: 'Conteúdo impróprio' }));
+    await user.press(screen.getByRole('button', { name: 'Enviar denúncia' }));
+
+    await waitFor(() => expect(sentRequests('POST', '/api/v1/reports')).toHaveLength(1));
+    expect(sentRequests('POST', '/api/v1/reports')[0].body).toMatchObject({
+      targetType: 'profile',
+      targetId: ACCOUNT_ID,
+      reason: 'inappropriate',
+    });
+    await user.press(await screen.findByRole('button', { name: 'Bloquear Carla Souza também' }));
+    await waitFor(() => expect(sentRequests('PUT', `/api/v1/blocks/${ACCOUNT_ID}`)).toHaveLength(1));
+  });
+
   it('shows a visible profile with the person name', async () => {
     onRequest('GET', PROFILE_PATH, { body: profile() });
     onRequest('GET', `/api/v1/gamification/users/${ACCOUNT_ID}/badges`, { body: { badges: [] } });

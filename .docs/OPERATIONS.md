@@ -62,7 +62,24 @@ Backups são do Supabase (plano Pro: diário ou PITR; registrar aqui o prazo de 
 3. **Build do APK de teste:** `eas build --profile production-apk --platform android` (perfil em `mobile/eas.json`; `versionCode` automático). Instale o APK no Samsung pelo link do EAS e siga `QA.md` §5.5.1.
 4. **Limitação conhecida:** links `reelix://` não são clicáveis em vários apps de mensagem e só abrem com o app instalado; o texto do convite pede para copiar e colar no navegador. App Links HTTPS ficam para quando houver domínio.
 
-## 8. Diagnóstico
+## 8. Moderação pela API (spec `0030`, ADR 0027)
+
+O dono trata as denúncias pela API, sem tela de administração. As rotas só existem com a chave configurada.
+
+1. **Gerar a chave** (32 bytes aleatórios, nunca reutilizada): `openssl rand -hex 32`. Defina `Admin__ApiKey` no serviço do Railway (o serviço reinicia). Sem a variável, `/api/v1/admin/*` responde 404 e a partida registra o aviso "Admin:ApiKey ... off".
+2. **Chamar** (a chave vai no cabeçalho `X-Admin-Key`, nunca na URL; o grupo aceita 20 chamadas por minuto no total):
+
+```bash
+curl -s -H "X-Admin-Key: $ADMIN_KEY" "https://<domínio>/api/v1/admin/reports?status=open"
+curl -s -H "X-Admin-Key: $ADMIN_KEY" "https://<domínio>/api/v1/admin/reports/<id>"
+curl -s -X POST -H "X-Admin-Key: $ADMIN_KEY" -H "Content-Type: application/json" -d '{"action":"hide"}' "https://<domínio>/api/v1/admin/reports/<id>/resolve"
+```
+
+3. **Revisar** uma denúncia: o detalhe mostra o conteúdo como foi denunciado (`savedContent`) e como está agora (`currentContent`). `hide` oculta o comentário (estado `blocked`), a avaliação (privada, para sempre) ou o perfil (nome, bio e avatar voltam ao padrão e deixa de ser público e descobrível); `dismiss` só fecha. Ocultar conteúdo que já não existe responde 409: descarte a denúncia.
+4. **Rotacionar a chave:** gere outra, troque a variável no Railway e descarte a antiga. Não cole a chave em chat, issue ou log.
+5. **Retenção:** denúncias fechadas são apagadas 12 meses depois (job diário); as abertas ficam até serem tratadas. Dados excluídos pela `0027` continuam nos backups do Supabase até o fim da retenção do plano.
+
+## 9. Diagnóstico
 
 - Logs: Railway → serviço → Logs (JSON; filtre por `"LogLevel":"Error"` ou pelo `TraceId`). O log de acesso traz método, padrão de rota, status e duração; não traz query, corpo, cabeçalhos nem e-mail.
 - Partida falhou com `Configure <Chave> before starting the API in Production`: falta a variável indicada.

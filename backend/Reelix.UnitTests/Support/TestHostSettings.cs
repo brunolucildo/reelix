@@ -11,10 +11,14 @@ public static class TestHostSettings
 {
     public const string SupabaseUrl = "https://reelix-test.supabase.co";
 
+    /// <summary>The administrative key of the test host (spec 0030); the routes exist only when it is set.</summary>
+    public const string AdminApiKey = "test-admin-key-0123456789abcdef0123456789abcdef";
+
     public static void Apply(IWebHostBuilder builder, string? connectionString = null)
     {
         builder.UseSetting("Cors:AllowedOrigins:0", "http://localhost:8081");
         builder.UseSetting("Supabase:Url", SupabaseUrl);
+        builder.UseSetting("Admin:ApiKey", AdminApiKey);
         builder.UseSetting(
             "ConnectionStrings:Reelix",
             connectionString ?? "Host=localhost;Database=reelix_test;Username=test;Password=test");

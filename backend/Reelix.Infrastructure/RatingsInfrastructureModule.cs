@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Reelix.Application.Authentication;
 using Microsoft.Extensions.Options;
+using Reelix.Application.Moderation;
 using Reelix.Application.Ratings;
 using Reelix.Infrastructure.Persistence.Ratings;
 using Reelix.Infrastructure.Ratings;
@@ -44,6 +45,12 @@ public static class RatingsInfrastructureModule
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
         services.AddScoped<IAccountDataContributor, RatingsAccountData>();
+        services.AddScoped<CommentReportTarget>();
+        services.AddScoped<IReportTargetReader>(provider => provider.GetRequiredService<CommentReportTarget>());
+        services.AddScoped<IReportedContentModerator>(provider => provider.GetRequiredService<CommentReportTarget>());
+        services.AddScoped<RatingReportTarget>();
+        services.AddScoped<IReportTargetReader>(provider => provider.GetRequiredService<RatingReportTarget>());
+        services.AddScoped<IReportedContentModerator>(provider => provider.GetRequiredService<RatingReportTarget>());
         return services;
     }
 }

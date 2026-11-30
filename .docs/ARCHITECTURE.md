@@ -31,7 +31,7 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 - Push remoto (Expo) vem **desativado** por padrão; a análise de spoilers via OpenAI está **temporariamente desativada**; alertas de catálogo (novos episódios e estreias) não têm fonte nem agendamento.
 - Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar **não** existem. A exclusão e a exportação de conta existem desde a `0027` (REELIX-008): exportação em JSON, exclusão com 14 dias para desistir, confirmação por senha e anonimização de comentários e avaliações públicos.
 - Não há observabilidade implantada (métricas, traces, alertas, crash reporting); logs estruturados padrão do ASP.NET Core apenas.
-- Testes: backend com 934 xUnit (arquitetura, unidade e integração), mobile com 193 Jest/RNTL e E2E Playwright sobre o build web (37, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
+- Testes: backend com 985 xUnit (arquitetura, unidade e integração), mobile com 210 Jest/RNTL e E2E Playwright sobre o build web (41, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
 
 ### 2.1 Portas e endereços
 
@@ -138,7 +138,8 @@ A verificação **mecânica** dessas regras existe desde a spec `0021`: `backend
 | Ratings | `UserRatings`, `UserComments` | Catalog, Tracking, Users | `IRatingActivityReader` |
 | Social | `FriendRelationships`, `SocialEvents` | Users, Tracking, Ratings, Lists, Catalog | `IFriendDirectory`, `IFriendships` (Notifications) |
 | Notifications | `NotificationPreferences`, `NotificationDevices`, `UserNotifications`, `NotificationDeliveries`, `ProcessedNotificationEvents` | Social (amizades; outbox `SocialEvents`, exceção **E1**, ADR 0007), Authentication | — |
-| Gamification | `AchievementDefinitions`, `UserAchievements`, `GamificationPreferences` | Tracking, Catalog, Social, Users, Authentication | — |
+| Gamification | `AchievementDefinitions`, `UserAchievements`, `GamificationPreferences` | Tracking, Catalog, Social, Users, Authentication, Moderation | — |
+| Moderation | `Reports`, `Blocks` (spec `0030`, ADR 0027) | Authentication, Users, Social, Notifications, Ratings (por portas) | `IBlockDirectory` (lido por Ratings, Social, Users e Gamification); define `IReportTargetReader`, `IReportedContentModerator`, implementados por Ratings (comentário, avaliação) e Users (perfil) |
 
 E1: o outbox `social_events` é o contrato publicado de Social para Notifications. E2: `user_favorite_titles` é compartilhada por Users (agregado `UserPreferences`, FK para `user_preferences`) e Lists. Leituras que precisam de snapshot consistente (estatísticas e ranking de Gamification) abrem a transação `RepeatableRead` e chamam os ports dos donos no mesmo `DbContext` do escopo.
 
@@ -247,6 +248,7 @@ Todas exigem autenticação, exceto o que está marcado. Prefixo `/api/v1`.
 | Ratings/Comments | `GET /ratings/mine`; `GET`/`PUT`/`DELETE /ratings/{targetType}/{targetId}`; `GET`/`POST /comments/{targetType}/{targetId}`; `PUT`/`DELETE /comments/{id}`; `POST /comments/{id}/reveal`                                                       |
 | Social           | `GET /social/users`; `GET`/`POST /social/friend-requests`; `PUT .../{id}/accept`, `.../decline`; `DELETE .../{id}`; `GET /social/friends`; `GET /social/friends/{accountId}/profile`, `/activities`; `DELETE /social/friends/{id}`; `GET /social/feed` |
 | Notifications    | `GET`/`PUT /notifications/preferences`; `POST /notifications/devices`; `DELETE /notifications/devices/{id}`; `GET /notifications/inbox`, `/inbox/unread-count`; `PUT /notifications/inbox/{id}/read`                                           |
+| Moderation       | `POST /reports`; `GET /blocks`; `PUT`/`DELETE /blocks/{accountId}`; **administração** (só com `Admin__ApiKey` e o cabeçalho `X-Admin-Key`, fora do OpenAPI): `GET /admin/reports`, `GET /admin/reports/{id}`, `POST /admin/reports/{id}/resolve` |
 | Gamification     | `GET /gamification/dashboard`, `/statistics`, `/friends/ranking`, `/users/{accountId}/badges`; `PUT /gamification/preferences`                                                                                                                  |
 
 Convenções de contrato estão em `DEVELOPMENT.md` §13.
@@ -332,7 +334,7 @@ Itens rastreados desde a auditoria de 2026-11-04 (o detalhamento longo ficou no 
 | REELIX-007   | Fonte e agendamento de alertas de catálogo                     | Média      | Bloqueado               | Decisão de fonte e scheduler; REELIX-006                                                |
 | REELIX-008   | Ciclo de vida, exportação e exclusão da conta                  | Alta       | Concluído (`0027`)      | Chave `service_role` do Supabase nos User Secrets para validar a remoção real; a validação nativa segue manual |
 | REELIX-009   | Upload de avatar (ou formalizar avatares fixos)                | Baixa      | Aguardando decisão      | Decisão de produto                                                                      |
-| REELIX-010   | Denúncias e moderação administrativa                           | Média      | Aguardando decisão      | Política de conteúdo e operação                                                         |
+| REELIX-010   | Denúncias, bloqueio e moderação administrativa                 | Média      | Concluído (`0030`)      | `Admin__ApiKey` no Railway para operar; política de privacidade e termos para a loja (pendência do usuário) |
 | REELIX-011   | Reativar análise de spoilers por IA                            | Baixa      | Aguardando decisão      | Custo, consentimento, segredo no servidor                                               |
 | REELIX-012   | Recomendações por IA                                           | Baixa      | Aguardando decisão      | Decisão de produto, provedor e orçamento                                                |
 | REELIX-013   | Widgets Android                                                | Baixa      | Parcial                 | Validar o APK de development; integrar `expo-widgets`; iOS adiado                       |

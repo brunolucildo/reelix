@@ -1,4 +1,5 @@
 using Reelix.Application.Authentication;
+using Reelix.Application.Moderation;
 using Reelix.Application.Users;
 using Reelix.Domain.Social;
 using Reelix.Domain.Users;
@@ -14,6 +15,7 @@ public sealed class SendFriendRequestUseCase(
     IUserAccountRepository accounts,
     IUserProfileDirectory profiles,
     IFriendRelationshipStore relationships,
+    IBlockDirectory blocks,
     TimeProvider clock)
 {
     public async Task<SendFriendRequestResult> ExecuteAsync(
@@ -21,6 +23,12 @@ public sealed class SendFriendRequestUseCase(
         CancellationToken cancellationToken)
     {
         var account = await accounts.EnsureAsync(command.SubjectId, cancellationToken);
+        if ((await blocks.GetBlockedWithAsync(account.Id, cancellationToken)).Contains(command.TargetAccountId))
+        {
+            // Blocked in either direction: the same "not found" as a profile that cannot be asked (spec 0030, R8).
+            return new SendFriendRequestResult(null);
+        }
+
         var target = (await profiles.GetCardsAsync([command.TargetAccountId], cancellationToken))
             .GetValueOrDefault(command.TargetAccountId);
         if (target is null || !ProfileDiscovery.Allows(target.ProfileIsPublic, target.IsDiscoverable))

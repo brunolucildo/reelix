@@ -305,6 +305,123 @@ namespace Reelix.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Reelix.Domain.Moderation.Block", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("BlockedAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocked_account_id");
+
+                    b.Property<Guid>("BlockerAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("blocker_account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BlockedAccountId")
+                        .HasDatabaseName("IX_blocks_blocked");
+
+                    b.HasIndex("BlockerAccountId", "BlockedAccountId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_blocks_pair");
+
+                    b.ToTable("blocks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_blocks_distinct_accounts", "blocker_account_id <> blocked_account_id");
+                        });
+                });
+
+            modelBuilder.Entity("Reelix.Domain.Moderation.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)")
+                        .HasColumnName("details");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid?>("ReporterAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_account_id");
+
+                    b.Property<string>("Snapshot")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)")
+                        .HasColumnName("snapshot");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TargetId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_id");
+
+                    b.Property<Guid>("TargetOwnerAccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("target_owner_account_id");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("target_type");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReporterAccountId")
+                        .HasDatabaseName("IX_reports_reporter");
+
+                    b.HasIndex("TargetOwnerAccountId")
+                        .HasDatabaseName("IX_reports_target_owner");
+
+                    b.HasIndex("ReporterAccountId", "TargetType", "TargetId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_reports_open_per_reporter_target")
+                        .HasFilter("status = 'Open' AND reporter_account_id IS NOT NULL");
+
+                    b.HasIndex("Status", "CreatedAt", "Id")
+                        .HasDatabaseName("IX_reports_status_created");
+
+                    b.ToTable("reports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_reports_details_length", "details IS NULL OR char_length(details) <= 300");
+
+                            t.HasCheckConstraint("CK_reports_reason", "reason IN ('Spam', 'Harassment', 'Inappropriate', 'Spoiler', 'Other')");
+
+                            t.HasCheckConstraint("CK_reports_status", "status IN ('Open', 'Resolved', 'Dismissed')");
+
+                            t.HasCheckConstraint("CK_reports_target_type", "target_type IN ('Comment', 'Profile', 'Rating')");
+                        });
+                });
+
             modelBuilder.Entity("Reelix.Domain.Notifications.NotificationDelivery", b =>
                 {
                     b.Property<Guid>("Id")
@@ -688,6 +805,12 @@ namespace Reelix.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
+
+                    b.Property<bool>("HiddenByModerator")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("hidden_by_moderator");
 
                     b.Property<Guid?>("SeriesId")
                         .HasColumnType("uuid")
@@ -1234,6 +1357,35 @@ namespace Reelix.Infrastructure.Persistence.Migrations
                     b.HasOne("Reelix.Domain.Gamification.AchievementDefinition", null)
                         .WithMany()
                         .HasForeignKey("DefinitionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reelix.Domain.Moderation.Block", b =>
+                {
+                    b.HasOne("Reelix.Domain.Users.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BlockedAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Reelix.Domain.Users.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("BlockerAccountId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Reelix.Domain.Moderation.Report", b =>
+                {
+                    b.HasOne("Reelix.Domain.Users.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("ReporterAccountId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Reelix.Domain.Users.UserAccount", null)
+                        .WithMany()
+                        .HasForeignKey("TargetOwnerAccountId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

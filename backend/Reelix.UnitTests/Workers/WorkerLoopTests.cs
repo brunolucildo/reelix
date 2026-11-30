@@ -233,6 +233,41 @@ public sealed class WorkerLoopTests
     }
 
     [Fact]
+    public async Task ReportRetention_RunsAtStartAndAgainEveryDay_AndSurvivesAFailedCycle()
+    {
+        var calls = 0;
+        await using var host = WorkerHost.Start(
+            (services, clock) =>
+            {
+                services.AddSingleton<Reelix.Application.Moderation.IReportRepository>(
+                    StubRepository<Reelix.Application.Moderation.IReportRepository>.Create((method, _) =>
+                    {
+                        Assert.Equal("DeleteExpiredAsync", method.Name);
+                        return ++calls == 1
+                            ? Task.FromException<int>(new InvalidOperationException("db is down"))
+                            : Task.FromResult(3);
+                    }));
+                services.AddScoped<Reelix.Application.Moderation.PurgeExpiredReportsUseCase>();
+            },
+            (provider, clock) => new Reelix.Api.Moderation.ReportRetentionWorker(
+                provider.GetRequiredService<IServiceScopeFactory>(),
+                provider.GetRequiredService<ILogger<Reelix.Api.Moderation.ReportRetentionWorker>>(),
+                clock));
+
+        await host.WaitForTimersAsync(1);
+        Assert.Single(host.Errors);
+        Assert.Equal(1, calls);
+
+        host.Clock.Advance(TimeSpan.FromHours(23));
+        Assert.Equal(1, calls);
+        host.Clock.Advance(TimeSpan.FromHours(1));
+        await host.WaitForTimersAsync(2);
+
+        Assert.Equal(2, calls);
+        Assert.Single(host.Errors);
+    }
+
+    [Fact]
     public async Task EveryWorker_StopsWithTheHostWhileWaiting()
     {
         var outbox = new Outbox();

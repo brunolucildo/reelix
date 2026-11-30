@@ -31,16 +31,19 @@ public sealed class CommentStore(ReelixDbContext dbContext) : ICommentStore, ICo
 
     public async Task<StoredPage<UserComment>> GetListedPageAsync(
         Guid viewerAccountId,
+        IReadOnlyCollection<Guid> hiddenAuthorIds,
         Guid targetId,
         ReviewTargetType targetType,
         int page,
         int pageSize,
         CancellationToken cancellationToken)
     {
+        var hidden = hiddenAuthorIds.ToArray();
         var comments = dbContext.UserComments
             .AsNoTracking()
             .Where(comment => comment.TargetId == targetId && comment.TargetType == targetType)
-            .Where(CommentVisibility.ListedTo(viewerAccountId));
+            .Where(CommentVisibility.ListedTo(viewerAccountId))
+            .Where(comment => !hidden.Contains(comment.AccountId));
         var totalCount = await comments.CountAsync(cancellationToken);
         var items = await comments
             .OrderByDescending(comment => comment.CreatedAt)

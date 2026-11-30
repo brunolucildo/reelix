@@ -28,9 +28,9 @@ module.exports = {
     '!src/test-utils/**',
   ],
   coverageReporters: ['text-summary', 'json-summary', 'lcov'],
-  // Floor = coverage measured when spec 0029 landed, rounded down (lines 38.65%, statements 37.60%,
-  // functions 28.02%, branches 30.57%). Raise it as tests grow; never lower it to pass a PR.
+  // Floor = coverage measured when spec 0030 landed, rounded down (lines 40.25%, statements 39.16%,
+  // functions 29.72%, branches 32.30%). Raise it as tests grow; never lower it to pass a PR.
   coverageThreshold: {
-    global: { lines: 38, statements: 37, functions: 28, branches: 30 },
+    global: { lines: 40, statements: 39, functions: 29, branches: 32 },
   },
 };

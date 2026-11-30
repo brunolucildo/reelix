@@ -13,12 +13,12 @@ internal static class GetPublicProfileHandler
         Guid accountId,
         CancellationToken cancellationToken)
     {
-        if (currentUser.SubjectId is null)
+        if (currentUser.SubjectId is not { } subjectId)
         {
             return Results.Unauthorized();
         }
 
-        var result = await useCase.ExecuteAsync(new GetPublicProfileQuery(accountId), cancellationToken);
+        var result = await useCase.ExecuteAsync(new GetPublicProfileQuery(subjectId, accountId), cancellationToken);
         return result.Profile is null ? Results.NotFound() : Results.Ok(PublicUserProfileResponse.From(result.Profile));
     }
 }

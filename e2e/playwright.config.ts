@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { apiOrigin, appEnv, jwtSecret, supabaseUrl, webOrigin, webPort } from './support/env';
+import { adminKey, apiOrigin, appEnv, jwtSecret, supabaseUrl, webOrigin, webPort } from './support/env';
 
 const isCI = Boolean(process.env.CI);
 
@@ -45,6 +45,7 @@ export default defineConfig({
       env: {
         Supabase__Url: supabaseUrl,
         Supabase__JwtSecret: jwtSecret ?? '',
+        Admin__ApiKey: adminKey,
         E2E__AllowedOrigin: webOrigin,
       },
     },

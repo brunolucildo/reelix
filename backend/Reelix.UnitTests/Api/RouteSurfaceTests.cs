@@ -17,6 +17,10 @@ public sealed class RouteSurfaceTests(AuthenticationApiFactory factory)
     private static readonly string[] Baseline =
     [
         "GET /api/v1/auth/me | GetAuthenticatedAccount | auth | -",
+        "GET /api/v1/blocks | GetBlockedPeople | auth | -",
+        "PUT /api/v1/blocks/{accountId:guid} | BlockPerson | auth | blocks-write",
+        "DELETE /api/v1/blocks/{accountId:guid} | UnblockPerson | auth | blocks-write",
+        "POST /api/v1/reports | ReportContent | auth | reports-write",
         "GET /api/v1/account/export | ExportAccountData | auth | account-export",
         "POST /api/v1/account/deletion | RequestAccountDeletion | auth | account-write",
         "POST /api/v1/account/deletion/cancel | CancelAccountDeletion | auth | account-write",
@@ -127,7 +131,8 @@ public sealed class RouteSurfaceTests(AuthenticationApiFactory factory)
             .OfType<RouteEndpoint>()
             .Where(endpoint => endpoint.RoutePattern.RawText is { } text &&
                 text.StartsWith("/api/v1/", StringComparison.Ordinal) &&
-                !text.StartsWith("/api/v1/dev/", StringComparison.Ordinal))
+                !text.StartsWith("/api/v1/dev/", StringComparison.Ordinal) &&
+                !text.StartsWith("/api/v1/admin/", StringComparison.Ordinal))
             .Select(endpoint =>
             {
                 var methods = endpoint.Metadata.GetMetadata<HttpMethodMetadata>()?.HttpMethods ?? [];

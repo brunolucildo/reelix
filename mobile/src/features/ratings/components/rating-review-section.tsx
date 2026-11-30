@@ -6,6 +6,7 @@ import { Button, ConfirmDialog, SectionHeader } from '@/components/ui';
 import type { CommentItem, ReviewTargetType } from '@/features/ratings/api/ratings-api';
 import { CommentCard } from '@/features/ratings/components/comment-card';
 import { CommentForm } from '@/features/ratings/components/comment-form';
+import { ReportDialog } from '@/features/moderation/components/report-dialog';
 import { RatingCard } from '@/features/ratings/components/rating-card';
 import { useReviewComments } from '@/features/ratings/hooks/use-review-comments';
 import { spacing } from '@/theme/tokens';
@@ -23,6 +24,7 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
   const { comments, items, revealed, save, remove, reveal } = useReviewComments(target);
   const [editing, setEditing] = useState<{ comment: CommentItem; content: string } | null>(null);
   const [commentToDelete, setCommentToDelete] = useState<CommentItem | null>(null);
+  const [commentToReport, setCommentToReport] = useState<CommentItem | null>(null);
 
   const beginEditing = (comment: CommentItem) => {
     const content = comment.content ?? revealed[comment.id];
@@ -77,6 +79,7 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
               onReveal={() => reveal.mutate(comment.id)}
               onEdit={() => beginEditing(comment)}
               onDelete={() => setCommentToDelete(comment)}
+              onReport={() => setCommentToReport(comment)}
             />
           ))}
           {comments.hasNextPage ? (
@@ -89,6 +92,14 @@ export function RatingReviewSection({ targetId, targetType, seriesId, allowRatin
           ) : null}
         </View>
       </SectionState>
+      <ReportDialog
+        visible={commentToReport !== null}
+        targetType="comment"
+        targetId={commentToReport?.id ?? ''}
+        subject="comentário"
+        authorName={commentToReport?.authorName}
+        onClose={() => setCommentToReport(null)}
+      />
       <ConfirmDialog
         visible={commentToDelete !== null}
         title="Excluir comentário?"

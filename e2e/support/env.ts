@@ -6,6 +6,8 @@ import { randomBytes } from 'node:crypto';
  * config is loaded by the runner and by every worker, so it is generated once and inherited.
  */
 process.env.E2E_JWT_SECRET ??= randomBytes(32).toString('hex');
+/** The owner's key for the administrative moderation routes (spec 0030), random per run as well. */
+process.env.E2E_ADMIN_KEY ??= randomBytes(32).toString('hex');
 
 export const apiPort = Number(process.env.E2E_API_PORT ?? 5135);
 export const webPort = Number(process.env.E2E_WEB_PORT ?? 8087);
@@ -25,3 +27,4 @@ export const appEnv = {
   EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_e2e',
 };
 export const jwtSecret = process.env.E2E_JWT_SECRET;
+export const adminKey = process.env.E2E_ADMIN_KEY ?? '';

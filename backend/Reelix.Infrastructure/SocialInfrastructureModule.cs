@@ -17,6 +17,7 @@ public static class SocialInfrastructureModule
         services.AddScoped<Reelix.Application.Notifications.IFriendships>(provider =>
             provider.GetRequiredService<FriendDirectory>());
         services.AddScoped<IAccountDataContributor, SocialAccountData>();
+        services.AddScoped<IFriendshipTerminator, FriendshipTerminator>();
         return services;
     }
 }

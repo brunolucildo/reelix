@@ -32,6 +32,13 @@ public sealed class PagePolicy
         _ => new ArgumentException(
             "A página deve ser positiva e o tamanho deve estar entre 1 e 50."));
 
+    /// <summary>Reports for the owner's moderation (spec 0030): pages 1 to 100,000 and 1 to 100 reports.</summary>
+    public static PagePolicy Moderation { get; } = new(
+        100_000,
+        100,
+        _ => new ArgumentException(
+            "A página deve ser positiva e o tamanho deve estar entre 1 e 100."));
+
     /// <summary>Tracking history and series: pages 1 to 100,000 and 1 to 100 items, one error per parameter.</summary>
     public static PagePolicy Tracking { get; } = new(
         100_000,

@@ -14,7 +14,7 @@ public static class Layers
     /// <summary>The business modules of ARCHITECTURE.md §4.2 whose data and repositories are private.</summary>
     public static readonly IReadOnlySet<string> Modules = new HashSet<string>
     {
-        "Authentication", "Catalog", "Tracking", "Lists", "Ratings", "Social", "Notifications", "Gamification", "Users",
+        "Authentication", "Catalog", "Tracking", "Lists", "Ratings", "Social", "Notifications", "Gamification", "Users", "Moderation",
     };
 
     public static bool IsIn(string @namespace, string layer) =>

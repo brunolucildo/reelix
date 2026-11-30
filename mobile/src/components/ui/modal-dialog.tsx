@@ -26,7 +26,8 @@ export function ModalDialog({ visible, title, onClose, busy = false, children }:
     if (!busy) onClose();
   };
   return (
-    <Modal transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={close}>
+    // The label names the dialog for assistive technology (axe: aria-dialog-name); React Native Web hands it to the dialog element.
+    <Modal aria-label={title} transparent animationType={reducedMotion ? 'none' : 'fade'} visible={visible} onRequestClose={close}>
       <SafeAreaView style={styles.overlay}>
         <Pressable
           accessibilityRole="button"

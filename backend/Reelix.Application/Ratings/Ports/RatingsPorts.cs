@@ -59,9 +59,13 @@ public interface ICommentStore
 /// <summary>Reads of comments a viewer may see (<see cref="CommentVisibility"/>).</summary>
 public interface ICommentReader
 {
-    /// <summary>The comments listed to the viewer, newest first (then by id).</summary>
+    /// <summary>
+    /// The comments listed to the viewer, newest first (then by id), without those of
+    /// <paramref name="hiddenAuthorIds"/> (the people blocked in either direction, spec 0030).
+    /// </summary>
     Task<StoredPage<UserComment>> GetListedPageAsync(
         Guid viewerAccountId,
+        IReadOnlyCollection<Guid> hiddenAuthorIds,
         Guid targetId,
         ReviewTargetType targetType,
         int page,

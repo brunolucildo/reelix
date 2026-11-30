@@ -21,6 +21,7 @@ public static class RateLimitingExtensions
             ["social-write"] = 8,
             ["notifications-write"] = 8,
             ["account-write"] = 5,
+            ["blocks-write"] = 5,
         };
 
     /// <summary>Policies with a longer window: permits per hour and caller (spec 0027: 3 exports per hour).</summary>
@@ -28,6 +29,7 @@ public static class RateLimitingExtensions
         new Dictionary<string, int>
         {
             ["account-export"] = 3,
+            ["reports-write"] = 10,
         };
 
     public static IServiceCollection AddReelixRateLimiting(this IServiceCollection services) =>
@@ -60,6 +62,19 @@ public static class RateLimitingExtensions
                             AutoReplenishment = true,
                         }));
             }
+
+            // The administrative routes (spec 0030, R11) share one bucket among every caller: the remote
+            // address is not trustworthy behind the proxy, so it cannot partition an attempt to guess the key.
+            options.AddPolicy("admin", _ =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    "admin",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 20,
+                        Window = Window,
+                        QueueLimit = 0,
+                        AutoReplenishment = true,
+                    }));
 
             options.OnRejected = async (context, cancellationToken) =>
             {
