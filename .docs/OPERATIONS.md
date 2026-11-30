@@ -13,8 +13,8 @@ Runbook do ambiente `Production` (spec `0028`, ADR `0025`). O código vence: se 
 
 ## 2. Configuração inicial (uma vez, pelo dono do projeto)
 
-1. **Supabase:** criar um projeto novo para produção (plano Pro antes do lançamento: o Free pausa por inatividade e não tem backup). Em Authentication: URL do site e URLs de redirecionamento do app (cadastro e recuperação de senha) e **SMTP próprio** (o padrão tem limite baixo). Anotar `Project URL`, a chave `service_role` e a connection string do **session pooler** (porta 5432 do pooler; o transaction pooler quebra prepared statements; a conexão direta pode ser só IPv6 e o runner do GitHub é IPv4). Escolher região próxima à do Railway.
-2. **Railway:** criar projeto e serviço (ex.: `reelix-api`), sem repositório ligado (o deploy vem do CI). Variáveis do serviço:
+1. **Supabase:** criar um projeto novo para produção (decisão de 2026-11-30: validar o pipeline no plano Free e passar para o Pro antes de ter usuários reais, porque o Free pausa por inatividade e não tem backup). Em Authentication: URL do site e URLs de redirecionamento do app (cadastro e recuperação de senha) e **SMTP próprio com o Resend** (decisão de 2026-11-30; exige um domínio seu com SPF/DKIM; o SMTP padrão tem limite baixo). Anotar `Project URL`, a chave `service_role` e a connection string do **session pooler** (porta 5432 do pooler; o transaction pooler quebra prepared statements; a conexão direta pode ser só IPv6 e o runner do GitHub é IPv4). Região: **EUA leste**, a mesma do Railway (decisão de 2026-11-30).
+2. **Railway:** criar projeto (região EUA leste) e serviço (ex.: `reelix-api`), sem repositório ligado (o deploy vem do CI). Variáveis do serviço:
 
 | Variável | Valor |
 | -------- | ----- |
