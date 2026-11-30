@@ -34,6 +34,8 @@ public static class Boundaries
         ["AchievementDefinitions"] = ["Gamification"],
         ["UserAchievements"] = ["Gamification"],
         ["GamificationPreferences"] = ["Gamification"],
+        ["Reports"] = ["Moderation"],
+        ["Blocks"] = ["Moderation"],
     };
 
     /// <summary>

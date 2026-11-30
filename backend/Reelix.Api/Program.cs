@@ -8,6 +8,7 @@ using Reelix.Api.Catalog;
 using Reelix.Api.Gamification;
 using Reelix.Api.Hosting;
 using Reelix.Api.Lists;
+using Reelix.Api.Moderation;
 using Reelix.Api.Notifications;
 using Reelix.Api.Notifications.Workers;
 using Reelix.Api.Ratings;
@@ -61,6 +62,7 @@ builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<CommentModerationWorker>();
 builder.Services.AddHostedService<AccountPurgeWorker>();
+builder.Services.AddHostedService<ReportRetentionWorker>();
 builder.Services.AddHostedService<SocialNotificationWorker>();
 builder.Services.AddHostedService<NotificationDeliveryWorker>();
 
@@ -106,6 +108,8 @@ app.MapRatingsCommentsEndpoints();
 app.MapSocialEndpoints();
 app.MapNotificationsEndpoints();
 app.MapGamificationEndpoints();
+app.MapModerationEndpoints();
+app.MapAdminModerationEndpoints(app.Configuration);
 
 foreach (var feature in ProductionConfiguration.DisabledOptionalFeatures(app.Configuration))
 {

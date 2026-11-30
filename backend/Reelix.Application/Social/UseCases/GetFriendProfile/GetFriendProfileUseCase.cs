@@ -1,6 +1,7 @@
 using Reelix.Application.Authentication;
 using Reelix.Application.Catalog;
 using Reelix.Application.Lists;
+using Reelix.Application.Moderation;
 using Reelix.Application.Users;
 using Reelix.Domain.Social;
 using Reelix.Domain.Users;
@@ -11,14 +12,15 @@ namespace Reelix.Application.Social;
 /// <c>GET /social/friends/{accountId}/profile</c>: a profile visible to the caller
 /// (<see cref="ProfileDiscovery.IsVisibleTo"/>). The biography shows only on a public profile;
 /// favorites and the sharing flags show only between accepted friends with the owner's consent.
-/// It never writes.
+/// A person blocked in either direction is "not found" (spec 0030). It never writes.
 /// </summary>
 public sealed class GetFriendProfileUseCase(
     IUserAccountRepository accounts,
     IUserProfileDirectory profiles,
     IFriendRelationshipReader relationships,
     ISharedFavoritesReader favorites,
-    ICatalogReferenceReader catalog)
+    ICatalogReferenceReader catalog,
+    IBlockDirectory blocks)
 {
     public const int FavoritesLimit = 100;
 
@@ -28,6 +30,13 @@ public sealed class GetFriendProfileUseCase(
     {
         var account = await accounts.FindAsync(query.SubjectId, cancellationToken);
         var viewerId = account?.Id ?? Guid.Empty;
+        if (account is not null &&
+            (await blocks.GetBlockedWithAsync(viewerId, cancellationToken)).Contains(query.FriendAccountId))
+        {
+            // Blocked in either direction: the same "not found" as a profile that is not visible (spec 0030, R8).
+            return new GetFriendProfileResult(null);
+        }
+
         var relationship = account is null
             ? null
             : (await relationships.GetWithAsync(viewerId, [query.FriendAccountId], cancellationToken))

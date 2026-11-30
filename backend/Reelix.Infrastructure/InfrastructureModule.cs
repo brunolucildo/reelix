@@ -28,6 +28,7 @@ public static class InfrastructureModule
             options.UseNpgsql(connectionString));
         services.AddMemoryCache(options => options.SizeLimit = 200);
         services.AddAuthenticationInfrastructure(configuration);
+        services.AddModerationInfrastructure();
         services.AddUsersInfrastructure();
         services.AddRatingsInfrastructure(configuration);
         services.AddSocialInfrastructure();

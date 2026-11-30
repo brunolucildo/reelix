@@ -225,7 +225,7 @@ public sealed class SocialUseCaseTests
         public IReadOnlyCollection<Guid> RequestedCards { get; private set; } = [];
 
         public GetFriendProfileUseCase ProfileUseCase() =>
-            new(FakeUserAccountRepository.SignedIn(caller), this, this, this, this);
+            new(FakeUserAccountRepository.SignedIn(caller), this, this, this, this, new FakeBlockDirectory());
 
         public SocialTimeline Timeline() => new(this, this, this, this, this);
 

@@ -42,6 +42,9 @@ public sealed class UserRating
 
     public ReviewAudience Audience { get; private set; }
 
+    /// <summary>The owner hid this rating after a report (spec 0030, R12): it stays private whatever the author sets.</summary>
+    public bool HiddenByModerator { get; private set; }
+
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
@@ -75,7 +78,15 @@ public sealed class UserRating
         ValidateValue(value);
         ValidateAudience(audience);
         Value = value;
-        Audience = audience;
+        Audience = HiddenByModerator ? ReviewAudience.Private : audience;
+        UpdatedAt = now;
+    }
+
+    /// <summary>The owner hides the rating from other people after a report (spec 0030, R12).</summary>
+    public void Hide(DateTimeOffset now)
+    {
+        HiddenByModerator = true;
+        Audience = ReviewAudience.Private;
         UpdatedAt = now;
     }
 

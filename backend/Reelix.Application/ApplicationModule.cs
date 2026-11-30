@@ -4,6 +4,7 @@ using Reelix.Application.Authentication;
 using Reelix.Application.Catalog;
 using Reelix.Application.Gamification;
 using Reelix.Application.Lists;
+using Reelix.Application.Moderation;
 using Reelix.Application.Notifications;
 using Reelix.Application.Ratings;
 using Reelix.Application.Social;
@@ -30,6 +31,7 @@ public static class ApplicationModule
         services.AddSocialApplication();
         services.AddNotificationsApplication();
         services.AddGamificationApplication();
+        services.AddModerationApplication();
         return services;
     }
 }

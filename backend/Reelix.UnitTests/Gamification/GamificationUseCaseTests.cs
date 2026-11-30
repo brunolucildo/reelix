@@ -4,6 +4,7 @@ using Reelix.Application.Gamification;
 using Reelix.Domain.Gamification;
 using Reelix.Domain.Users;
 using Reelix.UnitTests.Common;
+using Reelix.UnitTests.Support;
 
 namespace Reelix.UnitTests.Gamification;
 
@@ -188,9 +189,9 @@ public sealed class GamificationUseCaseTests
     public async Task PublicBadges_OfAnUnknownAccount_AreNull()
     {
         var fakes = new ReconciliationFakes { AccountExists = false };
-        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), new BadgesReader([]));
+        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), new BadgesReader([]), FakeUserAccountRepository.EverySubjectHasAnAccount(), new FakeBlockDirectory());
 
-        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid()), CancellationToken.None);
+        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         Assert.Null(result);
     }
@@ -200,9 +201,9 @@ public sealed class GamificationUseCaseTests
     {
         var fakes = new ReconciliationFakes { Statistics = Stats(movies: 1) };
         var reader = new BadgesReader([new PublicBadge("first-movie", "t", "d", Now)]);
-        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), reader);
+        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), reader, FakeUserAccountRepository.EverySubjectHasAnAccount(), new FakeBlockDirectory());
 
-        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid()), CancellationToken.None);
+        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         Assert.Contains("save", fakes.Events);
         Assert.Contains("commit", fakes.Events);
@@ -215,9 +216,9 @@ public sealed class GamificationUseCaseTests
     {
         var fakes = new ReconciliationFakes { Preferences = new GamificationPreferencesData(false, false, Now) };
         var reader = new BadgesReader([new PublicBadge("first-movie", "t", "d", Now)]);
-        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), reader);
+        var useCase = new GetPublicBadgesUseCase(Reconciler(fakes), reader, FakeUserAccountRepository.EverySubjectHasAnAccount(), new FakeBlockDirectory());
 
-        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid()), CancellationToken.None);
+        var result = await useCase.ExecuteAsync(new GetPublicBadgesQuery(Guid.NewGuid(), Guid.NewGuid()), CancellationToken.None);
 
         Assert.False(result!.IsPublic);
         Assert.Empty(result.Badges);

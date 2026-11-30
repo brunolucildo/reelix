@@ -15,6 +15,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Reelix.Application.Catalog;
+using Reelix.Application.Moderation;
 using Reelix.Application.Authentication;
 using Reelix.Application.Users;
 using Reelix.Domain.Users;
@@ -41,6 +42,8 @@ public class AuthenticationApiFactory : WebApplicationFactory<Program>
             services.RemoveAll<IUserProfileRepository>();
             services.RemoveAll<IUserPreferencesRepository>();
             services.RemoveAll<ICatalogTitleExistence>();
+            services.RemoveAll<IBlockDirectory>();
+            services.AddSingleton<IBlockDirectory>(new FakeBlockDirectory());
             services.AddSingleton<ICatalogProvider, CatalogEndpointTestServices.TmdbProvider>();
             services.AddSingleton<ICatalogGenreProvider, CatalogEndpointTestServices.TmdbGenreProvider>();
             services.AddSingleton<IExternalCatalogReferenceRepository,

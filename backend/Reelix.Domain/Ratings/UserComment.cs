@@ -68,6 +68,18 @@ public sealed class UserComment
 
     public DateTimeOffset UpdatedAt { get; private set; }
 
+    /// <summary>
+    /// The owner hides the comment after a report (spec 0030, R12): it becomes <c>Blocked</c>, a state an
+    /// edit by the author keeps, and any pending automated analysis is released.
+    /// </summary>
+    public void Hide(DateTimeOffset now)
+    {
+        ModerationStatus = CommentModerationStatus.Blocked;
+        ModerationLeaseId = null;
+        ModerationLeaseUntil = null;
+        UpdatedAt = now;
+    }
+
     public bool TryClaimModeration(Guid leaseId, DateTimeOffset leaseUntil, DateTimeOffset now)
     {
         if (!AutomatedAnalysisRequested ||

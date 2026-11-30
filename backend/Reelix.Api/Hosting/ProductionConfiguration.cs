@@ -43,6 +43,11 @@ public static class ProductionConfiguration
             disabled.Add("ExpoPush (remote push is off)");
         }
 
+        if (string.IsNullOrWhiteSpace(configuration["Admin:ApiKey"]))
+        {
+            disabled.Add("Admin:ApiKey (the administrative moderation routes are off)");
+        }
+
         return disabled;
     }
 }

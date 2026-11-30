@@ -46,6 +46,10 @@ public sealed class UserRatingConfiguration : IEntityTypeConfiguration<UserRatin
                 value => Enum.Parse<ReviewAudience>(value, ignoreCase: true))
             .HasMaxLength(20)
             .IsRequired();
+        builder.Property(rating => rating.HiddenByModerator)
+            .HasColumnName("hidden_by_moderator")
+            .HasDefaultValue(false)
+            .IsRequired();
         builder.Property(rating => rating.CreatedAt)
             .HasColumnName("created_at")
             .HasColumnType("timestamp with time zone")

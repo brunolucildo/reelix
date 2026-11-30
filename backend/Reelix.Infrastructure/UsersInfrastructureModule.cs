@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Reelix.Application.Authentication;
+using Reelix.Application.Moderation;
 using Reelix.Application.Users;
 using Reelix.Infrastructure.Persistence.Users;
 
@@ -12,6 +13,9 @@ public static class UsersInfrastructureModule
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IUserProfileDirectory, UserProfileDirectory>();
         services.AddScoped<IAccountDataContributor, UsersAccountData>();
+        services.AddScoped<ProfileReportTarget>();
+        services.AddScoped<IReportTargetReader>(provider => provider.GetRequiredService<ProfileReportTarget>());
+        services.AddScoped<IReportedContentModerator>(provider => provider.GetRequiredService<ProfileReportTarget>());
         services.AddScoped<UserPreferencesRepository>();
         services.AddScoped<IUserPreferencesRepository>(provider =>
             provider.GetRequiredService<UserPreferencesRepository>());

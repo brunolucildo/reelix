@@ -99,6 +99,20 @@ public sealed class UserProfile
         RatingsSharedWithFriends = ratingsSharedWithFriends;
     }
 
+    /// <summary>
+    /// The owner hides the profile after a report (spec 0030, R12): name, biography and avatar go back to
+    /// the neutral default and the profile is neither public nor discoverable. There is no lock: editing
+    /// again can show it again, and a new report hides it again.
+    /// </summary>
+    public void HideByModerator()
+    {
+        DisplayName = null;
+        Biography = null;
+        AvatarKey = null;
+        ProfileIsPublic = false;
+        IsDiscoverable = false;
+    }
+
     private static string? NormalizeOptional(string? value)
     {
         var trimmed = value?.Trim();

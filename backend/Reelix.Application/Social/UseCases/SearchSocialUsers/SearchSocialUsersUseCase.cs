@@ -1,4 +1,5 @@
 using Reelix.Application.Authentication;
+using Reelix.Application.Moderation;
 using Reelix.Application.Users;
 
 namespace Reelix.Application.Social;
@@ -10,7 +11,8 @@ namespace Reelix.Application.Social;
 public sealed class SearchSocialUsersUseCase(
     IUserAccountRepository accounts,
     IUserProfileDirectory profiles,
-    IFriendRelationshipReader relationships)
+    IFriendRelationshipReader relationships,
+    IBlockDirectory blocks)
 {
     public async Task<SearchSocialUsersResult> ExecuteAsync(
         SearchSocialUsersQuery query,
@@ -29,6 +31,13 @@ public sealed class SearchSocialUsersUseCase(
             normalizedQuery,
             Math.Clamp(query.Limit, 1, 25),
             cancellationToken);
+        if (account is not null)
+        {
+            // People blocked in either direction are not found (spec 0030, R8).
+            var hidden = await blocks.GetBlockedWithAsync(accountId, cancellationToken);
+            found = found.Where(card => !hidden.Contains(card.AccountId)).ToArray();
+        }
+
         if (found.Count == 0)
         {
             return new SearchSocialUsersResult([]);
