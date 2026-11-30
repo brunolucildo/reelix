@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** rascunho (aguarda confirmação do resumo e das premissas da §11)
+- **Status:** em implementação
 - **Slug:** ciclo-de-vida-da-conta-exportar-e-excluir
 - **Data:** 2026-11-29
 - **Atualizado em:** 2026-11-29
@@ -16,7 +16,7 @@
 
 - **Exportar meus dados:** a pessoa autenticada baixa um arquivo JSON com tudo o que o Reelix guarda sobre ela (perfil, preferências, favoritos, Quero assistir, listas, histórico, avaliações, comentários, amizades, notificações, conquistas).
 - **Excluir minha conta com 14 dias para desistir:** a pessoa confirma com a senha; a conta fica **desativada** por 14 dias (invisível para os outros, sem uso do app) e, passado o prazo, é **apagada de vez**. Entrar de novo dentro do prazo mostra "Sua conta será excluída em <data>" com "Cancelar exclusão".
-- **Anonimização:** na exclusão definitiva, avaliações e comentários **públicos** ficam como "Usuário removido" (sem nome, avatar nem vínculo com a conta); todo o restante pessoal é apagado; o usuário do Supabase Auth é removido.
+- **Anonimização:** na exclusão definitiva, avaliações e comentários **públicos** ficam como "Usuário Reelix" (sem nome, avatar nem vínculo com a conta); todo o restante pessoal é apagado; o usuário do Supabase Auth é removido.
 - Tela "Conta e dados" em Configurações com as duas ações; tela de conta em exclusão; job agendado que executa a exclusão definitiva.
 - Testes (xUnit, Jest, E2E), documentação, ADR.
 
@@ -57,7 +57,7 @@ Estado do código (2026-11-29): `UserAccount` (`Id`, `SupabaseUserId`, `CreatedA
 | R7  | `GET /api/v1/auth/me` informa `deletionScheduledFor` (ou nulo); o app, ao ver a data, mostra a tela "Sua conta será excluída em <data>" com "Cancelar exclusão", "Exportar meus dados" e "Sair" | Must | Given uma conta agendada, When abre o app, Then só essa tela aparece (nenhuma aba) |
 | R8  | Exclusão definitiva por um job agendado (`BackgroundService`, `TimeProvider`, ciclo de 1 hora): para cada conta com prazo vencido apaga os dados pessoais, anonimiza o conteúdo público, remove o usuário no Supabase Auth e marca a conta como apagada; é idempotente e retomável (falha em um passo não perde a conta, tenta no próximo ciclo) | Must | Given uma conta vencida, When o job roda, Then os critérios de R9 a R11 valem; Given o Supabase indisponível, Then a conta continua pendente e o job registra o erro sem derrubar o host |
 | R9  | **Apagado de vez:** perfil, preferências, gêneros, favoritos, Quero assistir, listas, histórico, notificações e dispositivos, conquistas e gamificação, amizades (nos dois lados), eventos sociais gerados por ela e notificações de outras contas que falam dela | Must | Given a conta apagada, When consulta cada tabela por `account_id`, Then 0 linhas pessoais; os amigos deixam de vê-la em listas e feeds |
-| R10 | **Anonimizado:** avaliações e comentários com audiência pública permanecem, sem nome, avatar nem vínculo com uma pessoa: a conta vira uma **lápide** ("Usuário removido", `SupabaseUserId` nulo, sem perfil); comentários só para amigos são apagados | Must | Given um comentário público e um para amigos, When a conta é apagada, Then o público aparece como "Usuário removido" para quem o lê e o de amigos não existe; as médias de notas não mudam |
+| R10 | **Anonimizado:** avaliações e comentários **públicos** permanecem, sem nome, avatar nem vínculo com uma pessoa: a conta vira uma **lápide** (sem perfil, `SupabaseUserId` nulo) e o autor aparece como "Usuário Reelix", o mesmo nome anônimo de autores com perfil privado; avaliações e comentários **privados** (a audiência é só `Private` ou `Public`; ninguém além da pessoa os lê) são apagados | Must | Given um comentário público e um privado, When a conta é apagada, Then o público aparece como "Usuário Reelix" para quem o lê e o privado não existe; as médias de notas não mudam |
 | R11 | O usuário do Supabase Auth é removido pela API de administração (`DELETE /auth/v1/admin/users/{id}`) por um adaptador de infraestrutura atrás de um port; a chave `service_role` vive só no servidor (configuração `Supabase:ServiceRoleKey`), nunca no app nem em log | Must | Given a configuração, Then o adaptador usa a chave só no servidor; Given o E2E host, Then o adaptador é um dublê local (nenhuma chamada externa) |
 | R12 | Tela "Conta e dados" em Configurações com "Exportar meus dados" (compartilha ou baixa o JSON) e "Excluir minha conta" (explica os 14 dias e a anonimização, pede a senha em `ConfirmDialog`); texto avisa que comentários públicos permanecem anônimos e que dá para apagá-los antes em Minhas avaliações | Must | Given Configurações, Then os dois atalhos existem; o fluxo de exclusão não dispara sem a senha; o texto cita o prazo e a anonimização |
 | R13 | Fronteiras respeitadas (ARCHITECTURE §4.2, testes de arquitetura da `0021`): cada módulo expõe ao Users um port de exportação e um de eliminação dos próprios dados; nenhum módulo lê tabela de outro | Must | Given `dotnet test backend/Reelix.ArchitectureTests`, Then 26+ regras verdes com allowlist vazia |
@@ -120,14 +120,14 @@ Estado do código (2026-11-29): `UserAccount` (`Id`, `SupabaseUserId`, `CreatedA
 
 - **Comando/verificação:** `dotnet test Reelix.sln -c Release` (com Docker), `python3 scripts/coverage-gate.py --min 97 ...`, `npm run test:coverage`, `npm run design:audit`, `npm run test:e2e`.
 - **Evidência esperada:** testes de integração mostram 0 linhas pessoais e conteúdo anônimo depois do job; E2E cobre exportar, excluir, desistir e conta desativada; migration gerada no script idempotente.
-- **Comportamento observável:** em Configurações a pessoa exporta seus dados e agenda a exclusão com a senha; durante os 14 dias só vê a tela de conta em exclusão; depois, a conta e o usuário no Supabase não existem e os comentários públicos aparecem como "Usuário removido".
+- **Comportamento observável:** em Configurações a pessoa exporta seus dados e agenda a exclusão com a senha; durante os 14 dias só vê a tela de conta em exclusão; depois, a conta e o usuário no Supabase não existem e os comentários públicos aparecem como "Usuário Reelix".
 
 ## 11. Perguntas abertas e premissas
 
 | Pergunta/Premissa | Impacto | Bloqueante? | Quem decide |
 | ----------------- | ------- | ----------- | ----------- |
 | Decisões do usuário (2026-11-29): anonimizar; 14 dias para desistir; exportação em JSON; confirmação por senha | R3 a R10 | — | Usuário (fechado) |
-| Premissa: comentários **só para amigos** são apagados (só os amigos sabiam quem escreveu); comentários e avaliações públicos viram "Usuário removido" | R10 | Não | Usuário |
+| Premissa (revista na implementação): o modelo só tem audiência `Private` e `Public`; privados são apagados, públicos ficam anônimos como "Usuário Reelix" (nome anônimo que o app já usa), em vez de um rótulo novo "Usuário removido" | R10 | Não | Usuário |
 | Premissa: a exportação inclui o nome de exibição dos amigos (já visível para a pessoa no app), nunca e-mail nem outros dados deles | R1 | Não | Usuário |
 | Premissa: no app, exportar usa o `Share` do React Native (nativo) e um download (web), sem dependência nova; arquivo `reelix-meus-dados-<data>.json` | R12 | Não | Tech lead |
 | Premissa: login recente = JWT emitido há até 5 minutos; o app refaz o login com a senha antes de agendar | R3, R4 | Não | Tech lead |
@@ -139,3 +139,4 @@ Estado do código (2026-11-29): `UserAccount` (`Id`, `SupabaseUserId`, `CreatedA
 | Data       | O que mudou | Motivo |
 | ---------- | ----------- | ------ |
 | 2026-11-29 | Criação do rascunho com as quatro decisões do quiz | Próxima etapa de desenvolvimento (REELIX-008) escolhida pelo usuário |
+| 2026-11-30 | Confirmada pelo usuário e em implementação. O modelo só tem audiência `Private`/`Public`: privados apagados, públicos anônimos como "Usuário Reelix"; conta desativada escondida via `IUserProfileDirectory` e filtros nas listas | Código lido na implementação |

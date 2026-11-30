@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Reelix.Application.Social;
 using Reelix.Infrastructure.Persistence.Social;
 
@@ -15,6 +16,7 @@ public static class SocialInfrastructureModule
         services.AddScoped<IFriendDirectory>(provider => provider.GetRequiredService<FriendDirectory>());
         services.AddScoped<Reelix.Application.Notifications.IFriendships>(provider =>
             provider.GetRequiredService<FriendDirectory>());
+        services.AddScoped<IAccountDataContributor, SocialAccountData>();
         return services;
     }
 }

@@ -11,8 +11,9 @@ namespace Reelix.Api.Authentication.Contracts;
 public sealed record AuthenticatedAccountResponse(
     Guid Id,
     string? Email,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? DeletionScheduledFor)
 {
     public static AuthenticatedAccountResponse From(GetAuthenticatedAccountResult account) =>
-        new(account.Id, account.Email, account.CreatedAt);
+        new(account.Id, account.Email, account.CreatedAt, account.DeletionScheduledFor);
 }

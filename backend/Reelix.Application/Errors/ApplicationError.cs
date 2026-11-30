@@ -38,6 +38,14 @@ public class ServiceUnavailableError(string message, string? title = null, Excep
 public class UnauthenticatedError(string message = "Autenticação necessária.", Exception? innerException = null)
     : ApplicationError(message, null, innerException);
 
+/// <summary>The caller must confirm the password again before this sensitive action (HTTP 401, <c>recent_login_required</c>).</summary>
+public class RecentLoginRequiredError(string message = "Confirme sua senha de novo para continuar.")
+    : ApplicationError(message, "Confirme sua senha");
+
+/// <summary>The account is deactivated by a pending deletion (HTTP 403, <c>account_pending_deletion</c>).</summary>
+public class AccountDeactivatedError(string message = "Sua conta está em exclusão. Cancele a exclusão para voltar a usar o Reelix.")
+    : ApplicationError(message, "Conta em exclusão");
+
 /// <summary>
 /// What went wrong with an external dependency, independent of any transport. The Api turns it
 /// (and the stable <see cref="ExternalDependencyError.Code"/>) into an HTTP status in one place.

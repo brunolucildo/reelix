@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Microsoft.Extensions.Options;
 using Reelix.Application.Ratings;
 using Reelix.Infrastructure.Persistence.Ratings;
@@ -42,6 +43,7 @@ public static class RatingsInfrastructureModule
                 client.BaseAddress = new Uri(options.BaseUrl);
                 client.Timeout = TimeSpan.FromSeconds(options.TimeoutSeconds);
             });
+        services.AddScoped<IAccountDataContributor, RatingsAccountData>();
         return services;
     }
 }

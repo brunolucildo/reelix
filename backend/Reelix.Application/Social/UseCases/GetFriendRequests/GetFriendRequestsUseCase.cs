@@ -8,7 +8,8 @@ namespace Reelix.Application.Social;
 public sealed class GetFriendRequestsUseCase(
     IUserAccountRepository accounts,
     IFriendRelationshipReader relationships,
-    IUserProfileDirectory profiles)
+    IUserProfileDirectory profiles,
+    IInactiveAccountDirectory inactive)
 {
     public const int PageSize = 20;
 
@@ -30,9 +31,10 @@ public sealed class GetFriendRequestsUseCase(
             PageSize + 1,
             cancellationToken);
         var page = requests.Take(PageSize).ToArray();
+        var inactiveIds = await inactive.GetInactiveAsync(page.Select(item => item.OtherAccountId).ToArray(), cancellationToken);
         var cards = await profiles.GetCardsAsync(page.Select(item => item.OtherAccountId).ToArray(), cancellationToken);
         return new GetFriendRequestsResult(new SocialPage<FriendRequest>(
-            page.Select(item => new FriendRequest(
+            page.Where(item => !inactiveIds.Contains(item.OtherAccountId)).Select(item => new FriendRequest(
                     item.RelationshipId,
                     item.OtherAccountId,
                     DisplayNamePolicy.Shown(cards.GetValueOrDefault(item.OtherAccountId)?.DisplayName),

@@ -24,6 +24,12 @@ public static class CurrentUserExtensions
     /// <summary>The caller's e-mail claim, when the token carries one.</summary>
     public static string? GetEmail(this ClaimsPrincipal user) =>
         user.FindFirst("email")?.Value;
+
+    /// <summary>When the token was issued (<c>iat</c>, seconds since the epoch), or null when absent or invalid.</summary>
+    public static DateTimeOffset? GetIssuedAt(this ClaimsPrincipal user) =>
+        long.TryParse(user.FindFirst("iat")?.Value, out var seconds)
+            ? DateTimeOffset.FromUnixTimeSeconds(seconds)
+            : null;
 }
 
 /// <summary>The authenticated caller of the current request.</summary>
@@ -34,6 +40,9 @@ public interface ICurrentUser
 
     /// <summary>The e-mail claim of the token, when present.</summary>
     string? Email { get; }
+
+    /// <summary>When the token was issued (<c>iat</c>), when present.</summary>
+    DateTimeOffset? IssuedAt { get; }
 }
 
 internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : ICurrentUser
@@ -44,4 +53,6 @@ internal sealed class CurrentUser(IHttpContextAccessor httpContextAccessor) : IC
         User is { } user && user.ReadSubjectId(out var subjectId) ? subjectId : null;
 
     public string? Email => User?.GetEmail();
+
+    public DateTimeOffset? IssuedAt => User?.GetIssuedAt();
 }

@@ -28,7 +28,7 @@ public sealed class SocialUseCaseTests
         var useCase = new AcceptFriendRequestUseCase(FakeUserAccountRepository.SignedIn(caller), store, FixedTimeProvider.AtDefault());
 
         var result = await useCase.ExecuteAsync(
-            new AcceptFriendRequestCommand(caller.SupabaseUserId, relationship.Id),
+            new AcceptFriendRequestCommand(caller.SupabaseUserId!.Value, relationship.Id),
             CancellationToken.None);
 
         Assert.Null(result.Relationship);
@@ -46,7 +46,7 @@ public sealed class SocialUseCaseTests
         var useCase = new AcceptFriendRequestUseCase(FakeUserAccountRepository.SignedIn(recipient), store, FixedTimeProvider.AtDefault());
 
         var result = await useCase.ExecuteAsync(
-            new AcceptFriendRequestCommand(recipient.SupabaseUserId, relationship.Id),
+            new AcceptFriendRequestCommand(recipient.SupabaseUserId!.Value, relationship.Id),
             CancellationToken.None);
 
         Assert.Equal(new FriendshipAction(relationship.Id, FriendshipStatus.Accepted), result.Relationship);
@@ -65,7 +65,7 @@ public sealed class SocialUseCaseTests
         var store = new TestRelationshipStore(relationship);
         var useCase = new DeclineFriendRequestUseCase(FakeUserAccountRepository.SignedIn(recipient), store, FixedTimeProvider.AtDefault());
 
-        await useCase.ExecuteAsync(new DeclineFriendRequestCommand(recipient.SupabaseUserId, relationship.Id), CancellationToken.None);
+        await useCase.ExecuteAsync(new DeclineFriendRequestCommand(recipient.SupabaseUserId!.Value, relationship.Id), CancellationToken.None);
 
         Assert.True(store.SaveWasCalled);
         Assert.Null(store.SavedEvent);
@@ -91,7 +91,7 @@ public sealed class SocialUseCaseTests
         };
 
         var result = (await world.ProfileUseCase().ExecuteAsync(
-            new GetFriendProfileQuery(caller.SupabaseUserId, friendAccountId),
+            new GetFriendProfileQuery(caller.SupabaseUserId!.Value, friendAccountId),
             CancellationToken.None)).Profile;
 
         Assert.NotNull(result);
@@ -108,7 +108,7 @@ public sealed class SocialUseCaseTests
         var world = new TestWorld(caller, friendAccountId, FriendRelationshipStatus.Pending);
 
         var result = await world.ProfileUseCase().ExecuteAsync(
-            new GetFriendProfileQuery(caller.SupabaseUserId, friendAccountId),
+            new GetFriendProfileQuery(caller.SupabaseUserId!.Value, friendAccountId),
             CancellationToken.None);
 
         Assert.Null(result.Profile);
@@ -134,7 +134,7 @@ public sealed class SocialUseCaseTests
         };
 
         var result = (await world.ProfileUseCase().ExecuteAsync(
-            new GetFriendProfileQuery(caller.SupabaseUserId, friendAccountId),
+            new GetFriendProfileQuery(caller.SupabaseUserId!.Value, friendAccountId),
             CancellationToken.None)).Profile;
 
         Assert.NotNull(result);
@@ -160,7 +160,7 @@ public sealed class SocialUseCaseTests
         var useCase = new GetFriendActivitiesUseCase(FakeUserAccountRepository.SignedIn(caller), world.Timeline());
 
         var result = (await useCase.ExecuteAsync(
-            new GetFriendActivitiesQuery(caller.SupabaseUserId, friendAccountId, null),
+            new GetFriendActivitiesQuery(caller.SupabaseUserId!.Value, friendAccountId, null),
             CancellationToken.None)).Activities;
 
         Assert.Equal(caller.Id, world.ActivityCallerId);

@@ -56,7 +56,7 @@ public sealed class FakeUserAccountRepository : IUserAccountRepository
 
     public FakeUserAccountRepository WithAccount(UserAccount account)
     {
-        _accounts[account.SupabaseUserId] = account;
+        _accounts[account.SupabaseUserId!.Value] = account;
         return this;
     }
 
@@ -82,6 +82,30 @@ public sealed class FakeUserAccountRepository : IUserAccountRepository
     {
         Record("ensure", supabaseUserId);
         return Task.FromResult(AccountOf(supabaseUserId));
+    }
+
+    public Task<UserAccount?> FindByIdAsync(Guid accountId, CancellationToken cancellationToken) =>
+        Task.FromResult(_accounts.Values.SingleOrDefault(account => account.Id == accountId));
+
+    public Task<IReadOnlyList<UserAccount>> GetDueForPurgeAsync(
+        DateTimeOffset now,
+        int limit,
+        CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<UserAccount>>(_accounts.Values
+            .Where(account => account.IsDueForPurge(now))
+            .OrderBy(account => account.DeletionScheduledFor)
+            .Take(limit)
+            .ToArray());
+
+    /// <summary>The accounts saved through <see cref="SaveAsync"/>, in call order.</summary>
+    public IReadOnlyList<UserAccount> Saved => [.. _saved];
+
+    private readonly ConcurrentQueue<UserAccount> _saved = new();
+
+    public Task SaveAsync(UserAccount account, CancellationToken cancellationToken)
+    {
+        _saved.Enqueue(account);
+        return Task.CompletedTask;
     }
 
     private void Record(string call, Guid supabaseUserId)

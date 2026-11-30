@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Reelix.Application.Authentication;
 using Reelix.Application.Catalog;
 using Reelix.Infrastructure.Persistence;
 using Reelix.TestSupport;
@@ -48,6 +49,10 @@ public sealed class E2EApiFactory(E2EHostSettings settings) : WebApplicationFact
             services.RemoveAll<ICatalogGenreProvider>();
             services.AddSingleton<ICatalogProvider>(catalog);
             services.AddSingleton<ICatalogGenreProvider>(catalog);
+
+            // Nothing leaves the machine: the identity removal of the account deletion is a local no-op.
+            services.RemoveAll<IIdentityAccountRemover>();
+            services.AddSingleton<IIdentityAccountRemover, LocalIdentityAccountRemover>();
 
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, _jwt.ApplyTo);
             services.AddSingleton<IStartupFilter, ReadyEndpoint>();
