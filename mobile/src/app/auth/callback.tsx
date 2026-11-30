@@ -9,6 +9,14 @@ import { useAuthSession } from '@/providers/auth-provider';
 import { useToast } from '@/providers/toast-provider';
 import { supabase } from '@/services/supabase';
 
+function parseUrl(value: string | null): URL | null {
+  try {
+    return value ? new URL(value) : null;
+  } catch {
+    return null;
+  }
+}
+
 function getParameter(url: URL | null, name: string): string | null {
   if (!url) {
     return null;
@@ -47,6 +55,7 @@ export default function AuthCallbackScreen() {
     access_token?: string | string[];
     refresh_token?: string | string[];
     error?: string | string[];
+    error_code?: string | string[];
   }>();
   const incomingUrl = Linking.useLinkingURL();
   const { session } = useAuthSession();
@@ -81,14 +90,18 @@ export default function AuthCallbackScreen() {
 
     const completeAuthentication = async () => {
       try {
-        const url = incomingUrl ? new URL(incomingUrl) : null;
+        const url = parseUrl(incomingUrl);
         const code = getParameter(url, 'code') ?? first(params.code);
         const tokenHash = getParameter(url, 'token_hash') ?? first(params.token_hash);
         const otpType = getEmailOtpType(getParameter(url, 'type') ?? first(params.type) ?? null);
         const accessToken = getParameter(url, 'access_token') ?? first(params.access_token);
         const refreshToken = getParameter(url, 'refresh_token') ?? first(params.refresh_token);
         const flow = getParameter(url, 'flow') ?? first(params.flow);
-        const linkError = getParameter(url, 'error') ?? first(params.error);
+        const linkError =
+          getParameter(url, 'error') ??
+          first(params.error) ??
+          getParameter(url, 'error_code') ??
+          first(params.error_code);
 
         if (linkError) {
           throw new Error('The authentication link is invalid or expired.');
@@ -140,7 +153,11 @@ export default function AuthCallbackScreen() {
     return () => {
       active = false;
     };
-  }, [incomingUrl, params.access_token, params.code, params.error, params.flow, params.refresh_token, params.token_hash, params.type, showError]);
+  }, [incomingUrl, params.access_token, params.code, params.error, params.error_code, params.flow, params.refresh_token, params.token_hash, params.type, showError]);
+
+  // Where "Pedir novo link" leads: the screen that sent the e-mail (spec 0029, R2).
+  const requestedFlow = first(params.flow) ?? getParameter(parseUrl(incomingUrl), 'flow');
+  const newLinkHref = requestedFlow === 'recovery' ? '/forgot-password' : requestedFlow === 'signup' ? '/sign-up' : null;
 
   return (
     <AuthScreen
@@ -149,6 +166,7 @@ export default function AuthCallbackScreen() {
     >
       {error ? (
         <>
+          {newLinkHref ? <AuthLink href={newLinkHref} label="Pedir novo link" /> : null}
           <AuthLink href="/" label="Voltar para entrar" />
         </>
       ) : (

@@ -52,6 +52,11 @@ export function isUnauthorizedError(error: unknown): error is ApiError {
   return error instanceof ApiError && error.status === 401 && error.code !== 'recent_login_required';
 }
 
+/** The API answered 404: the thing asked for does not exist or is not visible to the caller. */
+export function isNotFoundError(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.status === 404;
+}
+
 /** The account has a deletion pending and the API only answers the account routes (HTTP 403). */
 export function isAccountPendingDeletionError(error: unknown): error is ApiError {
   return error instanceof ApiError && error.status === 403 && error.code === 'account_pending_deletion';

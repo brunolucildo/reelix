@@ -4,6 +4,7 @@ import { SectionState } from '@/components/feedback/section-state';
 import { Button, Screen } from '@/components/ui';
 import { ActivityHeader } from '@/features/social/components/activity-header';
 import { DiscoverSection } from '@/features/social/components/discover-section';
+import { InviteFriends } from '@/features/social/components/invite-friends';
 import { FriendsSection } from '@/features/social/components/friends-section';
 import { RemoveFriendDialog } from '@/features/social/components/remove-friend-dialog';
 import { RequestsSection } from '@/features/social/components/requests-section';
@@ -38,6 +39,8 @@ export default function SocialScreen() {
               pendingRequests={allIncoming.length}
               hasMorePendingRequests={Boolean(incoming.hasNextPage)}
             />
+
+            <InviteFriends />
 
             <SectionState
               loading={canLoad && activeQuery.isPending}

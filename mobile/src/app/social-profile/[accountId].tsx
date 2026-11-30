@@ -1,11 +1,12 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 
 import { SectionState } from '@/components/feedback/section-state';
 import { ScreenHeader } from '@/components/navigation/screen-header';
-import { Button, ConfirmDialog, ErrorState, Screen, SectionHeader, Skeleton } from '@/components/ui';
+import { Button, ConfirmDialog, EmptyState, ErrorState, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useAccount } from '@/features/account/hooks/use-account';
 import { AchievementMedal } from '@/features/gamification/components/achievement-medal';
 import { ModalDialog } from '@/components/ui/modal-dialog';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
@@ -14,6 +15,7 @@ import { FriendProfileHeader } from '@/features/social/components/friend-profile
 import { SocialActivityCard } from '@/features/social/components/social-activity-card';
 import { type FriendProfileTab, useFriendProfile } from '@/features/social/hooks/use-friend-profile';
 import { borderWidths, colors, dimensions, fontFamily, lineHeights, radii, spacing, typography } from '@/theme/tokens';
+import { isNotFoundError } from '@/lib/api-error';
 import { formatDate } from '@/lib/format';
 
 const profileTabs = [
@@ -38,7 +40,19 @@ export default function SocialProfileScreen() {
   const { profile, badges, activities, canSeeActivities, relationshipAction, allActivities } =
     useFriendProfile(accountId, tab, () => setManageFriendship(false));
 
-  if (profile.isPending) {
+  // A link to the own profile opens the Profile tab instead of a "friend" screen (spec 0029, R5). The
+  // API answers 404 for an account with no profile row yet, so the own id is also checked here.
+  const account = useAccount(true);
+  const isSelf =
+    profile.data?.isSelf === true ||
+    (Boolean(accountId) && account.data?.id.toLowerCase() === accountId.toLowerCase());
+  useEffect(() => {
+    if (isSelf) {
+      router.replace('/profile');
+    }
+  }, [isSelf, router]);
+
+  if (profile.isPending || isSelf) {
     return (
       <Screen gap="large">
         <ScreenHeader title="Perfil" back={goBack} />
@@ -47,6 +61,21 @@ export default function SocialProfileScreen() {
           <Skeleton width="60%" height={spacing.large} />
           <Skeleton height={dimensions.controlHeight} radius="medium" />
         </View>
+      </Screen>
+    );
+  }
+
+  // Private, deactivated and unknown profiles all answer 404 and look the same: the screen never
+  // says which one it is (spec 0029, R5).
+  if (profile.isError && isNotFoundError(profile.error) && !account.isPending) {
+    return (
+      <Screen gap="large">
+        <ScreenHeader title="Perfil indisponível" back={goBack} />
+        <EmptyState
+          title="Este perfil não está disponível."
+          description="O perfil pode ser privado, não existir mais ou o link pode estar incorreto."
+          action={{ label: 'Ir para o Social', onPress: () => router.replace('/social') }}
+        />
       </Screen>
     );
   }
