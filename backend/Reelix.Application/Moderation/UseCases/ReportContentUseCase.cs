@@ -34,7 +34,7 @@ public sealed class ReportContentUseCase(
         var open = await reports.FindOpenAsync(account.Id, targetType, command.TargetId, cancellationToken);
         if (open is not null)
         {
-            return new ReportContentResult(open.Id, false);
+            return new ReportContentResult(open.Id, false, open.TargetOwnerAccountId);
         }
 
         var report = Report.Create(
@@ -47,6 +47,6 @@ public sealed class ReportContentUseCase(
             content.Snapshot,
             clock.GetUtcNow());
         await reports.AddAsync(report, cancellationToken);
-        return new ReportContentResult(report.Id, true);
+        return new ReportContentResult(report.Id, true, report.TargetOwnerAccountId);
     }
 }

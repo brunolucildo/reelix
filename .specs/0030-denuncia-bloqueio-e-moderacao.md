@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (código, testes e docs; falta a validação no aparelho e a `Admin__ApiKey` em produção)
 - **Slug:** denuncia-bloqueio-e-moderacao
 - **Data:** 2026-11-30
-- **Atualizado em:** 2026-11-30 (refinada)
+- **Atualizado em:** 2026-11-30 (implementada)
 - **Owner:** Usuário
 - **Relacionados:** REELIX-010 (e REELIX-017, que depende dele); specs `0007` (avaliações e comentários), `0009` (social), `0006` (perfil), `0011` (gamificação), `0027` (conta desativada, exportação e exclusão), `0028` (produção e segredos), `0029` (links e convite); ADR 0018 (fronteiras por módulo); `Reelix.ArchitectureTests/Boundaries.cs`; `Reelix.Domain/Ratings/CommentVisibility.cs`; `Reelix.Domain/Users/ProfileDiscovery`; `CommentModerationWorker`
 
@@ -150,3 +150,4 @@ O app tem comentários públicos em títulos e episódios, perfis públicos com 
 | ---------- | ----------- | ------ |
 | 2026-11-30 | Criação | Quiz do usuário: alvos comentário, perfil e avaliação; motivos fixos; bloqueio nos dois sentidos; moderação só pela API com chave de administrador |
 | 2026-11-30 | Refinada: rotas com o prefixo real `/api/v1` e lista das rotas administrativas no `RouteSurfaceTests` (fora do OpenAPI); alvo `rating` ligado à atividade de avaliação do feed e ao `UserRating.Id` (R3); uma denúncia aberta por denunciante e alvo (R4); limite compartilhado e 404 sem chave configurada nas rotas de administração (R11); `hide` reaproveita o estado `Blocked` do comentário, que a edição preserva (R12); retrato do conteúdo no momento da denúncia (R20, novo, necessário para o dono revisar); exportação sem o retrato e exclusão apagando o retrato (R14); lista das superfícies do bloqueio com as rotas reais (R8); premissa do `hide` de perfil simplificada, sem trava | Auditoria contra o código: os endpoints usam `/api/v1`, só a atividade de avaliação de amigo expõe notas, `UserComment.Update` preserva `Blocked`, o IP é forjável atrás do proxy (spec `0028`), o conteúdo denunciado pode mudar depois do relato |
+| 2026-11-30 | Implementada. Ajustes em relação à spec: `POST /reports` devolve também `ownerAccountId` (para "Bloquear também", pois a resposta de comentários não traz a conta do autor); o bloqueio apaga a relação em vez de marcá-la como removida; `hide` de avaliação usa `hidden_by_moderator` e o `UPSERT` respeita a marca; a retenção (R15) roda em `ReportRetentionWorker` diário; `ModalDialog` ganhou `aria-label` (o axe acusou `aria-dialog-name`). Jest 210, E2E 41, backend 985 | Plano `.plans/0030-denuncia-bloqueio-e-moderacao-plan.md` |

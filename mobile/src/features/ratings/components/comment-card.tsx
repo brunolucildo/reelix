@@ -14,10 +14,12 @@ type Props = {
   onReveal: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  /** Opens the report sheet; offered only on the comments of other people (spec 0030). */
+  onReport?: () => void;
 };
 
 /** One comment: author, audience and date; spoilers stay hidden until "Mostrar spoiler". */
-export function CommentCard({ comment, revealedContent, isRevealing, isDeleting, onReveal, onEdit, onDelete }: Props) {
+export function CommentCard({ comment, revealedContent, isRevealing, isDeleting, onReveal, onEdit, onDelete, onReport }: Props) {
   const visibleContent = revealedContent ?? comment.content;
   const hidden = visibleContent === null || visibleContent === undefined;
   const canReveal = comment.moderationStatus === 'published' && (comment.containsSpoiler || comment.possibleSpoiler);
@@ -60,6 +62,10 @@ export function CommentCard({ comment, revealedContent, isRevealing, isDeleting,
             <Button label="Editar comentário" variant="quiet" size="sm" disabled={hidden} onPress={onEdit} />
           ) : null}
           <Button label="Excluir comentário" variant="quiet" size="sm" loading={isDeleting} onPress={onDelete} />
+        </View>
+      ) : onReport && comment.moderationStatus === 'published' ? (
+        <View style={styles.actions}>
+          <Button label="Denunciar comentário" variant="quiet" size="sm" onPress={onReport} />
         </View>
       ) : null}
     </View>

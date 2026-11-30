@@ -21,10 +21,10 @@ internal static class ReportContentHandler
         var result = await useCase.ExecuteAsync(
             new ReportContentCommand(subjectId, request.TargetType, request.TargetId, request.Reason, request.Details),
             cancellationToken);
-        return result.ReportId is not { } reportId
+        return result is not { ReportId: { } reportId, OwnerAccountId: { } ownerAccountId }
             ? Results.NotFound()
             : result.Created
-                ? Results.Created($"/api/v1/reports/{reportId}", new ReportCreatedResponse(reportId))
-                : Results.Ok(new ReportCreatedResponse(reportId));
+                ? Results.Created($"/api/v1/reports/{reportId}", new ReportCreatedResponse(reportId, ownerAccountId))
+                : Results.Ok(new ReportCreatedResponse(reportId, ownerAccountId));
     }
 }

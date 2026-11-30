@@ -16,6 +16,7 @@ export default function SettingsScreen() {
           onPress={() => router.push({ pathname: '/onboarding', params: { edit: '1' } })}
         />
         <ListRow label="Notificações" onPress={() => router.push('/notifications')} />
+        <ListRow label="Pessoas bloqueadas" onPress={() => router.push('/blocked-people')} />
         <ListRow label="Conta e dados" onPress={() => router.push('/account')} />
       </View>
     </Screen>

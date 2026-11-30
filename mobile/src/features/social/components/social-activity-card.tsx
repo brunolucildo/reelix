@@ -3,7 +3,10 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import FilmIcon from '@/assets/brand/navigation-icons/films.svg';
 import RatingIcon from '@/assets/brand/navigation-icons/rating.svg';
+import { useState } from 'react';
+
 import { Button, Poster, Skeleton } from '@/components/ui';
+import { ReportDialog } from '@/features/moderation/components/report-dialog';
 import { UserAvatar } from '@/components/ui/user-avatar';
 import type { SocialActivityData } from '@/features/social/api/social-api';
 import { useActivityTitle } from '@/features/social/hooks/use-activity-title';
@@ -12,6 +15,7 @@ import { formatActivityTime } from '@/lib/format';
 
 export function SocialActivityCard({ activity, compact = false }: { activity: SocialActivityData; compact?: boolean }) {
   const router = useRouter();
+  const [reporting, setReporting] = useState(false);
   const title = useActivityTitle(activity, compact);
   const typeLabel = activity.targetType === 'movie' ? 'Filme' : activity.targetType === 'series' ? 'Série' : 'Episódio';
   const isRating = activity.activityType === 'ratingUpdated';
@@ -48,6 +52,18 @@ export function SocialActivityCard({ activity, compact = false }: { activity: So
     </>}
     </Pressable>
     {title.isError ? <Button label="Tentar novamente" onPress={() => void title.refetch()} variant="quiet" /> : null}
+    {isRating ? <>
+      <Button label="Denunciar avaliação" variant="quiet" size="sm" onPress={() => setReporting(true)} />
+      <ReportDialog
+        visible={reporting}
+        targetType="rating"
+        targetId={activity.id}
+        subject="avaliação"
+        authorName={activity.actorDisplayName}
+        authorAccountId={activity.actorAccountId}
+        onClose={() => setReporting(false)}
+      />
+    </> : null}
   </View>;
 }
 

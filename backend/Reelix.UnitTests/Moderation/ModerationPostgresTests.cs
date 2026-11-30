@@ -124,6 +124,8 @@ public sealed class ModerationPostgresTests(PostgresAuthorizationFixture fixture
         Assert.Equal(HttpStatusCode.Created, report.Status);
         Assert.Equal(HttpStatusCode.OK, again.Status);
         Assert.Equal(reportId, again.Body.GetProperty("id").GetGuid());
+        Assert.Equal(author.AccountId, report.Body.GetProperty("ownerAccountId").GetGuid());
+        Assert.Equal(author.AccountId, again.Body.GetProperty("ownerAccountId").GetGuid());
         Assert.Single(await CommentsSeenByAsync(reporter, titleId));
 
         await CallAsync(author.Subject, HttpMethod.Put, $"/api/v1/comments/{commentId}", new

@@ -10,6 +10,8 @@ import { useAccount } from '@/features/account/hooks/use-account';
 import { AchievementMedal } from '@/features/gamification/components/achievement-medal';
 import { ModalDialog } from '@/components/ui/modal-dialog';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
+import { BlockPersonDialog } from '@/features/moderation/components/block-person-dialog';
+import { ReportDialog } from '@/features/moderation/components/report-dialog';
 import { FavoritePoster } from '@/features/social/components/favorite-poster';
 import { FriendProfileHeader } from '@/features/social/components/friend-profile-header';
 import { SocialActivityCard } from '@/features/social/components/social-activity-card';
@@ -30,6 +32,8 @@ export default function SocialProfileScreen() {
   const [tab, setTab] = useState<FriendProfileTab>('overview');
   const [selectedBadge, setSelectedBadge] = useState<PublicBadges['badges'][number] | null>(null);
   const [manageFriendship, setManageFriendship] = useState(false);
+  const [reportingProfile, setReportingProfile] = useState(false);
+  const [blocking, setBlocking] = useState(false);
   const [favoriteFilter, setFavoriteFilter] = useState<'all' | 'movie' | 'series'>('all');
   const [favoriteLimit, setFavoriteLimit] = useState(12);
   const goBack = () => {
@@ -117,6 +121,12 @@ export default function SocialProfileScreen() {
           onBack={goBack}
           onSelectTab={setTab}
         />
+        {!profile.data.isSelf ? (
+          <View style={styles.safety}>
+            <Button label="Denunciar perfil" variant="quiet" size="sm" onPress={() => setReportingProfile(true)} />
+            <Button label="Bloquear" variant="quiet" size="sm" onPress={() => setBlocking(true)} />
+          </View>
+        ) : null}
         <SegmentedControl appearance="underline" accessibilityLabel="Seções do perfil" options={profileTabs} value={tab} onChange={setTab} />
         {tab === 'overview' || tab === 'badges' ? <>
         <SectionHeader title={tab === 'overview' ? 'Medalhas em destaque' : 'Conquistas públicas'} />
@@ -193,6 +203,21 @@ export default function SocialProfileScreen() {
           <Text style={styles.badgeDate}>Conquistada em {formatDate(selectedBadge.firstEarnedAt)}</Text>
         </> : null}
       </ModalDialog>
+      <ReportDialog
+        visible={reportingProfile}
+        targetType="profile"
+        targetId={accountId}
+        subject="perfil"
+        authorName={profile.data.displayName}
+        authorAccountId={accountId}
+        onClose={() => setReportingProfile(false)}
+      />
+      <BlockPersonDialog
+        visible={blocking}
+        accountId={accountId}
+        displayName={profile.data.displayName}
+        onClose={() => setBlocking(false)}
+      />
       <ConfirmDialog
         visible={manageFriendship}
         title="Remover amizade?"
@@ -209,6 +234,7 @@ export default function SocialProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  safety: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.small },
   frame: { flex: 1 },
   content: { flexGrow: 1, paddingBottom: spacing.large },
   container: {

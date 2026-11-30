@@ -30,6 +30,7 @@ const SCREENS: AxeScreen[] = [
   },
   { id: 'configuracoes', path: '/settings', heading: 'Configurações' },
   { id: 'conta-e-dados', path: '/account', heading: 'Conta e dados' },
+  { id: 'pessoas-bloqueadas', path: '/blocked-people', heading: 'Pessoas bloqueadas' },
   { id: 'amigos', path: '/social', heading: 'Amigos' },
   {
     id: 'notificacoes',

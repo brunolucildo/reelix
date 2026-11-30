@@ -12,7 +12,8 @@ public sealed record ReportContentCommand(
     string? Details);
 
 /// <param name="ReportId">The report (new or the reporter's open one); null when the target cannot be reported (404).</param>
-public sealed record ReportContentResult(Guid? ReportId, bool Created);
+/// <param name="OwnerAccountId">The author of the content, so the app can offer to block them after the report.</param>
+public sealed record ReportContentResult(Guid? ReportId, bool Created, Guid? OwnerAccountId = null);
 
 public sealed record BlockPersonCommand(Guid SubjectId, Guid TargetAccountId);
 

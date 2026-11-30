@@ -202,6 +202,12 @@ function populated(method, path, query, body, screen) {
   if ((match = m(/^\/api\/v1\/social\/friends\/([^/]+)\/profile$/))) {
     return { accountId: match[1], displayName: 'Bruno Lima', biography: 'Cinema coreano, ficção científica e qualquer coisa do Villeneuve.', favorites: [movies[0], series[0], movies[1]].map((t) => ({ titleId: titleId(t), contentType: t.type, provider: 'tmdb', externalId: t.ext })), relationshipStatus: 'accepted', relationshipId: uuid('friendship:0'), requestSentByMe: false, isSelf: false, favoritesShared: true, watchHistoryShared: true, ratingsShared: true, avatarKey: 'noir' };
   }
+  if (path === '/api/v1/blocks' && method === 'GET') {
+    return [
+      { accountId: uuid('account:gael'), displayName: 'Gael Prado', avatarKey: 'robot', blockedAt: '2030-06-10T20:00:00+00:00' },
+      { accountId: uuid('account:helena'), displayName: 'Helena Reis', avatarKey: null, blockedAt: '2030-05-21T18:30:00+00:00' },
+    ];
+  }
   if (path === '/api/v1/gamification/preferences') return { badgesPublic: true, rankingEnabled: true, updatedAt: NOW };
   if (path === '/api/v1/gamification/dashboard') {
     return { preferences: { badgesPublic: true, rankingEnabled: true, updatedAt: NOW }, lifetimeStatistics: { ...statistics, periodStart: '2029-01-01T00:00:00+00:00' }, achievements: [achievement('first-movie', 'Primeiro filme', 'Registre seu primeiro filme assistido.', 14, 1), achievement('cinephile', 'Cinéfilo', 'Registre 10 filmes distintos como assistidos.', 14, 10), achievement('first-marathon', 'Maratona inicial', 'Registre 10 episódios distintos como assistidos.', 86, 10), achievement('series-in-focus', 'Séries em foco', 'Assista a pelo menos um episódio em três séries distintas.', 2, 3), achievement('genre-explorer', 'Explorador de gêneros', 'Assista a filmes de cinco gêneros canônicos distintos.', 4, 5)] };

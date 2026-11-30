@@ -6,7 +6,8 @@ namespace Reelix.Api.Moderation.Contracts;
 /// <param name="Details">Optional text, up to 300 characters.</param>
 public sealed record CreateReportRequest(string TargetType, Guid TargetId, string Reason, string? Details);
 
-public sealed record ReportCreatedResponse(Guid Id);
+/// <param name="OwnerAccountId">The author of the reported content (a public name the reporter already sees), to block them.</param>
+public sealed record ReportCreatedResponse(Guid Id, Guid OwnerAccountId);
 
 public sealed record BlockedPersonResponse(Guid AccountId, string DisplayName, string? AvatarKey, DateTimeOffset BlockedAt);
 
