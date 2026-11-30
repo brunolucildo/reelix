@@ -228,7 +228,7 @@ writeSvg(
     432,
     432,
     '0 0 432 432',
-    `<g transform="translate(91 92) scale(2.5)">${symbol('gradient')}</g>`,
+    `<g transform="translate(121 122) scale(1.9)">${symbol('gradient')}</g>`,
   ),
 );
 writeSvg(
@@ -237,7 +237,7 @@ writeSvg(
     432,
     432,
     '0 0 432 432',
-    `<g transform="translate(91 92) scale(2.5)">${symbol(colors.white)}</g>`,
+    `<g transform="translate(121 122) scale(1.9)">${symbol(colors.white)}</g>`,
   ),
 );
 writeSvg(
