@@ -134,12 +134,13 @@ Só existe `Development`: a API roda na máquina local contra o Supabase de dese
 | Pergunta/Premissa | Impacto | Bloqueante? | Quem decide |
 | ----------------- | ------- | ----------- | ----------- |
 | Premissa: domínio `*.up.railway.app` por enquanto | R8, URL do app | Não | Usuário |
-| Premissa: Supabase Pro antes do lançamento público; Free para validar o pipeline | R12 | Não | Usuário |
+| ~~Premissa: Supabase Pro antes do lançamento público; Free para validar o pipeline~~ **Decidido em 2026-11-30:** pipeline no Free, Pro antes de ter usuários reais | R12 | — | Usuário |
 | Premissa: migrations aplicadas por bundle EF no CI, não pela API na partida | R4 | Não | Implementação (registrar no ADR) |
 | Premissa: GitHub Environment `production` com o token do Railway; o usuário o cria | R6 | Sim, para o deploy real | Usuário |
 | Pergunta: o usuário já tem conta Railway e quer criar o projeto Supabase de produção agora ou depois do código? | Sequência | Não | Usuário |
-| Pergunta: qual provedor de SMTP usar para os e-mails do Supabase de produção (Resend, Postmark, outro)? | Cadastro e recuperação de senha | Não para o código; sim para o app real | Usuário |
-| Premissa: região do Supabase próxima à do Railway (ex.: ambos nos EUA leste ou ambos na Europa) para reduzir latência API↔banco; nenhum tem região no Brasil no plano inicial | Latência | Não | Usuário |
+| ~~Pergunta: qual provedor de SMTP?~~ **Decidido em 2026-11-30: Resend** (exige um domínio próprio para o remetente: SPF/DKIM) | Cadastro e recuperação de senha | — | Usuário |
+| ~~Premissa: região~~ **Decidido em 2026-11-30: EUA leste** para Railway e Supabase (juntos, para reduzir a latência API↔banco; nenhum tem região no Brasil no plano inicial) | Latência | — | Usuário |
+| ~~Staging~~ **Decidido em 2026-11-30:** manter só produção até o lançamento; reavaliar staging ou aprovação manual antes do lançamento público | R-1 | — | Usuário |
 | Pergunta: alerta de falha de deploy só por e-mail do GitHub basta? | R6 | Não | Usuário |
 
 ## 12. Refinamento
@@ -149,3 +150,4 @@ Só existe `Development`: a API roda na máquina local contra o Supabase de dese
 | 2026-11-30 | Refinada: chaves obrigatórias x opcionais (R2); health sem rate limit e sem Swagger em produção (R3); bundle `dotnet-ef` e inventário (R4); SIGTERM e sobreposição de workers (R5); concorrência sem cancelamento e segredos de migrations no GitHub (R6, R7); forwarded headers como premissa de risco (R9); smoke com `/auth/me` = 401 em vez de catálogo, que exige login (R13); retenção em backups (R12); Auth do Supabase e SMTP e tipo de pooler no escopo e riscos | Auditoria contra o código: catálogo exige autenticação, `JwtSecret` é opcional, `ConnectionStrings` e `Supabase:Url` já validados, `dotnet-ef` fixado em 10.0.13, limitador usa `sub` e IP |
 | 2026-11-30 | Criação | Quiz do usuário: Railway, Supabase separado, só produção, deploy automático após merge |
 | 2026-11-30 | Implementada no código: `ProductionConfiguration`, `/health/*` com `X-Reelix-Version`, logs JSON e de acesso, forwarded headers, `Dockerfile`, `railway.json`, job `deploy` (desligado por `DEPLOY_ENABLED`), `scripts/smoke-production.sh`, ADR 0025, `.docs/OPERATIONS.md`; a imagem foi validada localmente (live 200, ready 503 sem banco e 200 com banco, usuário não root, SIGTERM em 0,2 s) e o bundle de migrations foi aplicado duas vezes em PostgreSQL 17 (11 migrations). `docker build` completo não rodou nesta máquina (proxy sem a CA do NuGet dentro do build): o CI passa a construí-lo | Plano `.plans/0028-ambiente-de-producao-railway-plan.md` |
+| 2026-11-30 | Decisões do usuário registradas: Resend, EUA leste, pipeline no Free e Pro antes do lançamento, só produção até o lançamento | Quiz após o PR |
