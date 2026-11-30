@@ -190,7 +190,36 @@ public sealed class ModerationUseCaseTests
         var people = await new GetBlockedPeopleUseCase(_accounts, _blocks, _profiles)
             .ExecuteAsync(new GetBlockedPeopleQuery(ReporterSubject), CancellationToken.None);
 
-        Assert.Equal(["Carla", "Usuário Reelix"], people.Select(person => person.DisplayName).Order().ToArray());
+        Assert.Equal(["Carla", "Usuário Reelix"], people.Items.Select(person => person.DisplayName).Order().ToArray());
+    }
+
+    [Fact]
+    public async Task BlockedPeople_ComeInPagesWithTheTotal()
+    {
+        _accounts.AccountOf(Guid.NewGuid());
+        for (var index = 0; index < 25; index++)
+        {
+            _blocks.Items.Add((Reporter, Guid.NewGuid()));
+        }
+
+        var useCase = new GetBlockedPeopleUseCase(_accounts, _blocks, _profiles);
+        var first = await useCase.ExecuteAsync(new GetBlockedPeopleQuery(ReporterSubject), CancellationToken.None);
+        var second = await useCase.ExecuteAsync(new GetBlockedPeopleQuery(ReporterSubject, 2, 20), CancellationToken.None);
+
+        Assert.Equal((20, 1, 20, 25), (first.Items.Count, first.Page, first.PageSize, first.TotalCount));
+        Assert.Equal((5, 2, 25), (second.Items.Count, second.Page, second.TotalCount));
+    }
+
+    [Theory]
+    [InlineData(0, 20)]
+    [InlineData(1, 0)]
+    [InlineData(1, 101)]
+    public async Task BlockedPeople_RejectAPageOutOfRange(int page, int pageSize)
+    {
+        _accounts.AccountOf(Guid.NewGuid());
+
+        await Assert.ThrowsAsync<ArgumentException>(() => new GetBlockedPeopleUseCase(_accounts, _blocks, _profiles)
+            .ExecuteAsync(new GetBlockedPeopleQuery(ReporterSubject, page, pageSize), CancellationToken.None));
     }
 
     [Fact]
@@ -352,9 +381,13 @@ public sealed class ModerationUseCaseTests
         public Task<bool> RemoveAsync(Guid blockerAccountId, Guid blockedAccountId, CancellationToken cancellationToken) =>
             Task.FromResult(Items.Remove((blockerAccountId, blockedAccountId)));
 
-        public Task<IReadOnlyList<Block>> ListByBlockerAsync(Guid blockerAccountId, CancellationToken cancellationToken) =>
-            Task.FromResult<IReadOnlyList<Block>>(Items.Where(item => item.Blocker == blockerAccountId)
-                .Select(item => Block.Create(item.Blocker, item.Blocked, FixedTimeProvider.DefaultNow)).ToArray());
+        public Task<BlockPage> ListByBlockerAsync(Guid blockerAccountId, int page, int pageSize, CancellationToken cancellationToken)
+        {
+            var all = Items.Where(item => item.Blocker == blockerAccountId).ToArray();
+            var items = all.Skip((page - 1) * pageSize).Take(pageSize)
+                .Select(item => Block.Create(item.Blocker, item.Blocked, FixedTimeProvider.DefaultNow)).ToArray();
+            return Task.FromResult(new BlockPage(items, all.Length));
+        }
 
         public Task<IReadOnlySet<Guid>> GetBlockedWithAsync(Guid accountId, CancellationToken cancellationToken) =>
             Task.FromResult<IReadOnlySet<Guid>>(Items.Where(item => item.Blocker == accountId || item.Blocked == accountId)

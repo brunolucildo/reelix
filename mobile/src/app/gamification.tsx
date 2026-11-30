@@ -12,8 +12,8 @@ import { useGamificationScreen } from '@/features/gamification/hooks/use-gamific
 
 export default function GamificationScreen() {
   const {
-    dashboard, monthLabel, periodStatistics, activityHistory, activityTitleById,
-    activityGroups, ranking, preferencesMutation,
+    dashboard, monthLabel, periodStatistics, activityHistory, activityPage, setActivityPage,
+    activityTitleById, activityGroups, ranking, preferencesMutation,
   } = useGamificationScreen();
 
   const header = <ScreenHeader title="Conquistas" subtitle="Calculadas a partir do que você registra como assistido." back />;
@@ -67,7 +67,13 @@ export default function GamificationScreen() {
         <StatisticsSummary statistics={dashboard.data.lifetimeStatistics} />
       </View>
 
-      <ActivityHistorySection history={activityHistory} groups={activityGroups} titleById={activityTitleById} />
+      <ActivityHistorySection
+        history={activityHistory}
+        groups={activityGroups}
+        titleById={activityTitleById}
+        page={activityPage}
+        onPageChange={setActivityPage}
+      />
 
       <PrivacyRankingSection
         preferences={dashboard.data.preferences}

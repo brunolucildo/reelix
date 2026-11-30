@@ -11,6 +11,13 @@ public sealed record ReportCreatedResponse(Guid Id, Guid OwnerAccountId);
 
 public sealed record BlockedPersonResponse(Guid AccountId, string DisplayName, string? AvatarKey, DateTimeOffset BlockedAt);
 
+/// <summary>Response of <c>GET /api/v1/blocks</c>: one page of blocked people and the total.</summary>
+public sealed record BlockedPeoplePageResponse(
+    IReadOnlyList<BlockedPersonResponse> Items,
+    int Page,
+    int PageSize,
+    int TotalCount);
+
 /// <summary>A report as the owner sees it through the administrative API.</summary>
 public sealed record AdminReportResponse(
     Guid Id,

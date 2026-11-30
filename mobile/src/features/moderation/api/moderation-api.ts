@@ -46,8 +46,19 @@ export async function reportContent(input: ReportInput): Promise<ReportCreated> 
   });
 }
 
-export async function fetchBlockedPeople(signal?: AbortSignal): Promise<BlockedPerson[]> {
-  return httpRequest('/api/v1/blocks', z.array(blockedPersonSchema), { signal });
+const blockedPeoplePageSchema = z.object({
+  items: z.array(blockedPersonSchema),
+  page: z.number().int().positive(),
+  pageSize: z.number().int().positive(),
+  totalCount: z.number().int().nonnegative(),
+});
+
+export type BlockedPeoplePage = z.infer<typeof blockedPeoplePageSchema>;
+
+/** One page of the people the caller blocked, newest first (spec 0033, R2). */
+export async function fetchBlockedPeople(page: number, pageSize: number, signal?: AbortSignal): Promise<BlockedPeoplePage> {
+  const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  return httpRequest(`/api/v1/blocks?${query}`, blockedPeoplePageSchema, { signal });
 }
 
 export async function blockPerson(accountId: string): Promise<void> {

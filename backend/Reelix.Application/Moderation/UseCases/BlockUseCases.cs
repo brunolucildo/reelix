@@ -1,4 +1,5 @@
 using Reelix.Application.Authentication;
+using Reelix.Application.Common;
 using Reelix.Application.Notifications;
 using Reelix.Application.Social;
 using Reelix.Application.Users;
@@ -55,7 +56,7 @@ public sealed class UnblockPersonUseCase(IUserAccountRepository accounts, IBlock
 }
 
 /// <summary>
-/// <c>GET /blocks</c>: the people the caller blocked, newest first, with the name they show. An
+/// <c>GET /blocks</c>: one page of the people the caller blocked, newest first, with the name they show. An
 /// account that was erased shows as the anonymous name so it can still be unblocked.
 /// </summary>
 public sealed class GetBlockedPeopleUseCase(
@@ -63,16 +64,17 @@ public sealed class GetBlockedPeopleUseCase(
     IBlockStore blocks,
     IUserProfileDirectory profiles)
 {
-    public async Task<IReadOnlyList<BlockedPerson>> ExecuteAsync(
+    public async Task<BlockedPeoplePage> ExecuteAsync(
         GetBlockedPeopleQuery query,
         CancellationToken cancellationToken)
     {
+        PageRequest.Validate(query.Page, query.PageSize, PagePolicy.Moderation);
         var account = await accounts.EnsureAsync(query.SubjectId, cancellationToken);
-        var list = await blocks.ListByBlockerAsync(account.Id, cancellationToken);
+        var page = await blocks.ListByBlockerAsync(account.Id, query.Page, query.PageSize, cancellationToken);
         var cards = await profiles.GetCardsAsync(
-            list.Select(block => block.BlockedAccountId).ToArray(),
+            page.Items.Select(block => block.BlockedAccountId).ToArray(),
             cancellationToken);
-        return list
+        var people = page.Items
             .Select(block =>
             {
                 var card = cards.GetValueOrDefault(block.BlockedAccountId);
@@ -83,5 +85,6 @@ public sealed class GetBlockedPeopleUseCase(
                     block.CreatedAt);
             })
             .ToArray();
+        return new BlockedPeoplePage(people, query.Page, query.PageSize, page.TotalCount);
     }
 }

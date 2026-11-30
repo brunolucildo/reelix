@@ -33,7 +33,8 @@ public sealed class GetFriendsUseCase(
                     item.RelationshipId,
                     item.OtherAccountId,
                     DisplayNamePolicy.Shown(cards.GetValueOrDefault(item.OtherAccountId)?.DisplayName),
-                    item.UpdatedAt))
+                    item.UpdatedAt,
+                    cards.GetValueOrDefault(item.OtherAccountId)?.AvatarKey))
                 .ToArray(),
             friends.Count > PageSize && page.Length > 0
                 ? SocialCursors.Encode(page[^1].UpdatedAt, page[^1].RelationshipId)

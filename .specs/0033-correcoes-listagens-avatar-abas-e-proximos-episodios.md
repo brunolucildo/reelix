@@ -3,12 +3,12 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** concluída (2026-11-30; QA manual no aparelho pendente)
 - **Slug:** correcoes-listagens-avatar-abas-e-proximos-episodios
 - **Data:** 2026-11-30
 - **Atualizado em:** 2026-11-30 (refine-spec)
 - **Owner:** Usuário
-- **Relacionados:** spec `0019` (design tokens e primitivos — `Carousel`, `Pagination`, `SegmentedControl`), spec `0020` (refatoração visual das telas), spec `0030` (bloqueio — tela de pessoas bloqueadas)
+- **Relacionados:** plano `.plans/correcoes-listagens-avatar-abas-e-proximos-episodios-plan.md`, spec `0019` (design tokens e primitivos — `Carousel`, `Pagination`, `SegmentedControl`), spec `0020` (refatoração visual das telas), spec `0030` (bloqueio — tela de pessoas bloqueadas)
 
 ## 1. Escopo
 
@@ -151,3 +151,4 @@ Estado atual, verificado no código:
 | --- | --- | --- |
 | 2026-11-30 | Criação | Pedido de correções no app após uso |
 | 2026-11-30 | refine-spec: removida a afirmação falsa de que Minha Lista mantém a página anterior ao paginar; R1/R2 alinhados ao `Pagination` real (anterior/próxima, some com 1 página); R2 fechado em `Pagination`; R5/AC com os dois usos reais de `scrollable`; R10 com teto concreto (100, como Comece a assistir) e P3 sem janela por padrão; R11 com critério testável; métrica verificável; comandos de `.docs/DEVELOPMENT.md`; risco de contrato de bloqueados; contexto do `ProfileCard` | Auditoria contra o código |
+| 2026-11-30 | implement-me: R1–R11 implementados com testes; P1–P5 adotadas como escritas; `GET /blocks` passa a responder `{ items, page, pageSize, totalCount }` | Execução da spec |

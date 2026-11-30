@@ -5,6 +5,8 @@ namespace Reelix.Application.Moderation;
 /// <summary>A page of reports for the owner (oldest first).</summary>
 public sealed record ReportPage(IReadOnlyList<Report> Items, int TotalCount);
 
+public sealed record BlockPage(IReadOnlyList<Block> Items, int TotalCount);
+
 /// <summary>Moderation's reports (spec 0030). Private to the module.</summary>
 public interface IReportRepository
 {
@@ -41,7 +43,12 @@ public interface IBlockStore
     /// <summary>Removes the block of <paramref name="blockerAccountId"/> on the other account; true when it existed.</summary>
     Task<bool> RemoveAsync(Guid blockerAccountId, Guid blockedAccountId, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Block>> ListByBlockerAsync(Guid blockerAccountId, CancellationToken cancellationToken);
+    /// <summary>One page of the blocks of <paramref name="blockerAccountId"/>, newest first, and their total.</summary>
+    Task<BlockPage> ListByBlockerAsync(
+        Guid blockerAccountId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>

@@ -16,19 +16,22 @@ public sealed record SocialUser(
     string DisplayName,
     FriendshipStatus? RelationshipStatus,
     Guid? RelationshipId,
-    bool RequestSentByMe);
+    bool RequestSentByMe,
+    string? AvatarKey);
 
 public sealed record FriendRequest(
     Guid RelationshipId,
     Guid AccountId,
     string DisplayName,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? AvatarKey);
 
 public sealed record FriendItem(
     Guid RelationshipId,
     Guid AccountId,
     string DisplayName,
-    DateTimeOffset Since);
+    DateTimeOffset Since,
+    string? AvatarKey);
 
 /// <summary>A friend's activity in the feed: a watched movie or episode, or an updated public rating.</summary>
 public sealed record SocialActivity(

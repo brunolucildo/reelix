@@ -21,14 +21,19 @@ export type CalendarEpisode = {
   seasonNumber: number;
   episodeNumber: number | null;
   episodeTitle: string;
+  /** The episode still, when the catalog has one (rare before the release). */
+  stillUrl: string | null;
   releaseDate: string;
   episodeId: string;
   lastEpisodeNumber: number | null;
 };
 
+/** How many tracked series the calendar reads: the same page as "Comece a assistir" (spec 0033, R10). */
+const CALENDAR_SERIES_LIMIT = 100;
+
 /** Upcoming episodes of the tracked series (latest and future seasons), filtered for the Home calendar. */
 export function useUpcomingCalendar(filter: CalendarFilter) {
-  const tracked = useTrackedSeries(1, 12);
+  const tracked = useTrackedSeries(1, CALENDAR_SERIES_LIMIT);
   const series = tracked.data?.items ?? [];
   const titleQueries = useQueries({
     queries: series.map((item) => ({
@@ -98,6 +103,7 @@ export function useUpcomingCalendar(filter: CalendarFilter) {
           seasonNumber: result.data.seasonNumber,
           episodeNumber: episode.episodeNumber,
           episodeTitle: episode.title,
+          stillUrl: episode.stillUrl ?? null,
           releaseDate: episode.releaseDate!,
           episodeId: episode.id,
           lastEpisodeNumber,
