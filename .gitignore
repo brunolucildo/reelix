@@ -32,6 +32,7 @@ refs/
 .claude/settings.local.json
 
 # Test and build outputs
+artifacts/
 **/TestResults/
 **/test-results/
 **/playwright-report/

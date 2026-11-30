@@ -8,17 +8,17 @@ O repositório reúne o app mobile (React Native + Expo, em `mobile/`) e uma API
 
 ## Estado atual
 
-Fotografia em 2026-11-19. Implementação no código **não** comprova implantação: migrations e credenciais são verificadas por ambiente (hoje só existe `Development`). Detalhes e limites em [`.docs/QA.md`](.docs/QA.md) e [`.docs/ARCHITECTURE.md`](.docs/ARCHITECTURE.md).
+Fotografia em 2026-11-30. Implementação no código **não** comprova implantação: migrations e credenciais são verificadas por ambiente (hoje só existe `Development`; o ambiente de produção está preparado no código e no CI, mas ainda não foi criado — `.docs/OPERATIONS.md`). Detalhes e limites em [`.docs/QA.md`](.docs/QA.md) e [`.docs/ARCHITECTURE.md`](.docs/ARCHITECTURE.md).
 
 | Módulo | Estado no código | Limites conhecidos |
 |---|---|---|
-| Autenticação, onboarding, perfil, catálogo | Implementados no mobile e na API | Upload de avatar e exclusão/exportação de conta não existem |
+| Autenticação, onboarding, perfil, catálogo, conta | Implementados no mobile e na API (exportação e exclusão de conta com 14 dias para desistir) | Upload de avatar não existe |
 | Home, descoberta, busca | Implementadas com dados reais | Sem recomendação por IA |
 | Tracking, favoritos, watchlist, listas | Implementados | Progresso depende do inventário do provedor |
-| Avaliações e comentários | Implementados, com proteção contra spoilers | Análise automática desativada; sem denúncias/moderação |
+| Avaliações e comentários | Implementados, com proteção contra spoilers, denúncia e bloqueio | Análise automática desativada; a moderação é só pela API do dono (`Admin__ApiKey`) |
 | Social, notificações, gamificação | Implementados (inbox; ranking opt-in) | Push remoto desativado; sem alertas de catálogo |
 | Widgets Android | Escopo aprovado; **não implementado** | iOS adiado |
-| Testes | Backend: 339 testes xUnit | **Sem testes do mobile e sem E2E** |
+| Testes | Backend: 985 xUnit; mobile: 210 Jest/RNTL; E2E: 41 Playwright sobre o build web | Sem E2E nativo; validação no aparelho é manual |
 
 ## Tecnologias
 

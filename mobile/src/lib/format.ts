@@ -20,11 +20,6 @@ export function formatDate(value: string | Date): string {
   return new Date(value).toLocaleDateString(LOCALE);
 }
 
-/** "23/11/2026, 13:20:00" from an ISO string or a Date. */
-export function formatDateTime(value: string | Date): string {
-  return new Date(value).toLocaleString(LOCALE);
-}
-
 /** "23 de nov. de 2026". */
 export function formatDateMedium(date: Date): string {
   return dateMediumFormat.format(date);
