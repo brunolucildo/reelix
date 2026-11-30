@@ -40,6 +40,15 @@ public sealed class PostgresAuthorizationIntegrationTests
     }
 
     [Fact]
+    public async Task HealthReady_IsHealthyWhenTheDatabaseAnswers()
+    {
+        using var response = await _client.GetAsync("/health/ready");
+
+        Assert.Equal(System.Net.HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("Healthy", await response.Content.ReadAsStringAsync());
+    }
+
+    [Fact]
     public async Task PrivateProfiles_AreIsolatedBetweenAuthenticatedAccounts()
     {
         var ownerSubject = Guid.NewGuid();

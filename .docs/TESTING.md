@@ -6,7 +6,7 @@
 
 `QA.md` diz **o que rodar** e **o que já foi verificado**. Este documento mostra **como** os testes funcionam: que peças da arquitetura cada camada usa de verdade e quais substitui, como o ambiente é montado, que convenções seguir e o que ainda não existe, com a estratégia-alvo para cada lacuna.
 
-**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 917 testes em 2026-11-30: 26 de arquitetura, 716 de unidade que rodam sem Docker e 175 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,45%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (110 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). No topo, Playwright sobre o build web do app contra a API real e um PostgreSQL em contêiner (`e2e/`, 31 testes: jornadas, erro, isolamento, login simulado, switch, página não encontrada, conta e dados e axe em 11 telas e na Início carregando, sem exceções; specs `0023` a `0027`).
+**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 934 testes em 2026-11-30: 26 de arquitetura, 732 de unidade que rodam sem Docker e 176 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,49%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (110 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). No topo, Playwright sobre o build web do app contra a API real e um PostgreSQL em contêiner (`e2e/`, 31 testes: jornadas, erro, isolamento, login simulado, switch, página não encontrada, conta e dados e axe em 11 telas e na Início carregando, sem exceções; specs `0023` a `0027`).
 
 ## 1. O princípio: quanto mais alto o teste, mais componentes reais
 
@@ -71,7 +71,7 @@ A regra que a suíte segue: **código nosso roda de verdade**; só o que é de t
 | Host de E2E | `E2EHost/E2EHostTests` (`Integration`) | `/e2e/ready`, JWT HS256 aceito e assinatura errada recusada, busca `e2e` com os ids fixos, temporada do stub |
 | Arquitetura | `Reelix.ArchitectureTests` | 9 regras (§7.5), cada uma com uma sonda que a viola de propósito |
 
-Contagem (2026-11-30, spec `0027`: 917 testes = 26 de arquitetura + 716 sem Docker + 175 de integração; 873 após a `0021`; antes da `0021`, 821 testes, 165 com Postgres, 656 sem Docker, após a spec `0016`; em 2026-11-24, após a `0014`, eram 607): em 2026-11-19 eram 202 testes (10 com Postgres); em 2026-11-23, após a spec `0013`, são 339 (13 com Postgres: `PostgresAuthorizationIntegrationTests` 10 e `UserAccountRepositoryPostgresTests` 3); os 47 casos de `AuthenticationEndpointTests` vêm da leitura do código (11 `[Fact]` + 32 rotas + 4 cenários de JWT inválido). Os 145 restantes (202 menos 57) são domínio, serviço, adaptador e modelo/migration EF; a divisão entre eles não é publicada porque `[Theory]` expande casos.
+Contagem (2026-11-30, spec `0028`: 934 testes = 26 de arquitetura + 732 sem Docker + 176 de integração; 917 após a `0027`; 873 após a `0021`; antes da `0021`, 821 testes, 165 com Postgres, 656 sem Docker, após a spec `0016`; em 2026-11-24, após a `0014`, eram 607): em 2026-11-19 eram 202 testes (10 com Postgres); em 2026-11-23, após a spec `0013`, são 339 (13 com Postgres: `PostgresAuthorizationIntegrationTests` 10 e `UserAccountRepositoryPostgresTests` 3); os 47 casos de `AuthenticationEndpointTests` vêm da leitura do código (11 `[Fact]` + 32 rotas + 4 cenários de JWT inválido). Os 145 restantes (202 menos 57) são domínio, serviço, adaptador e modelo/migration EF; a divisão entre eles não é publicada porque `[Theory]` expande casos.
 
 **Respostas douradas (spec `0015`, 2026-11-29: 744 testes):** as 31 rotas de Catalog, Tracking e Lists têm caracterização HTTP com status, `contentType`, `Retry-After`/`Location`, corpo JSON e, no Catalog, as chamadas feitas ao provedor, comparados com arquivos em `Characterization/Golden/0015/` (`GoldenResponse`). O Catalog roda in-memory com os adaptadores TMDB/OMDb reais sobre `FakeCatalogHttp`; Tracking e Lists rodam sobre PostgreSQL (`PostgresCharacterizationFixture`). Os arquivos foram gravados no código anterior ao refactor; para regravar de propósito, rode o teste com `REELIX_RECORD_GOLDEN=1` e revise o diff. Os testes dos casos de uso antigos usam composições de teste (`Common/UseCaseFlows.cs`) com a forma dos services removidos, sem mudar asserções.
 
@@ -331,7 +331,7 @@ dotnet test backend/Reelix.UnitTests --configuration Release --settings coverage
 python3 scripts/coverage-gate.py --min 97 $(find TestResults -name coverage.cobertura.xml)
 ```
 
-Medição de 2026-11-30: **97,45%** (Api 96,3%, Application 99,4%, Domain 95,4%, Infrastructure 97,2%); piso no CI **97%** (medição arredondada para baixo). Não baixe o piso para aprovar um PR; suba-o quando a medição subir de forma estável. No mobile, a cobertura nasce junto com o runner (§7.3).
+Medição de 2026-11-30: **97,49%** (Api 96,3%, Application 99,4%, Domain 95,4%, Infrastructure 97,2%); piso no CI **97%** (medição arredondada para baixo). Não baixe o piso para aprovar um PR; suba-o quando a medição subir de forma estável. No mobile, a cobertura nasce junto com o runner (§7.3).
 
 ## 8. Gates e CI
 
