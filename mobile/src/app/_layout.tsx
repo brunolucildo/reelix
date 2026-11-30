@@ -19,7 +19,7 @@ import { SessionExpiryListener } from '@/providers/session-expiry-listener';
 import { ToastProvider } from '@/providers/toast-provider';
 import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
 import { PendingDeletionScreen } from '@/features/account/components/pending-deletion-screen';
-import { useAccount } from '@/features/account/hooks/use-account';
+import { useAccountGate } from '@/features/account/hooks/use-account-gate';
 import { useHomeAfterSignIn } from '@/features/auth/hooks/use-home-after-sign-in';
 import { usePendingDestination } from '@/features/links/hooks/use-pending-destination';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
@@ -39,7 +39,7 @@ function RootNavigator() {
   const { session, isLoading, initializationError, retryInitialization } = useAuthSession();
   useOpenNotification(session !== null);
   useHomeAfterSignIn(session !== null);
-  const account = useAccount(session !== null);
+  const { account, waiting: waitingForAccount } = useAccountGate(session !== null);
   usePendingDestination({
     signedIn: session !== null,
     loading: isLoading,
@@ -75,7 +75,7 @@ function RootNavigator() {
 
   // A deactivated account (spec 0027) sees only the pending deletion screen; the account is read
   // before the app so no screen starts requests that would all answer 403.
-  if (isAuthenticated && account.isPending) {
+  if (waitingForAccount) {
     return <LoadingState variant="fullscreen" label="Carregando sua conta" />;
   }
   if (isAuthenticated && account.data?.deletionScheduledFor) {
