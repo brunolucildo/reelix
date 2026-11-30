@@ -12,6 +12,7 @@ import {
   type FriendProfileData,
 } from '@/features/social/api/social-api';
 import { socialQueryKeys } from '@/features/social/query-keys';
+import { isNotFoundError } from '@/lib/api-error';
 import { getNextCursor } from '@/lib/pagination';
 import { useErrorToast } from '@/providers/toast-provider';
 
@@ -31,7 +32,7 @@ export function useFriendProfile(accountId: string, tab: FriendProfileTab, onFri
   const badges = useQuery({
     queryKey: gamificationQueryKeys.publicBadges(accountId),
     queryFn: ({ signal }) => fetchPublicGamificationBadges(accountId, signal),
-    enabled: Boolean(profile.data),
+    enabled: Boolean(profile.data) && !profile.data?.isSelf,
   });
   const canSeeActivities = Boolean(profile.data?.watchHistoryShared || profile.data?.ratingsShared);
   const activities = useInfiniteQuery({
@@ -63,7 +64,8 @@ export function useFriendProfile(accountId: string, tab: FriendProfileTab, onFri
     },
     onError: () => { void profile.refetch(); },
   });
-  useErrorToast(profile.error, 'Não foi possível carregar o perfil do amigo.');
+  // A 404 is the "profile unavailable" screen, not a failure to report (spec 0029, R5).
+  useErrorToast(isNotFoundError(profile.error) ? null : profile.error, 'Não foi possível carregar o perfil do amigo.');
   useErrorToast(badges.error, 'Não foi possível carregar os badges compartilhados.');
   useErrorToast(activities.error, 'Não foi possível carregar as atividades compartilhadas.');
   useErrorToast(relationshipAction.error, 'Não foi possível atualizar a amizade.');

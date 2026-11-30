@@ -55,7 +55,14 @@ Trocar no provedor (Supabase/TMDB/OMDb), atualizar a variável no Railway (o ser
 
 Backups são do Supabase (plano Pro: diário ou PITR; registrar aqui o prazo de retenção contratado: `____`). Dados excluídos pela spec `0027` permanecem nos backups até esse prazo; a política de privacidade deve dizer isso. Restauração: restaurar em um projeto novo, validar contagens e só então trocar `ConnectionStrings__Reelix`. Data do último teste de restauração: `____`.
 
-## 7. Diagnóstico
+## 7. App Android de release (spec `0029`, ADR 0026)
+
+1. **Supabase de produção → Authentication → URL Configuration:** Site URL do projeto (uma URL `https` válida; ela só é usada se o redirecionamento falhar) e, em Redirect URLs, `reelix://auth/callback` e `reelix://auth/callback**` (com query). Mantenha os **templates de e-mail padrão** (`{{ .ConfirmationURL }}`): o app usa PKCE e o link volta com `?code=`; não troque por um link com `token_hash` direto (o Android não verifica esquemas personalizados e outro app poderia interceptar o link).
+2. **EAS:** no ambiente `production` do projeto (Project settings → Environment variables, ou `eas env:create`), defina `EXPO_PUBLIC_API_URL` (`https://<domínio da API>`), `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` **de produção**. São variáveis públicas: nunca a `service_role`.
+3. **Build do APK de teste:** `eas build --profile production-apk --platform android` (perfil em `mobile/eas.json`; `versionCode` automático). Instale o APK no Samsung pelo link do EAS e siga `QA.md` §5.5.1.
+4. **Limitação conhecida:** links `reelix://` não são clicáveis em vários apps de mensagem e só abrem com o app instalado; o texto do convite pede para copiar e colar no navegador. App Links HTTPS ficam para quando houver domínio.
+
+## 8. Diagnóstico
 
 - Logs: Railway → serviço → Logs (JSON; filtre por `"LogLevel":"Error"` ou pelo `TraceId`). O log de acesso traz método, padrão de rota, status e duração; não traz query, corpo, cabeçalhos nem e-mail.
 - Partida falhou com `Configure <Chave> before starting the API in Production`: falta a variável indicada.

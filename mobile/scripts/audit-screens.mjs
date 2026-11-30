@@ -46,7 +46,7 @@ function grep(pattern, where = () => true) {
 const list = (hits) => (hits.length ? hits.slice(0, 5).join(', ') + (hits.length > 5 ? ', ...' : '') : '');
 
 // 1. Manifest: one entry per route, unique ids, a reason for each skipped state.
-const routes = walk(join(src, 'app')).filter((path) => path.endsWith('.tsx') && !path.endsWith('_layout.tsx'));
+const routes = walk(join(src, 'app')).filter((path) => path.endsWith('.tsx') && !path.endsWith('_layout.tsx') && !path.endsWith('+native-intent.tsx'));
 const ids = SCREENS.map((screen) => screen.id);
 report(new Set(ids).size === ids.length, 'manifesto sem ids repetidos');
 report(SCREENS.length === routes.length, 'manifesto cobre todas as rotas', `${SCREENS.length} telas, ${routes.length} rotas`);

@@ -21,6 +21,7 @@ import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tok
 import { PendingDeletionScreen } from '@/features/account/components/pending-deletion-screen';
 import { useAccount } from '@/features/account/hooks/use-account';
 import { useHomeAfterSignIn } from '@/features/auth/hooks/use-home-after-sign-in';
+import { usePendingDestination } from '@/features/links/hooks/use-pending-destination';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
@@ -39,6 +40,11 @@ function RootNavigator() {
   useOpenNotification(session !== null);
   useHomeAfterSignIn(session !== null);
   const account = useAccount(session !== null);
+  usePendingDestination({
+    signedIn: session !== null,
+    loading: isLoading,
+    blocked: Boolean(account.data?.deletionScheduledFor),
+  });
 
   if (isLoading) {
     return (

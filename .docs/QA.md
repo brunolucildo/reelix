@@ -281,6 +281,20 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 - [ ] Sessão persiste após fechar e reabrir o app (SecureStore) e some após o logout.
 - [ ] O app não é afetado por `http://localhost:3000` nos e-mails (Site URL correto, §4.3).
 
+#### 5.5.1 Release Android com APK interno (spec `0029`) — validação do usuário, ainda **não feita**
+
+Pré-requisito: ambiente de produção criado (`OPERATIONS.md` §2 e §7) e APK de `eas build --profile production-apk --platform android` instalado.
+
+- [ ] Cadastro com e-mail novo: o link do e-mail abre o app, conclui o cadastro e leva ao onboarding (no mesmo aparelho em que o cadastro começou).
+- [ ] Recuperação de senha: o link abre a tela de nova senha; depois de redefinir, entra no app; abrir o mesmo link de novo mostra "Este link de autenticação é inválido ou expirou" com "Pedir novo link".
+- [ ] Links por `adb shell am start -a android.intent.action.VIEW -d "<link>"` (ou colados no navegador): `reelix://title/tmdb/movie/603`, `reelix://social-profile/<id de um amigo>`, `reelix://social`, `reelix://notifications`; cada um abre o destino e **Voltar** leva à Home.
+- [ ] Links inválidos (`reelix://settings`, `reelix://title/xyz/movie/1`, `reelix://social-profile/abc`) abrem "Página não encontrada".
+- [ ] Perfil privado, conta em exclusão e id inexistente mostram a mesma tela "Perfil indisponível".
+- [ ] Sem sessão: abrir um link de título, entrar e ver o título; sair e entrar de novo não reabre o título.
+- [ ] "Convidar amigos" abre o menu de compartilhar com o link e a instrução; com o perfil privado e não descobrível mostra o aviso e leva à edição do perfil.
+- [ ] Manifest do APK: permissões listadas e justificadas (`POST_NOTIFICATIONS` só com o push ativado); sem `usesCleartextTraffic`; ícone e nome "Reelix" conferidos.
+- [ ] Toque numa notificação push abre `/social` ou `/notifications` (push remoto depende de REELIX-006).
+
 ### 5.6 Dados, integrações e permissões
 
 - [ ] Um usuário **não** acessa dado de outro (perfil privado, listas, avaliações, tracking, inbox, preferências): confirme também com duas contas de teste.
@@ -303,7 +317,7 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | 5 | ~~Workers sem teste~~ **Resolvido (`0021`):** `Workers/WorkerLoopTests` | — |
 | 6 | Advisories npm moderados sem correção compatível (REELIX-019, bloqueado): 21 (3 low, 18 moderate) até 2026-11-19; 29 moderate em 2026-11-29, sem mudança de dependência (advisories novos publicados) | O gate `--audit-level=high` passa, mas o risco moderado segue aberto; não forçar downgrade |
 | 7 | `dotnet package list --vulnerable` **não falha** o job da CI (só NU1903/NU1904 no restore) | Vulnerabilidade NuGet pode passar se não for NU1903/NU1904 |
-| 8 | **Validação nativa incompleta:** callback de cadastro, build de release, push, widgets e iOS sem verificação (REELIX-005, 006, 013) | Fluxos podem falhar fora do que foi validado no Samsung |
+| 8 | **Validação nativa incompleta:** código de callback de cadastro, links internos e perfil de build de release prontos (`0029`), mas **sem verificação no aparelho** (checklist §5.5.1); push, widgets e iOS sem verificação (REELIX-005, 006, 013) | Fluxos podem falhar fora do que foi validado no Samsung |
 | 9 | **Acessibilidade sem verificação real:** nenhum teste com TalkBack/VoiceOver, contraste, Dynamic Type ou multiplataforma (REELIX-015) | Falhas de semântica/contraste podem existir |
 | 10 | Sem formatação/analisadores: nenhum `.editorconfig`, `dotnet format` nem Prettier; lint só no mobile | Estilo e avisos de compilador não são gates |
 | 11 | Sem `global.json`: o `dotnet` local usa o SDK mais recente (hoje 11.0.100, preview), enquanto a CI usa .NET 10 | Um teste pode passar local e falhar na CI (ou o inverso) |

@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 
 import { markNotificationRead } from '@/features/notifications/api/notifications-api';
 import { notificationsQueryKeys } from '@/features/notifications/query-keys';
+import { resolveDeepLink } from '@/lib/deep-links';
 
 /**
  * While signed in, opens the screen a tapped push notification points to (cold start included)
@@ -39,10 +40,10 @@ export function useOpenNotification(enabled: boolean) {
           });
       }
 
-      const deepLink = data.deepLink;
-      if (deepLink === '/social' || deepLink === '/notifications') {
-        router.push(deepLink);
-      }
+      // Only a link in the allow-list opens its screen; anything else opens the inbox (spec 0029, R8).
+      const link = resolveDeepLink(typeof data.deepLink === 'string' ? data.deepLink : null);
+      const destination = link?.kind === 'destination' ? link.path : '/notifications';
+      router.push(destination as Parameters<typeof router.push>[0]);
     };
     const subscription = Notifications.addNotificationResponseReceivedListener(openNotification);
     void Notifications.getLastNotificationResponseAsync()
