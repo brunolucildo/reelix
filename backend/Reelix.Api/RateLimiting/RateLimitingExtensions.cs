@@ -1,4 +1,5 @@
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Reelix.Api.Authentication;
 
@@ -19,6 +20,14 @@ public static class RateLimitingExtensions
             ["social-search"] = 20,
             ["social-write"] = 8,
             ["notifications-write"] = 8,
+            ["account-write"] = 5,
+        };
+
+    /// <summary>Policies with a longer window: permits per hour and caller (spec 0027: 3 exports per hour).</summary>
+    private static readonly IReadOnlyDictionary<string, int> PermitsPerHour =
+        new Dictionary<string, int>
+        {
+            ["account-export"] = 3,
         };
 
     public static IServiceCollection AddReelixRateLimiting(this IServiceCollection services) =>
@@ -38,6 +47,20 @@ public static class RateLimitingExtensions
                         }));
             }
 
+            foreach (var (policyName, permitLimit) in PermitsPerHour)
+            {
+                options.AddPolicy(policyName, context =>
+                    RateLimitPartition.GetFixedWindowLimiter(
+                        GetPartitionKey(context),
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = permitLimit,
+                            Window = TimeSpan.FromHours(1),
+                            QueueLimit = 0,
+                            AutoReplenishment = true,
+                        }));
+            }
+
             options.OnRejected = async (context, cancellationToken) =>
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
@@ -47,7 +70,9 @@ public static class RateLimitingExtensions
                     {
                         Status = StatusCodes.Status429TooManyRequests,
                         Title = "Limite de solicitações excedido.",
-                        Detail = "Aguarde um minuto antes de tentar novamente.",
+                        Detail = context.HttpContext.GetEndpoint()?.Metadata.GetMetadata<EnableRateLimitingAttribute>()?.PolicyName == "account-export"
+                            ? "Você exportou várias vezes. Tente de novo em uma hora."
+                            : "Aguarde um minuto antes de tentar novamente.",
                     },
                     cancellationToken);
             };

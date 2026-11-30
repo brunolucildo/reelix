@@ -125,7 +125,7 @@ public sealed class SocialPersistenceModelTests
             .AddInterceptors(new SuppressConnectionInterceptor(), commands)
             .Options);
 
-        Assert.Empty(await new Reelix.Infrastructure.Persistence.Users.UserProfileDirectory(context)
+        Assert.Empty(await new Reelix.Infrastructure.Persistence.Users.UserProfileDirectory(context, FakeInactiveAccountDirectory.None())
             .SearchDiscoverableAsync(Guid.NewGuid(), "na", 5, CancellationToken.None));
         Assert.Empty(await new FriendRelationshipStore(context)
             .GetWithAsync(Guid.NewGuid(), [Guid.NewGuid()], CancellationToken.None));

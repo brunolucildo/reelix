@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Reelix.Application.Users;
 using Reelix.Infrastructure.Persistence.Users;
 
@@ -10,6 +11,7 @@ public static class UsersInfrastructureModule
     {
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IUserProfileDirectory, UserProfileDirectory>();
+        services.AddScoped<IAccountDataContributor, UsersAccountData>();
         services.AddScoped<UserPreferencesRepository>();
         services.AddScoped<IUserPreferencesRepository>(provider =>
             provider.GetRequiredService<UserPreferencesRepository>());

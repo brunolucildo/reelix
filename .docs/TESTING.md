@@ -6,7 +6,7 @@
 
 `QA.md` diz **o que rodar** e **o que já foi verificado**. Este documento mostra **como** os testes funcionam: que peças da arquitetura cada camada usa de verdade e quais substitui, como o ambiente é montado, que convenções seguir e o que ainda não existe, com a estratégia-alvo para cada lacuna.
 
-**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 873 testes em 2026-11-29: 26 de arquitetura, 678 de unidade que rodam sem Docker e 169 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,24%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (96 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). No topo, Playwright sobre o build web do app contra a API real e um PostgreSQL em contêiner (`e2e/`, 24 testes: jornadas, erro, isolamento, login simulado, switch e axe em 10 telas e na Início carregando, sem exceções; specs `0023` e `0024`).
+**Em uma frase:** hoje o Reelix tem uma suíte backend sólida (xUnit, 917 testes em 2026-11-30: 26 de arquitetura, 716 de unidade que rodam sem Docker e 175 de integração com PostgreSQL; cobertura de linhas sem migrations de 97,45%, com piso de 97% no CI) e, no app mobile, Jest + React Native Testing Library (110 testes: `http-client`, primitivos, hooks e fluxos de entrada, tracking, listas e onboarding; piso de cobertura no CI, spec `0022`). No topo, Playwright sobre o build web do app contra a API real e um PostgreSQL em contêiner (`e2e/`, 31 testes: jornadas, erro, isolamento, login simulado, switch, página não encontrada, conta e dados e axe em 11 telas e na Início carregando, sem exceções; specs `0023` a `0027`).
 
 ## 1. O princípio: quanto mais alto o teste, mais componentes reais
 
@@ -71,7 +71,7 @@ A regra que a suíte segue: **código nosso roda de verdade**; só o que é de t
 | Host de E2E | `E2EHost/E2EHostTests` (`Integration`) | `/e2e/ready`, JWT HS256 aceito e assinatura errada recusada, busca `e2e` com os ids fixos, temporada do stub |
 | Arquitetura | `Reelix.ArchitectureTests` | 9 regras (§7.5), cada uma com uma sonda que a viola de propósito |
 
-Contagem (2026-11-29, spec `0021`: 873 testes = 26 de arquitetura + 678 sem Docker + 169 de integração; antes da `0021`, 821 testes, 165 com Postgres, 656 sem Docker, após a spec `0016`; em 2026-11-24, após a `0014`, eram 607): em 2026-11-19 eram 202 testes (10 com Postgres); em 2026-11-23, após a spec `0013`, são 339 (13 com Postgres: `PostgresAuthorizationIntegrationTests` 10 e `UserAccountRepositoryPostgresTests` 3); os 47 casos de `AuthenticationEndpointTests` vêm da leitura do código (11 `[Fact]` + 32 rotas + 4 cenários de JWT inválido). Os 145 restantes (202 menos 57) são domínio, serviço, adaptador e modelo/migration EF; a divisão entre eles não é publicada porque `[Theory]` expande casos.
+Contagem (2026-11-30, spec `0027`: 917 testes = 26 de arquitetura + 716 sem Docker + 175 de integração; 873 após a `0021`; antes da `0021`, 821 testes, 165 com Postgres, 656 sem Docker, após a spec `0016`; em 2026-11-24, após a `0014`, eram 607): em 2026-11-19 eram 202 testes (10 com Postgres); em 2026-11-23, após a spec `0013`, são 339 (13 com Postgres: `PostgresAuthorizationIntegrationTests` 10 e `UserAccountRepositoryPostgresTests` 3); os 47 casos de `AuthenticationEndpointTests` vêm da leitura do código (11 `[Fact]` + 32 rotas + 4 cenários de JWT inválido). Os 145 restantes (202 menos 57) são domínio, serviço, adaptador e modelo/migration EF; a divisão entre eles não é publicada porque `[Theory]` expande casos.
 
 **Respostas douradas (spec `0015`, 2026-11-29: 744 testes):** as 31 rotas de Catalog, Tracking e Lists têm caracterização HTTP com status, `contentType`, `Retry-After`/`Location`, corpo JSON e, no Catalog, as chamadas feitas ao provedor, comparados com arquivos em `Characterization/Golden/0015/` (`GoldenResponse`). O Catalog roda in-memory com os adaptadores TMDB/OMDb reais sobre `FakeCatalogHttp`; Tracking e Lists rodam sobre PostgreSQL (`PostgresCharacterizationFixture`). Os arquivos foram gravados no código anterior ao refactor; para regravar de propósito, rode o teste com `REELIX_RECORD_GOLDEN=1` e revise o diff. Os testes dos casos de uso antigos usam composições de teste (`Common/UseCaseFlows.cs`) com a forma dos services removidos, sem mudar asserções.
 
@@ -178,7 +178,7 @@ Para concorrência, `ConcurrentMovieTrackingMarks_KeepOneRecordPerAccountAndTitl
 | ~~Sem testes mobile~~ | **Resolvido (`0022`):** Jest + jest-expo + RNTL, 88 testes, piso de cobertura no CI (§7.3) | — |
 | ~~Sem E2E~~ **Resolvido (`0023`):** Playwright sobre o build web (§7.4) | O nativo (deep link, SecureStore, push) segue manual |
 | ~~Sem testes de arquitetura~~ | **Resolvido (`0021`):** `Reelix.ArchitectureTests`, 9 regras, allowlist vazia (§7.5) | — |
-| ~~Cobertura não medida~~ | **Resolvido (`0021`):** 97,24% de linhas sem migrations, piso de 97% no CI (§7.6) | — |
+| ~~Cobertura não medida~~ | **Resolvido (`0021`):** 97,45% de linhas sem migrations, piso de 97% no CI (§7.6) | — |
 | ~~Workers sem teste~~ | **Resolvido (`0021`):** `Workers/WorkerLoopTests` com relógio falso | — |
 | **Sem teste de contrato OpenAPI** | Só se verifica que o Swagger lista rotas | Mudança de contrato não quebra nada automaticamente; o mobile valida payloads com Zod apenas em runtime |
 | **CI não falha por vulnerabilidade NuGet** | `dotnet package list --vulnerable` não falha o job; só NU1903/NU1904 no restore | Ver `QA.md` §6 |
@@ -236,7 +236,7 @@ flowchart TB
 - Hooks do React Query: o React Query só re-renderiza quando muda um campo **lido durante o render** (tracked queries). No `renderHook`, leia no callback os campos que o teste afirma (ex.: `const { data, isError } = useTrackingHistory(); return { data, isError };`), como uma tela faria.
 - Erro de API se afirma no **toast** (`errorToastText`), validação de campo **inline** (`findByText`).
 
-**O que existe** (2026-11-29: 96 testes em 20 arquivos após a `0024`, ~6 s): `http-client` e `ApiError`, `createQueryClient` (401 global), fábricas de query key, `lib/format`, `auth-errors`, `api-url` (regras de HTTPS), `auth-redirect`, schemas de autenticação; primitivos `Button`, `Input`, `EmptyState`, `ConfirmDialog`, `Switch` e `IconAction` (estado marcado); `useHomeAfterSignIn` (Home depois da entrada); `ToastProvider` (papel, 5 s com relógio falso, "Fechar aviso"); hooks de tracking e de listas; telas: entrada e cadastro (validação inline × falha em toast), 401 global (sessão encerrada uma vez, toast "Sua sessão expirou"), marcar/desmarcar filme, onboarding retomável e listas (criar, editar, excluir com cancelar e confirmar).
+**O que existe** (2026-11-30: 110 testes em 23 arquivos após a `0027`, ~7 s): `http-client` e `ApiError`, `createQueryClient` (401 global), fábricas de query key, `lib/format`, `auth-errors`, `api-url` (regras de HTTPS), `auth-redirect`, schemas de autenticação; primitivos `Button`, `Input`, `EmptyState`, `ConfirmDialog`, `Switch` e `IconAction` (estado marcado); `useHomeAfterSignIn` (Home depois da entrada); `ToastProvider` (papel, 5 s com relógio falso, "Fechar aviso"); hooks de tracking e de listas; telas: entrada e cadastro (validação inline × falha em toast), 401 global (sessão encerrada uma vez, toast "Sua sessão expirou"), marcar/desmarcar filme, onboarding retomável e listas (criar, editar, excluir com cancelar e confirmar).
 
 **Cobertura:** linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29). O piso do `coverageThreshold` é a medição arredondada para baixo (27/27/21/20) e reprova o `npm run test:coverage`; suba-o quando a cobertura subir. Meta (não piso) de 80% de linhas em `src/services`, `src/lib`, hooks e `components/ui`: `lib` está em 88,8%; os outros grupos ainda estão abaixo.
 
@@ -280,9 +280,10 @@ flowchart LR
 | `collections.spec.ts` | R6 | Favorito, Quero assistir e lista nova; remover desfaz, com confirmação |
 | `profile.spec.ts` | R7, R8 | Perfil visível aparece para outra conta e some ao ocultar; sair apaga a sessão e protege `/home` |
 | `errors.spec.ts` | R9 | API fora do ar (`page.route` abortando `**/api/v1/**`): erro na Home, toast e "Tentar novamente" que recarrega; outra conta vê histórico, favoritos, Quero assistir e listas vazios |
+| `account.spec.ts` | `0027` | Exportar os dados (download do JSON com todas as seções); excluir com senha errada (nada agendado) e certa (conta desativada, 403 da API, tela de conta em exclusão, axe) e desistir; a conta agendada some para as outras e volta ao cancelar |
 | `not-found.spec.ts` | `0025` | Endereço inexistente (inclusive `/(tabs)`) mostra "Página não encontrada" com e sem sessão, título do documento, axe e a ação de volta |
 | `sign-in.spec.ts` | R11 | Login pela tela com Supabase simulado; credencial recusada (400) mostra o toast e fica na entrada |
-| `accessibility.spec.ts` | R10 | axe (`@axe-core/playwright` 4.14.0) em 10 telas: 0 violação serious/critical fora de `support/axe-exceptions.ts`; exceção que não acontece mais reprova; a captura de cada tela vai para o relatório |
+| `accessibility.spec.ts` | R10 | axe (`@axe-core/playwright` 4.14.0) em 11 telas: 0 violação serious/critical fora de `support/axe-exceptions.ts`; exceção que não acontece mais reprova; a captura de cada tela vai para o relatório |
 
 **Achados da `0023`, corrigidos na `0024`** (`QA.md` §6, dívidas 18 a 20): o login pela tela cai na Home (`sign-in.spec.ts`, inclusive com sessão salva ao abrir `/`); checkbox, rádio e switch expõem `aria-checked` (os testes usam `getByRole(..., { checked })`; `switches.spec.ts` prova que o switch é um controle só); a lista de exceções do axe está vazia, cada tela confere o título do documento e a Início também é verificada carregando (requisições seguradas pelo teste). O axe da tela pronta espera o fim do carregamento e um sinal de pronta, para medir sempre o mesmo estado.
 
@@ -330,7 +331,7 @@ dotnet test backend/Reelix.UnitTests --configuration Release --settings coverage
 python3 scripts/coverage-gate.py --min 97 $(find TestResults -name coverage.cobertura.xml)
 ```
 
-Medição de 2026-11-29: **97,24%** (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%); piso no CI **97%** (medição arredondada para baixo). Não baixe o piso para aprovar um PR; suba-o quando a medição subir de forma estável. No mobile, a cobertura nasce junto com o runner (§7.3).
+Medição de 2026-11-30: **97,45%** (Api 96,3%, Application 99,4%, Domain 95,4%, Infrastructure 97,2%); piso no CI **97%** (medição arredondada para baixo). Não baixe o piso para aprovar um PR; suba-o quando a medição subir de forma estável. No mobile, a cobertura nasce junto com o runner (§7.3).
 
 ## 8. Gates e CI
 

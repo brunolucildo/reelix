@@ -47,6 +47,10 @@ public static class ApplicationProblemMapper
                 unavailable.Message),
             ExternalDependencyError dependency => MapDependency(dependency, options, response),
             UnauthenticatedError => Results.Unauthorized(),
+            RecentLoginRequiredError recent => CodedProblem(
+                StatusCodes.Status401Unauthorized, recent.Title ?? "Confirme sua senha", recent.Message, "recent_login_required"),
+            AccountDeactivatedError deactivated => CodedProblem(
+                StatusCodes.Status403Forbidden, deactivated.Title ?? "Conta em exclusão", deactivated.Message, "account_pending_deletion"),
             _ => throw new InvalidOperationException(
                 $"The application error type {exception.GetType().Name} has no HTTP mapping."),
         };
@@ -86,6 +90,20 @@ public static class ApplicationProblemMapper
                 problem.Extensions["code"] = error.Code;
                 return Results.Problem(problem);
         }
+    }
+
+    /// <summary>A problem with a stable <c>code</c> the app switches on (spec 0027).</summary>
+    public static IResult CodedProblem(int statusCode, string title, string detail, string code)
+    {
+        var problem = new ProblemDetails
+        {
+            Status = statusCode,
+            Title = title,
+            Detail = detail,
+            Type = $"https://reelix.local/problems/{code}",
+        };
+        problem.Extensions["code"] = code;
+        return Results.Problem(problem);
     }
 
     private static IResult Problem(int statusCode, string title, string detail) =>

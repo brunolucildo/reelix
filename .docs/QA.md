@@ -14,11 +14,11 @@
 | Formatação mobile | Ausente (sem Prettier nem equivalente em `devDependencies`) |
 | Tipos | Backend: C# com `Nullable` habilitado. Mobile: `tsc --noEmit` com `strict: true`; passa (último registro: 2026-11-04) |
 | Build | Backend: `dotnet build` / `dotnet test` em Release; passa (2026-11-19). Mobile: não há script de build; o bundle Android foi exportado com sucesso em 2026-11-05; o APK EAS de development concluiu |
-| Testes backend | xUnit 2.9.3: **873 testes, 873 aprovados** (2026-11-29, spec `0021`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 847, dos quais 678 rodam sem Docker (`--filter "Category!=Integration"`) e 169 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
-| Testes mobile | Jest 30 + `jest-expo` + React Native Testing Library 14 (spec `0022`): **96 testes, 96 aprovados** (2026-11-29 após a `0024`, sem rede nem `.env`); `npm test` e `npm run test:coverage` em `mobile/` (`TESTING.md` §7.3) |
-| Testes E2E | Playwright 1.63 + axe sobre o build web do app contra `backend/Reelix.E2EHost` (spec `0023`): **27 testes, 27 aprovados** (2026-11-29 após a `0025`, ~50 s local com 2 workers; sem `test.fail` e sem exceções do axe); `npm run test:e2e` em `e2e/` (`TESTING.md` §7.4). Estabilidade: 480/480 em 20 execuções seguidas, 0 instável (2026-11-29, após a `0024`) |
+| Testes backend | xUnit 2.9.3: **917 testes, 917 aprovados** (2026-11-30, spec `0027`): `backend/Reelix.ArchitectureTests` 26; `backend/Reelix.UnitTests` 891, dos quais 716 rodam sem Docker (`--filter "Category!=Integration"`) e 175 são de integração (`Category=Integration`, PostgreSQL `postgres:17-alpine` via Testcontainers). Antes: 873 após a `0021`, 821 após a `0016`, 744 após a `0015`, 607 em 2026-11-24, 202 em 2026-11-19 |
+| Testes mobile | Jest 30 + `jest-expo` + React Native Testing Library 14 (spec `0022`): **110 testes, 110 aprovados** (2026-11-29 após a `0024`, sem rede nem `.env`); `npm test` e `npm run test:coverage` em `mobile/` (`TESTING.md` §7.3) |
+| Testes E2E | Playwright 1.63 + axe sobre o build web do app contra `backend/Reelix.E2EHost` (spec `0023`): **31 testes, 31 aprovados** (2026-11-30 após a `0027`, ~50 s local com 2 workers; sem `test.fail` e sem exceções do axe); `npm run test:e2e` em `e2e/` (`TESTING.md` §7.4). Estabilidade: 480/480 em 20 execuções seguidas, 0 instável (2026-11-29, após a `0024`) |
 | Testes de arquitetura | `backend/Reelix.ArchitectureTests` (Mono.Cecil, ADR `0020`): 9 regras com sonda, allowlist vazia (`TESTING.md` §7.5) |
-| Cobertura | Backend: **97,24%** de linhas sem migrations (Api 96,5%, Application 99,4%, Domain 95,3%, Infrastructure 96,6%; 2026-11-29); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29); piso 27/27/21/20 no `coverageThreshold` do `jest.config.js` |
+| Cobertura | Backend: **97,45%** de linhas sem migrations (Api 96,3%, Application 99,4%, Domain 95,4%, Infrastructure 97,2%; 2026-11-30); **piso 97%** no CI (`scripts/coverage-gate.py`, `TESTING.md` §7.6). Mobile: linhas 27,73%, statements 27,05%, funções 21,26%, ramos 20,19% (2026-11-29); piso 27/27/21/20 no `coverageThreshold` do `jest.config.js` |
 | CI | `.github/workflows/ci.yml` (`pull_request`, `push`, `workflow_dispatch`): job `backend` (Gitleaks, restore com NU1903/NU1904 como erro, build, testes de arquitetura, unidade e integração com cobertura e piso, TRX e Cobertura como artefato, script idempotente de migrations como artefato, audit NuGet informativo) job `mobile` (Node 22, `npm ci`, lint, `tsc`, `npm run test:coverage -- --ci` com piso e `coverage/` como artefato, `npm audit --audit-level=high`) e job `e2e` (Playwright com Chromium em cache, `playwright-report/` e `test-results/` como artefato mesmo na falha). `main` exige PR e os checks `backend`, `mobile` e `e2e` (Ruleset `main`, 2026-11-29) |
 | Acessibilidade | Só manual e **parcial**: há 103 `accessibilityLabel` e 164 `accessibilityRole` no código e 0 `testID`; nenhuma verificação com TalkBack/VoiceOver, contraste, Dynamic Type ou validação multiplataforma foi registrada (REELIX-015) |
 
@@ -30,7 +30,7 @@ Backend, na raiz do repositório, com Docker em execução (daemon ativo, versã
 
 | Gate | Comando | Resultado | Observação |
 | --- | --- | --- | --- |
-| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 873 testes (26 arquitetura + 847), 0 falhos, 0 ignorados; ~20 s de teste (2026-11-29, spec `0021`; 821 após a `0016`; em 2026-11-19: 202) |
+| Testes backend | `dotnet test Reelix.sln --configuration Release --no-restore` | Passa | 917 testes (26 arquitetura + 891), 0 falhos, 0 ignorados; ~25 s de teste (2026-11-30, spec `0027`; 873 após a `0021`; 821 após a `0016`; em 2026-11-19: 202) |
 | Testes sem Docker | `dotnet test Reelix.sln --configuration Release --no-restore --filter "Category!=Integration"` com o daemon parado | Passa | 678 + 26 de arquitetura (2026-11-29) |
 | Cobertura | unidade e integração com `--settings coverage.runsettings --collect:"XPlat Code Coverage"`, depois `python3 scripts/coverage-gate.py --min 97 ...` | Passa | 97,24% (piso 97%) |
 
@@ -111,7 +111,7 @@ Backend, na raiz do repositório; mobile, em `mobile/`. Execute nesta ordem e re
 | 7 | `npm audit --audit-level=high` (em `mobile/`) | Vulnerabilidades em dependências de desenvolvimento e produção | Sem high/critical. Os 21 advisories moderados/baixos já conhecidos (REELIX-019) **não** reprovam; qualquer high/critical novo reprova |
 | 7a | `npm run tokens:check` (em `mobile/`) | Sincronia `tokens.ts` → `design-tokens.json` e contraste WCAG dos pares de cor (spec `0019`) | Saída 0; a tabela par → razão é a evidência |
 | 7b | `npm run design:audit` (em `mobile/`) | Manifesto de telas × rotas, toda rota em `Screen`, capturas `depois-375/768` e `{loading,empty,error}-375` em `.docs/design/captures/`, e os greps da spec `0020` §10 (sem `Alert.alert`, `ActivityIndicator`/`TextInput`/`<Image` fora de `ui`, eyebrow, `·`, hex e `fontSize` literais) | Saída 0. Ao mudar uma tela, recapture-a antes (abaixo) |
-| 7c | `npm run test:e2e` (em `e2e/`; Docker ativo) | Playwright sobre o build web contra API e PostgreSQL de teste: jornadas, erro, isolamento, login simulado e axe em 10 telas (spec `0023`) | Todos passam. Obrigatório quando a mudança toca telas, navegação, sessão ou contrato HTTP usado pelo app; o CI roda sempre |
+| 7c | `npm run test:e2e` (em `e2e/`; Docker ativo) | Playwright sobre o build web contra API e PostgreSQL de teste: jornadas, erro, isolamento, login simulado, conta e dados e axe em 11 telas (specs `0023` e `0027`) | Todos passam. Obrigatório quando a mudança toca telas, navegação, sessão ou contrato HTTP usado pelo app; o CI roda sempre |
 | 8 | `npx expo-doctor` (em `mobile/`) — **opcional**, não roda na CI | Compatibilidade de dependências e configuração do Expo | Sem falha nova; compare com a execução anterior |
 | 9 | Verificação manual | Ver §5 | Checklist aplicável à mudança |
 
@@ -298,7 +298,7 @@ Aplique apenas o que a mudança afeta, mas registre o que foi verificado. O mobi
 | --- | --- | --- |
 | 1 | ~~Sem testes automatizados do app mobile~~ **Resolvido (`0022`):** Jest + RNTL, 88 testes e piso de cobertura no CI; a cobertura ainda é baixa (27% de linhas) e o nativo segue manual | Telas fora dos fluxos testados (busca, título, Amigos, notificações, perfil) ainda dependem do roteiro manual |
 | 2 | ~~Sem E2E~~ **Resolvido (`0023`):** Playwright sobre o build web, 21 testes no job `e2e` | O nativo (deep link, SecureStore, push, TalkBack) segue manual |
-| 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,24%, piso 97% no CI | — |
+| 3 | ~~Cobertura não medida~~ **Resolvido (`0021`):** 97,45% (2026-11-30), piso 97% no CI | — |
 | 4 | **Sem teste de contrato OpenAPI** (os de arquitetura existem desde a `0021`) | Contrato HTTP não é verificado por máquina |
 | 5 | ~~Workers sem teste~~ **Resolvido (`0021`):** `Workers/WorkerLoopTests` | — |
 | 6 | Advisories npm moderados sem correção compatível (REELIX-019, bloqueado): 21 (3 low, 18 moderate) até 2026-11-19; 29 moderate em 2026-11-29, sem mudança de dependência (advisories novos publicados) | O gate `--audit-level=high` passa, mas o risco moderado segue aberto; não forçar downgrade |

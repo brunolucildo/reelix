@@ -1,6 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Reelix.Api.Account;
 using Reelix.Api.Authentication;
+using Reelix.Api.Authentication.Workers;
 using Reelix.Api.Catalog;
 using Reelix.Api.Gamification;
 using Reelix.Api.Hosting;
@@ -40,6 +42,7 @@ builder.Services.AddReelixRateLimiting();
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddHostedService<CommentModerationWorker>();
+builder.Services.AddHostedService<AccountPurgeWorker>();
 builder.Services.AddHostedService<SocialNotificationWorker>();
 builder.Services.AddHostedService<NotificationDeliveryWorker>();
 
@@ -68,8 +71,10 @@ app.UseCors("App");
 app.UseAuthentication();
 app.UseRateLimiter();
 app.UseAuthorization();
+app.UseMiddleware<ActiveAccountMiddleware>();
 
 app.MapAuthenticationEndpoints();
+app.MapAccountEndpoints();
 app.MapCatalogEndpoints();
 app.MapOnboardingEndpoints();
 app.MapProfileEndpoints();

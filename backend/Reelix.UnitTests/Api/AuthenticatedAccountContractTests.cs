@@ -23,11 +23,11 @@ public sealed class AuthenticatedAccountContractTests(AuthenticationApiFactory f
     public void Response_SerializesWithTheHostOptionsToTheGoldenJson()
     {
         var response = AuthenticatedAccountResponse.From(
-            new GetAuthenticatedAccountResult(AccountId, "cinefila@example.com", CreatedAt));
+            new GetAuthenticatedAccountResult(AccountId, "cinefila@example.com", CreatedAt, null));
 
         HostJson.AssertSameJson(
             """
-            {"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","email":"cinefila@example.com","createdAt":"2026-03-04T05:06:07+00:00"}
+            {"id":"aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee","email":"cinefila@example.com","createdAt":"2026-03-04T05:06:07+00:00","deletionScheduledFor":null}
             """,
             HostJson.Serialize(factory.Services, response));
     }
@@ -35,7 +35,7 @@ public sealed class AuthenticatedAccountContractTests(AuthenticationApiFactory f
     [Fact]
     public void Response_IsByteIdenticalToTheApplicationResultItReplaced()
     {
-        var account = new GetAuthenticatedAccountResult(AccountId, null, CreatedAt);
+        var account = new GetAuthenticatedAccountResult(AccountId, null, CreatedAt, null);
 
         Assert.Equal(
             HostJson.Serialize(factory.Services, account),
@@ -56,7 +56,7 @@ public sealed class AuthenticatedAccountContractTests(AuthenticationApiFactory f
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var body = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
         Assert.Equal(
-            ["id", "email", "createdAt"],
+            ["id", "email", "createdAt", "deletionScheduledFor"],
             body.RootElement.EnumerateObject().Select(property => property.Name).ToArray());
         Assert.Equal(
             System.Text.Json.JsonValueKind.Null,

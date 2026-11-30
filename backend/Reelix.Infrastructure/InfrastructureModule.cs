@@ -27,7 +27,7 @@ public static class InfrastructureModule
         services.AddDbContext<ReelixDbContext>(options =>
             options.UseNpgsql(connectionString));
         services.AddMemoryCache(options => options.SizeLimit = 200);
-        services.AddAuthenticationInfrastructure();
+        services.AddAuthenticationInfrastructure(configuration);
         services.AddUsersInfrastructure();
         services.AddRatingsInfrastructure(configuration);
         services.AddSocialInfrastructure();

@@ -17,6 +17,9 @@ public sealed class RouteSurfaceTests(AuthenticationApiFactory factory)
     private static readonly string[] Baseline =
     [
         "GET /api/v1/auth/me | GetAuthenticatedAccount | auth | -",
+        "GET /api/v1/account/export | ExportAccountData | auth | account-export",
+        "POST /api/v1/account/deletion | RequestAccountDeletion | auth | account-write",
+        "POST /api/v1/account/deletion/cancel | CancelAccountDeletion | auth | account-write",
         "GET /api/v1/catalog/genres | GetCatalogGenres | auth | -",
         "GET /api/v1/catalog/search | SearchCatalog | auth | -",
         "GET /api/v1/catalog/discover | DiscoverCatalog | auth | -",

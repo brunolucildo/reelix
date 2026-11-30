@@ -29,6 +29,7 @@ const SCREENS: AxeScreen[] = [
     ready: (page) => expect(page.getByRole('link', { name: /^Conquistas\s*\d+ de \d+$/ })).toBeVisible(),
   },
   { id: 'configuracoes', path: '/settings', heading: 'Configurações' },
+  { id: 'conta-e-dados', path: '/account', heading: 'Conta e dados' },
   { id: 'amigos', path: '/social', heading: 'Amigos' },
   {
     id: 'notificacoes',
@@ -82,7 +83,8 @@ test.describe('acessibilidade (R10)', () => {
     const held = new Promise<void>((resolve) => { release = resolve; });
     // Holds the Home sections' requests so the skeletons stay on screen while axe runs.
     await page.route('**/api/v1/**', async (route) => {
-      if (route.request().url().includes('/onboarding')) return route.continue();
+      // The account (read first by the app) and the onboarding pass; the Home sections are held.
+      if (/\/(onboarding|auth\/me)/.test(route.request().url())) return route.continue();
       await held;
       await route.continue();
     });

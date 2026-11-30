@@ -46,4 +46,24 @@ public sealed class UserAccountRepository(ReelixDbContext dbContext, TimeProvide
                 cancellationToken);
         }
     }
+
+    public Task<UserAccount?> FindByIdAsync(Guid accountId, CancellationToken cancellationToken) =>
+        dbContext.UserAccounts.SingleOrDefaultAsync(account => account.Id == accountId, cancellationToken);
+
+    public async Task<IReadOnlyList<UserAccount>> GetDueForPurgeAsync(
+        DateTimeOffset now,
+        int limit,
+        CancellationToken cancellationToken) =>
+        await dbContext.UserAccounts
+            .Where(account =>
+                account.PurgedAt == null &&
+                account.DeletionScheduledFor != null &&
+                account.DeletionScheduledFor <= now)
+            .OrderBy(account => account.DeletionScheduledFor)
+            .ThenBy(account => account.Id)
+            .Take(limit)
+            .ToArrayAsync(cancellationToken);
+
+    public Task SaveAsync(UserAccount account, CancellationToken cancellationToken) =>
+        dbContext.SaveChangesAsync(cancellationToken);
 }

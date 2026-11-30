@@ -2,13 +2,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Time.Testing;
+using Reelix.Api.Authentication.Workers;
 using Reelix.Api.Notifications.Workers;
 using Reelix.Api.Ratings;
+using Reelix.Application.Authentication;
 using Reelix.Application.Notifications;
 using Reelix.Application.Ratings;
 using Reelix.Domain.Notifications;
 using Reelix.Domain.Social;
 using Reelix.UnitTests.Common;
+using Reelix.UnitTests.Support;
 
 namespace Reelix.UnitTests.Workers;
 
@@ -187,6 +190,46 @@ public sealed class WorkerLoopTests
 
         Assert.Equal(0, queue.Reservations);
         Assert.Empty(host.Errors);
+    }
+
+    [Fact]
+    public async Task AccountPurge_RunsAtStartAndAgainEveryHour_AndLogsFailuresByAccountIdOnly()
+    {
+        var log = new LifecycleLog();
+        var accounts = FakeUserAccountRepository.EverySubjectHasAnAccount();
+        var account = accounts.AccountOf(Guid.NewGuid());
+        account.ScheduleDeletion(FixedTimeProvider.DefaultNow);
+        var cycles = 0;
+        await using var host = WorkerHost.Start(
+            (services, clock) =>
+            {
+                services.AddSingleton<IUserAccountRepository>(accounts);
+                services.AddSingleton<IAccountDataContributor>(new FakeAccountDataContributor(
+                    "users",
+                    log,
+                    failOnErase: _ => ++cycles == 1 ? new InvalidOperationException("db is down") : null));
+                services.AddSingleton<IIdentityAccountRemover>(new FakeIdentityAccountRemover(log));
+                services.AddSingleton<IAccountErasureTransaction>(new FakeAccountErasureTransaction(log));
+                services.AddScoped<PurgeDeletedAccountsUseCase>();
+                ((FakeTimeProvider)clock).SetUtcNow(FixedTimeProvider.DefaultNow.AddDays(15));
+            },
+            (provider, clock) => new AccountPurgeWorker(
+                provider.GetRequiredService<IServiceScopeFactory>(),
+                provider.GetRequiredService<ILogger<AccountPurgeWorker>>(),
+                clock));
+
+        await host.WaitForTimersAsync(1);
+        Assert.Single(host.Errors);
+        Assert.Contains(account.Id.ToString(), host.Errors[0]);
+        Assert.False(account.IsPurged);
+
+        host.Clock.Advance(TimeSpan.FromMinutes(59));
+        Assert.False(account.IsPurged);
+        host.Clock.Advance(TimeSpan.FromMinutes(1));
+        await host.WaitForTimersAsync(2);
+
+        Assert.True(account.IsPurged);
+        Assert.Single(host.Errors);
     }
 
     [Fact]

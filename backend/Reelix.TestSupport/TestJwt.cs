@@ -75,8 +75,12 @@ public sealed class TestJwt : IDisposable
     /// <summary>A valid token for the subject.</summary>
     public string Create(Guid subject) => Create(Valid, subject.ToString());
 
+    /// <summary>A valid token for the subject that carries the <c>iat</c> claim (a recent sign-in, for example).</summary>
+    public string Create(Guid subject, DateTimeOffset issuedAt) =>
+        Create(Valid, subject.ToString(), issuedAt);
+
     /// <summary>A token for one of the scenarios above; a null subject omits the <c>sub</c> claim.</summary>
-    public string Create(string scenario, string? subject)
+    public string Create(string scenario, string? subject, DateTimeOffset? issuedAt = null)
     {
         var now = DateTime.UtcNow;
         var issuer = scenario == WrongIssuer ? "https://untrusted.example/auth/v1" : Issuer;
@@ -87,11 +91,27 @@ public sealed class TestJwt : IDisposable
         var token = new JwtSecurityToken(
             issuer,
             audience,
-            subject is null ? [] : [new Claim("sub", subject)],
+            ClaimsOf(subject, issuedAt),
             notBefore,
             expires,
             new SigningCredentials(key, _algorithm));
         return new JwtSecurityTokenHandler().WriteToken(token);
+    }
+
+    private static List<Claim> ClaimsOf(string? subject, DateTimeOffset? issuedAt)
+    {
+        var claims = new List<Claim>();
+        if (subject is not null)
+        {
+            claims.Add(new Claim("sub", subject));
+        }
+
+        if (issuedAt is { } instant)
+        {
+            claims.Add(new Claim("iat", instant.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture), ClaimValueTypes.Integer64));
+        }
+
+        return claims;
     }
 
     /// <summary>Makes the API trust this key and issuer only, with no metadata download.</summary>

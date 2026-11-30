@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Reelix.Application.Authentication;
 using Reelix.Application.Common;
 using Reelix.Application.Gamification;
 using Reelix.Application.Social;
@@ -19,7 +20,8 @@ public sealed class MonthlyRankingReader(
     ReelixDbContext dbContext,
     IFriendDirectory friends,
     IWatchedTitlesReader watched,
-    IUserProfileDirectory profiles) : IMonthlyRankingReader
+    IUserProfileDirectory profiles,
+    IInactiveAccountDirectory inactiveAccounts) : IMonthlyRankingReader
 {
     public async Task<MonthlyRankingData> GetAsync(
         Guid viewerAccountId,
@@ -42,7 +44,13 @@ public sealed class MonthlyRankingReader(
         }
 
         var acceptedFriendIds = await friends.GetAcceptedFriendIdsAsync(viewerAccountId, cancellationToken);
-        var participantIds = acceptedFriendIds.Append(viewerAccountId).Distinct().ToArray();
+        var friendIdsToConsider = acceptedFriendIds.Distinct().ToArray();
+        var inactiveFriendIds = await inactiveAccounts.GetInactiveAsync(friendIdsToConsider, cancellationToken);
+        var participantIds = friendIdsToConsider
+            .Where(friendId => !inactiveFriendIds.Contains(friendId))
+            .Append(viewerAccountId)
+            .Distinct()
+            .ToArray();
         var optedInIds = await dbContext.GamificationPreferences
             .Where(preferences =>
                 participantIds.Contains(preferences.AccountId) &&

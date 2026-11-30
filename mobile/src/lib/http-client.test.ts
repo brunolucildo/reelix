@@ -57,6 +57,20 @@ describe('httpRequest', () => {
     expect(withTitle).toMatchObject({ status: 404, message: 'Lista não encontrada.' });
   });
 
+  it('keeps the stable code of the problem, when it has one', async () => {
+    onRequest('POST', '/api/v1/account/deletion', {
+      status: 401,
+      body: { title: 'Confirme sua senha', detail: 'Confirme sua senha de novo para continuar.', code: 'recent_login_required' },
+    });
+    onRequest('GET', '/api/v1/lists/x', { status: 404, body: { title: 'Lista não encontrada.' } });
+
+    const coded = await httpRequest('/api/v1/account/deletion', titleSchema, { method: 'POST' }).catch((error) => error);
+    const plain = await httpRequest('/api/v1/lists/x', titleSchema).catch((error) => error);
+
+    expect(coded).toMatchObject({ status: 401, code: 'recent_login_required' });
+    expect(plain.code).toBeNull();
+  });
+
   it('keeps a safe message when the error body is not JSON', async () => {
     onRequest('GET', '/api/v1/social/feed', { status: 502, body: '<html>Bad gateway</html>' });
 

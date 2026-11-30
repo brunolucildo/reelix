@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Reelix.Application.Gamification;
 using Reelix.Infrastructure.Persistence.Gamification;
 
@@ -15,6 +16,7 @@ public static class GamificationInfrastructureModule
         services.AddScoped<IGamificationPreferencesStore, GamificationPreferencesStore>();
         services.AddScoped<IMonthlyRankingReader, MonthlyRankingReader>();
         services.AddScoped<IPublicBadgesReader, PublicBadgesReader>();
+        services.AddScoped<IAccountDataContributor, GamificationAccountData>();
         return services;
     }
 }

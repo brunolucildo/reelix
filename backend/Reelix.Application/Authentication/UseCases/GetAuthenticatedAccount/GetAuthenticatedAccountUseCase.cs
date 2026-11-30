@@ -11,6 +11,6 @@ public sealed class GetAuthenticatedAccountUseCase(IUserAccountRepository accoun
         CancellationToken cancellationToken)
     {
         var account = await accounts.EnsureAsync(query.SubjectId, cancellationToken);
-        return new GetAuthenticatedAccountResult(account.Id, query.Email, account.CreatedAt);
+        return new GetAuthenticatedAccountResult(account.Id, query.Email, account.CreatedAt, account.DeletionScheduledFor);
     }
 }

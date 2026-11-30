@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Microsoft.Extensions.Options;
 using Reelix.Application.Notifications;
 using Reelix.Infrastructure.Notifications;
@@ -39,6 +40,7 @@ public static class NotificationsInfrastructureModule
             client.BaseAddress = new Uri(serviceProvider.GetRequiredService<IOptions<ExpoPushOptions>>().Value.BaseUrl);
             client.Timeout = TimeSpan.FromSeconds(15);
         });
+        services.AddScoped<IAccountDataContributor, NotificationsAccountData>();
         return services;
     }
 }

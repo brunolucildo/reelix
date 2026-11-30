@@ -295,7 +295,7 @@ Fatos da auditoria de 2026-11-19 sobre `mobile/src` (12.496 linhas de TS/TSX).
 | Ilustrações e ícones sem uso | `ui/splash-screen.svg`, 9 ícones de gênero e 6 ícones de navegação, mantidos como reserva do kit |
 | Glifos no lugar de ícones | 0: estrelas são `RatingStars` (SVG); `←` e `×` são `Icon` |
 | Eyebrow, `·`, `<Image` e `ActivityIndicator` fora de `ui` | 0 (`npm run design:audit`) |
-| Telas em `Screen` | 21 de 21 rotas (`design:audit`; inclui `+not-found`, spec `0025`) |
+| Telas em `Screen` | 22 de 22 rotas (`design:audit`; inclui `+not-found`, spec `0025`, e `/account`, spec `0027`) |
 
 ### 13.2 Divergências entre fontes
 

@@ -909,11 +909,27 @@ namespace Reelix.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
-                    b.Property<Guid>("SupabaseUserId")
+                    b.Property<DateTimeOffset?>("DeletionRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deletion_requested_at");
+
+                    b.Property<DateTimeOffset?>("DeletionScheduledFor")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deletion_scheduled_for");
+
+                    b.Property<DateTimeOffset?>("PurgedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("purged_at");
+
+                    b.Property<Guid?>("SupabaseUserId")
                         .HasColumnType("uuid")
                         .HasColumnName("supabase_user_id");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("DeletionScheduledFor")
+                        .HasDatabaseName("IX_user_accounts_deletion_scheduled_for")
+                        .HasFilter("deletion_scheduled_for IS NOT NULL AND purged_at IS NULL");
 
                     b.HasIndex("SupabaseUserId")
                         .IsUnique()

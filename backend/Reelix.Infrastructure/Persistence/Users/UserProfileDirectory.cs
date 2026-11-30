@@ -1,11 +1,16 @@
 using Microsoft.EntityFrameworkCore;
+using Reelix.Application.Authentication;
 using Reelix.Application.Users;
 using Reelix.Domain.Users;
 
 namespace Reelix.Infrastructure.Persistence.Users;
 
-/// <summary>Reads profile cards for the other modules; it decides nothing about what they show.</summary>
-public sealed class UserProfileDirectory(ReelixDbContext dbContext) : IUserProfileDirectory
+/// <summary>
+/// Reads profile cards for the other modules; it decides nothing about what they show, except that
+/// deactivated accounts (deletion scheduled or purged) have no card (spec 0027, R5).
+/// </summary>
+public sealed class UserProfileDirectory(ReelixDbContext dbContext, IInactiveAccountDirectory inactiveAccounts)
+    : IUserProfileDirectory
 {
     public async Task<IReadOnlyDictionary<Guid, ProfileCard>> GetCardsAsync(
         IReadOnlyCollection<Guid> accountIds,
@@ -20,7 +25,10 @@ public sealed class UserProfileDirectory(ReelixDbContext dbContext) : IUserProfi
         var profiles = await dbContext.UserProfiles.AsNoTracking()
             .Where(profile => ids.Contains(profile.AccountId))
             .ToArrayAsync(cancellationToken);
-        return profiles.ToDictionary(profile => profile.AccountId, ToCard);
+        var inactive = await inactiveAccounts.GetInactiveAsync(ids, cancellationToken);
+        return profiles
+            .Where(profile => !inactive.Contains(profile.AccountId))
+            .ToDictionary(profile => profile.AccountId, ToCard);
     }
 
     public async Task<IReadOnlyList<ProfileCard>> SearchDiscoverableAsync(
@@ -41,7 +49,10 @@ public sealed class UserProfileDirectory(ReelixDbContext dbContext) : IUserProfi
             .ThenBy(profile => profile.AccountId)
             .Take(limit)
             .ToArrayAsync(cancellationToken);
-        return profiles.Select(ToCard).ToArray();
+        var inactive = await inactiveAccounts.GetInactiveAsync(
+            profiles.Select(profile => profile.AccountId).ToArray(),
+            cancellationToken);
+        return profiles.Where(profile => !inactive.Contains(profile.AccountId)).Select(ToCard).ToArray();
     }
 
     private static ProfileCard ToCard(UserProfile profile) => new(

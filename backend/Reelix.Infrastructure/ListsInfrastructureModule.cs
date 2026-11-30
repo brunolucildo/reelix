@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Reelix.Application.Authentication;
 using Reelix.Application.Lists;
 using Reelix.Infrastructure.Persistence.Lists;
 
@@ -14,6 +15,7 @@ public static class ListsInfrastructureModule
         services.AddScoped<ICustomLists, CustomListsRepository>();
         services.AddScoped<ICustomListTitles, CustomListTitlesRepository>();
         services.AddScoped<ISharedFavoritesReader, SharedFavoritesReader>();
+        services.AddScoped<IAccountDataContributor, ListsAccountData>();
         return services;
     }
 }

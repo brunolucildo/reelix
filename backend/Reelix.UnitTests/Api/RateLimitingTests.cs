@@ -17,9 +17,11 @@ public sealed class RateLimitingTests : IAsyncLifetime
     public async Task InitializeAsync() =>
         _host = await SyntheticApiHost.StartAsync(app =>
         {
+            app.MapGet("/limited/account-export", () => Results.Ok())
+                .RequireRateLimiting("account-export");
             foreach (var policy in new[]
                      {
-                         "reviews-write", "social-search", "social-write", "notifications-write",
+                         "reviews-write", "social-search", "social-write", "notifications-write", "account-write",
                      })
             {
                 app.MapGet($"/limited/{policy}", () => Results.Ok())
@@ -34,6 +36,7 @@ public sealed class RateLimitingTests : IAsyncLifetime
     [InlineData("social-search", 20)]
     [InlineData("social-write", 8)]
     [InlineData("notifications-write", 8)]
+    [InlineData("account-write", 5)]
     public async Task Policy_RejectsTheCallAfterItsPermitsWithinTheMinute(string policy, int permits)
     {
         var subject = $"caller-{policy}";
@@ -53,6 +56,24 @@ public sealed class RateLimitingTests : IAsyncLifetime
             body.RootElement.GetProperty("title").GetString());
         Assert.Equal(
             "Aguarde um minuto antes de tentar novamente.",
+            body.RootElement.GetProperty("detail").GetString());
+    }
+
+    [Fact]
+    public async Task AccountExport_AllowsThreePerHourAndSaysSoInPortuguese()
+    {
+        for (var call = 0; call < 3; call++)
+        {
+            using var accepted = await _host.Client.SendAsync(WithSubject("/limited/account-export", "exporter"));
+            Assert.Equal(HttpStatusCode.OK, accepted.StatusCode);
+        }
+
+        using var rejected = await _host.Client.SendAsync(WithSubject("/limited/account-export", "exporter"));
+
+        Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
+        using var body = JsonDocument.Parse(await rejected.Content.ReadAsStringAsync());
+        Assert.Equal(
+            "Você exportou várias vezes. Tente de novo em uma hora.",
             body.RootElement.GetProperty("detail").GetString());
     }
 
@@ -86,10 +107,13 @@ public sealed class RateLimitingTests : IAsyncLifetime
         Assert.Equal(HttpStatusCode.TooManyRequests, rejected.StatusCode);
     }
 
-    private Task<HttpResponseMessage> GetAsync(string policy, string subject)
+    private Task<HttpResponseMessage> GetAsync(string policy, string subject) =>
+        _host.Client.SendAsync(WithSubject($"/limited/{policy}", subject));
+
+    private static HttpRequestMessage WithSubject(string path, string subject)
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, $"/limited/{policy}");
+        var request = new HttpRequestMessage(HttpMethod.Get, path);
         request.Headers.Add("X-Test-Subject", subject);
-        return _host.Client.SendAsync(request);
+        return request;
     }
 }

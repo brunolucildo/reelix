@@ -16,6 +16,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.IdentityModel.Tokens;
 using Reelix.Domain.Catalog;
 using Reelix.Domain.Notifications;
+using Reelix.Application.Authentication;
 using Reelix.Infrastructure.Persistence;
 using Testcontainers.PostgreSql;
 using Reelix.UnitTests.Common;
@@ -94,6 +95,9 @@ public sealed class PostgresAuthorizationApiFactory : WebApplicationFactory<Prog
     private readonly TestJwt _jwt = TestJwt.Rsa();
     private readonly string _connectionString;
 
+    /// <summary>Stands in for Supabase's admin API: no test ever reaches the real service (spec 0027).</summary>
+    public FakeIdentityAccountRemover IdentityRemover { get; } = new(new LifecycleLog());
+
     public PostgresAuthorizationApiFactory(string connectionString)
     {
         _connectionString = connectionString;
@@ -115,6 +119,8 @@ public sealed class PostgresAuthorizationApiFactory : WebApplicationFactory<Prog
             services.RemoveAll<DbContextOptions<ReelixDbContext>>();
             services.RemoveAll<ReelixDbContext>();
             services.AddDbContext<ReelixDbContext>(options => options.UseNpgsql(_connectionString));
+            services.RemoveAll<IIdentityAccountRemover>();
+            services.AddSingleton<IIdentityAccountRemover>(IdentityRemover);
             services.PostConfigure<JwtBearerOptions>(
                 JwtBearerDefaults.AuthenticationScheme,
                 _jwt.ApplyTo);
@@ -122,6 +128,9 @@ public sealed class PostgresAuthorizationApiFactory : WebApplicationFactory<Prog
     }
 
     public string CreateToken(Guid subject) => _jwt.Create(subject);
+
+    /// <summary>A valid token with an <c>iat</c> claim: the instant of the sign-in it stands for.</summary>
+    public string CreateToken(Guid subject, DateTimeOffset issuedAt) => _jwt.Create(subject, issuedAt);
 
     protected override void Dispose(bool disposing)
     {

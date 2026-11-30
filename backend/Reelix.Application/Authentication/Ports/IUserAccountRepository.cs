@@ -21,4 +21,16 @@ public interface IUserAccountRepository
     Task<UserAccount> EnsureAsync(
         Guid supabaseUserId,
         CancellationToken cancellationToken);
+
+    /// <summary>The account with this internal id, or null.</summary>
+    Task<UserAccount?> FindByIdAsync(Guid accountId, CancellationToken cancellationToken);
+
+    /// <summary>Accounts whose scheduled deletion is due at <paramref name="now"/> and not yet purged, oldest first.</summary>
+    Task<IReadOnlyList<UserAccount>> GetDueForPurgeAsync(
+        DateTimeOffset now,
+        int limit,
+        CancellationToken cancellationToken);
+
+    /// <summary>Persists the changes made to a loaded account.</summary>
+    Task SaveAsync(UserAccount account, CancellationToken cancellationToken);
 }

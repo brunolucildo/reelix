@@ -4,4 +4,5 @@ namespace Reelix.Application.Authentication;
 public sealed record GetAuthenticatedAccountResult(
     Guid Id,
     string? Email,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset? DeletionScheduledFor);

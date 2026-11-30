@@ -134,7 +134,7 @@ public sealed class CursorCodecTests
         var profiles = StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((_, _) =>
             Task.FromResult<IReadOnlyDictionary<Guid, Reelix.Application.Users.ProfileCard>>(
                 new Dictionary<Guid, Reelix.Application.Users.ProfileCard>()));
-        var useCase = new GetFriendsUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), relationships, profiles);
+        var useCase = new GetFriendsUseCase(FakeUserAccountRepository.EverySubjectHasAnAccount(), relationships, profiles, FakeInactiveAccountDirectory.None());
 
         var page = (await useCase.ExecuteAsync(new GetFriendsQuery(Guid.NewGuid(), SocialGolden), CancellationToken.None)).Friends;
 
@@ -151,7 +151,8 @@ public sealed class CursorCodecTests
         var useCase = new GetFriendsUseCase(
             FakeUserAccountRepository.EverySubjectHasAnAccount(),
             StubRepository<IFriendRelationshipReader>.Create((method, _) => throw new NotSupportedException(method.Name)),
-            StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((method, _) => throw new NotSupportedException(method.Name)));
+            StubRepository<Reelix.Application.Users.IUserProfileDirectory>.Create((method, _) => throw new NotSupportedException(method.Name)),
+            FakeInactiveAccountDirectory.None());
 
         var exception = await Assert.ThrowsAsync<ArgumentException>(() =>
             useCase.ExecuteAsync(new GetFriendsQuery(Guid.NewGuid(), cursor), CancellationToken.None));
