@@ -83,7 +83,7 @@ Portas e endereços em `ARCHITECTURE.md` §2.1 (API em `http://localhost:5035`; 
 
 **Não existem** (não invente): `npm run typecheck` em `mobile/` (existe só em `e2e/`), scripts de Bun/Turborepo, `docker compose` do projeto, hooks de pre-commit, `dotnet format` configurado, E2E nativo.
 
-**Baseline em 2026-11-29** (após as specs `0013` a `0030`): `dotnet test Reelix.sln --configuration Release` passa (985 testes, 0 falhas, com Docker: 26 de arquitetura, 767 sem Docker e 192 `Category=Integration`); cobertura do backend 97,41% sem migrations (piso 97% no CI); `npm run lint`, `npx tsc --noEmit` e `npm run test:coverage` (216 testes, piso 39/40/29/32) passam em `mobile/`; `npm run test:e2e` passa em `e2e/` (41 testes, sem exceções do axe). Evidências e limites em `QA.md` §1.
+**Baseline em 2026-11-29** (após as specs `0013` a `0030`): `dotnet test Reelix.sln --configuration Release` passa (985 testes, 0 falhas, com Docker: 26 de arquitetura, 767 sem Docker e 192 `Category=Integration`); cobertura do backend 97,41% sem migrations (piso 97% no CI); `npm run lint`, `npx tsc --noEmit` e `npm run test:coverage` (220 testes, piso 39/40/29/32) passam em `mobile/`; `npm run test:e2e` passa em `e2e/` (41 testes, sem exceções do axe). Evidências e limites em `QA.md` §1.
 
 ## 4. Regras não negociáveis
 
