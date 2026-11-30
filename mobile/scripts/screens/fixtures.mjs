@@ -116,7 +116,7 @@ const friends = [
 function populated(method, path, query, body, screen) {
   const m = (pattern) => path.match(pattern);
   let match;
-  if (path === '/api/v1/auth/me') return { id: ME, email: 'ana@example.com', createdAt: '2030-01-10T12:00:00+00:00' };
+  if (path === '/api/v1/auth/me') return { id: ME, email: 'ana@example.com', createdAt: '2030-01-10T12:00:00+00:00', deletionScheduledFor: null };
   if (path === '/api/v1/onboarding' && method === 'GET') {
     return screen === 'onboarding'
       ? { isComplete: false, currentStep: 'genres', movieGenreIds: [18, 878], seriesGenreIds: [], favoriteMovieIds: [], favoriteSeriesIds: [] }

@@ -3,7 +3,7 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** em implementação
+- **Status:** concluída (2026-11-30)
 - **Slug:** ciclo-de-vida-da-conta-exportar-e-excluir
 - **Data:** 2026-11-29
 - **Atualizado em:** 2026-11-29
@@ -140,3 +140,4 @@ Estado do código (2026-11-29): `UserAccount` (`Id`, `SupabaseUserId`, `CreatedA
 | ---------- | ----------- | ------ |
 | 2026-11-29 | Criação do rascunho com as quatro decisões do quiz | Próxima etapa de desenvolvimento (REELIX-008) escolhida pelo usuário |
 | 2026-11-30 | Confirmada pelo usuário e em implementação. O modelo só tem audiência `Private`/`Public`: privados apagados, públicos anônimos como "Usuário Reelix"; conta desativada escondida via `IUserProfileDirectory` e filtros nas listas | Código lido na implementação |
+| 2026-11-30 | Implementada: backend (917 testes, cobertura 97,45%), mobile (110 Jest), E2E (31) e docs; ADR 0024 e plano `0027`. Pendente: validar a remoção real no Supabase de desenvolvimento (chave `service_role` nos User Secrets) e o fluxo no APK nativo | Plano `.plans/0027-ciclo-de-vida-da-conta-plan.md` |

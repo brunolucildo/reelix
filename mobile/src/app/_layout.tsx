@@ -18,6 +18,8 @@ import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
 import { SessionExpiryListener } from '@/providers/session-expiry-listener';
 import { ToastProvider } from '@/providers/toast-provider';
 import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { PendingDeletionScreen } from '@/features/account/components/pending-deletion-screen';
+import { useAccount } from '@/features/account/hooks/use-account';
 import { useHomeAfterSignIn } from '@/features/auth/hooks/use-home-after-sign-in';
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
@@ -36,6 +38,7 @@ function RootNavigator() {
   const { session, isLoading, initializationError, retryInitialization } = useAuthSession();
   useOpenNotification(session !== null);
   useHomeAfterSignIn(session !== null);
+  const account = useAccount(session !== null);
 
   if (isLoading) {
     return (
@@ -64,6 +67,15 @@ function RootNavigator() {
 
   const isAuthenticated = session !== null;
 
+  // A deactivated account (spec 0027) sees only the pending deletion screen; the account is read
+  // before the app so no screen starts requests that would all answer 403.
+  if (isAuthenticated && account.isPending) {
+    return <LoadingState variant="fullscreen" label="Carregando sua conta" />;
+  }
+  if (isAuthenticated && account.data?.deletionScheduledFor) {
+    return <PendingDeletionScreen scheduledFor={account.data.deletionScheduledFor} />;
+  }
+
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: styles.screen }}>
       <Stack.Protected guard={!isAuthenticated}>
@@ -79,6 +91,7 @@ function RootNavigator() {
         <Stack.Screen name="notifications" />
         <Stack.Screen name="gamification" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="account" />
         <Stack.Screen name="my-ratings" />
         <Stack.Screen name="social-profile/[accountId]" />
         <Stack.Screen name="title/[provider]/[contentType]/[externalId]" />

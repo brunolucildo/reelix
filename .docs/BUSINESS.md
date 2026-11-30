@@ -76,9 +76,9 @@ Ordem recomendada desde a auditoria de 2026-11-04 (não é compromisso de prazo)
 | 1    | Confiabilidade do schema e da autorização             | REELIX-001, 002                                        | Concluída               |
 | 2    | Quality gates reproduzíveis (CI, supply chain)        | REELIX-004 (003 e 019 fora ou bloqueados)              | Concluída               |
 | 3    | Validar distribuição e operação móvel                 | REELIX-005, 006, 015                                   | Em andamento (Android)  |
-| 4    | Decisões de privacidade, conteúdo e provedores        | REELIX-008, 009, 010, 018                              | Aguardando decisão      |
+| 4    | Decisões de privacidade, conteúdo e provedores        | REELIX-008 (concluído na `0027`), 009, 010, 018        | Em andamento            |
 | 5    | Recursos opcionais e expansão                         | REELIX-007, 011, 012, 013, 016, 017                    | Aguardando decisão      |
-| 6    | **Fundação de engenharia** (specs `0013` em diante)   | Refatorar a arquitetura (Clean Architecture + SOLID) → refatorar o design visual → camada de testes (Playwright e demais) | Specs `0013`–`0023` criadas; implementação não iniciada |
+| 6    | **Fundação de engenharia** (specs `0013` em diante)   | Refatorar a arquitetura (Clean Architecture + SOLID) → refatorar o design visual → camada de testes (Playwright e demais) | Specs `0013`–`0026` concluídas |
 
 A fase 6 é a prioridade atual: ela reduz o custo das fases 3 a 5 (um código testável, com camadas claras e um design system) antes de ampliar funcionalidades. Os itens de cada fase estão detalhados em `ARCHITECTURE.md` §6.3; o mapa e a ordem das specs da fase 6 estão em `.plans/arquitetura-design-testes-breakdown.md`.
 

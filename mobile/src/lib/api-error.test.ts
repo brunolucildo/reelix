@@ -3,6 +3,7 @@ import {
   ApiError,
   ApiNetworkError,
   CONTRACT_ERROR_MESSAGE,
+  isAccountPendingDeletionError,
   isUnauthorizedError,
   NETWORK_ERROR_MESSAGE,
   REQUEST_FAILED_MESSAGE,
@@ -22,6 +23,18 @@ describe('ApiError', () => {
     expect(isUnauthorizedError(new ApiError(401))).toBe(true);
     expect(isUnauthorizedError(new ApiError(403))).toBe(false);
     expect(isUnauthorizedError(new Error('401'))).toBe(false);
+  });
+
+  it('does not take a 401 that asks to confirm the password for an expired session', () => {
+    expect(isUnauthorizedError(new ApiError(401, 'Confirme sua senha', null, 'recent_login_required'))).toBe(false);
+    expect(new ApiError(401, null, null, 'recent_login_required').code).toBe('recent_login_required');
+    expect(new ApiError(401).code).toBeNull();
+  });
+
+  it('recognises the 403 of an account with a pending deletion', () => {
+    expect(isAccountPendingDeletionError(new ApiError(403, 'Conta em exclusão', null, 'account_pending_deletion'))).toBe(true);
+    expect(isAccountPendingDeletionError(new ApiError(403))).toBe(false);
+    expect(isAccountPendingDeletionError(new ApiError(401, null, null, 'account_pending_deletion'))).toBe(false);
   });
 });
 

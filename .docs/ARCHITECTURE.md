@@ -12,7 +12,7 @@ Monólito modular entregue como um app mobile (`mobile/`, Expo + React Native) a
 
 | Módulo                       | Backend (`backend/`)                                                                        | Mobile (`mobile/src/app`)                                            | Spec                           |
 | ---------------------------- | ------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------ |
-| Autenticação e conta         | `GET /api/v1/auth/me`, JWT Bearer do Supabase, conta interna (`user_accounts`)              | `index`, `sign-up`, `forgot-password`, `auth/callback`, `auth/reset-password` | `.specs/0001-authentication.md` |
+| Autenticação e conta         | `GET /api/v1/auth/me`, JWT Bearer do Supabase, conta interna (`user_accounts`); exportar e excluir a conta (`/api/v1/account/*`) | `index`, `sign-up`, `forgot-password`, `auth/callback`, `auth/reset-password`, `account` | `.specs/0001-authentication.md`, `.specs/0027-ciclo-de-vida-da-conta-exportar-e-excluir.md` |
 | Onboarding                   | `/api/v1/onboarding`, gêneros TMDB                                                          | `onboarding`                                                         | `.specs/0002-onboarding.md`     |
 | Catálogo                     | `/api/v1/catalog/*`, adaptadores TMDB e OMDb, `catalog_external_references`                 | `search`, `title/...`, `episode/...`                                 | `.specs/0003-catalog.md`        |
 | Home e descoberta            | `GET /api/v1/catalog/discover`                                                              | `home`                                                               | `.specs/0004-home-discovery.md` |
@@ -29,9 +29,9 @@ Limites que valem para todos os módulos (detalhes por spec e em `QA.md`):
 
 - Existir no código **não** prova implantação: migrations, credenciais de provedores e hosting são verificados por ambiente. O único ambiente informado é `Development` (10 migrations aplicadas, até `20261103134321_ExpandFixedAvatars`).
 - Push remoto (Expo) vem **desativado** por padrão; a análise de spoilers via OpenAI está **temporariamente desativada**; alertas de catálogo (novos episódios e estreias) não têm fonte nem agendamento.
-- Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar e exclusão/exportação de conta **não** existem.
+- Recomendação por IA, posts e reações sociais, denúncias/moderação administrativa, upload de avatar **não** existem. A exclusão e a exportação de conta existem desde a `0027` (REELIX-008): exportação em JSON, exclusão com 14 dias para desistir, confirmação por senha e anonimização de comentários e avaliações públicos.
 - Não há observabilidade implantada (métricas, traces, alertas, crash reporting); logs estruturados padrão do ASP.NET Core apenas.
-- Testes: backend com 873 xUnit (arquitetura, unidade e integração), mobile com 88 Jest/RNTL e E2E Playwright sobre o build web (21, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
+- Testes: backend com 917 xUnit (arquitetura, unidade e integração), mobile com 110 Jest/RNTL e E2E Playwright sobre o build web (31, pasta `e2e/`); o nativo segue sem automação (`QA.md` §1).
 
 ### 2.1 Portas e endereços
 
@@ -130,7 +130,7 @@ A verificação **mecânica** dessas regras existe desde a spec `0021`: `backend
 
 | Módulo | DbSets próprios | Consome (port do dono) | Expõe |
 | ------ | --------------- | ---------------------- | ----- |
-| Authentication | `UserAccounts` | — | `IUserAccountRepository` (`Find`/`Ensure`), `IAccountLock` |
+| Authentication | `UserAccounts` | — | `IUserAccountRepository` (`Find`/`Ensure`), `IAccountLock`, `IInactiveAccountDirectory`; orquestra `IAccountDataContributor` (cada módulo exporta e elimina os próprios dados, spec `0027`) |
 | Catalog | `ExternalCatalogReferences`, `CatalogReferenceGenres`, `CatalogEpisodeSeries` | provedores TMDB/OMDb | `ICatalogTitleExistence` (inclui episódio↔série), `ICatalogReferenceReader`, `ICatalogTitleFacts`, `ICatalogGenres`, `ICatalogSeriesSeasons` |
 | Users | `UserProfiles`, `UserPreferences`, `UserGenrePreferences`, `UserFavoriteTitles` (E2) | Catalog, Authentication | `IUserProfileDirectory`, `IUserPreferencesProvisioner` |
 | Lists | `UserFavoriteTitles` (E2), `UserWatchlistTitles`, `UserCustomLists`, `UserCustomListTitles` | Catalog, Users | `ISharedFavoritesReader` |
@@ -238,7 +238,7 @@ Todas exigem autenticação, exceto o que está marcado. Prefixo `/api/v1`.
 
 | Módulo           | Rotas                                                                                                                                                                                                                                          |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth             | `GET /auth/me`; `GET /dev/auth/config` (só `Development`)                                                                                                                                                                                      |
+| Auth             | `GET /auth/me` (com `deletionScheduledFor`); `GET /account/export`, `POST /account/deletion`, `POST /account/deletion/cancel` (spec `0027`); `GET /dev/auth/config` (só `Development`)                                                                                                                                                                                      |
 | Catalog          | `GET /catalog/genres`, `/catalog/search`, `/catalog/discover`, `/catalog/{provider}/{contentType}/{externalId}`, `/catalog/{provider}/series/{id}/seasons`, `/catalog/{provider}/series/{id}/seasons/{n}`                                      |
 | Onboarding       | `GET /onboarding`; `PUT /onboarding/progress`; `POST /onboarding/complete`                                                                                                                                                                     |
 | Profile          | `GET /profile`; `PUT /profile`; `GET /profile/{accountId}` (só perfil público)                                                                                                                                                                 |
@@ -330,7 +330,7 @@ Itens rastreados desde a auditoria de 2026-11-04 (o detalhamento longo ficou no 
 | REELIX-005   | Validar builds e release nativos                               | Média      | Parcial                 | Falta callback de cadastro, deep links internos e build de release (variáveis EAS e API HTTPS) |
 | REELIX-006   | Habilitar e validar push remoto                                | Média      | Bloqueado               | EAS/APNs/FCM, segredo Expo e hosting contínuo                                           |
 | REELIX-007   | Fonte e agendamento de alertas de catálogo                     | Média      | Bloqueado               | Decisão de fonte e scheduler; REELIX-006                                                |
-| REELIX-008   | Ciclo de vida, exportação e exclusão da conta                  | Alta       | Aguardando decisão      | Decisão de produto/privacidade (LGPD)                                                   |
+| REELIX-008   | Ciclo de vida, exportação e exclusão da conta                  | Alta       | Concluído (`0027`)      | Chave `service_role` do Supabase nos User Secrets para validar a remoção real; a validação nativa segue manual |
 | REELIX-009   | Upload de avatar (ou formalizar avatares fixos)                | Baixa      | Aguardando decisão      | Decisão de produto                                                                      |
 | REELIX-010   | Denúncias e moderação administrativa                           | Média      | Aguardando decisão      | Política de conteúdo e operação                                                         |
 | REELIX-011   | Reativar análise de spoilers por IA                            | Baixa      | Aguardando decisão      | Custo, consentimento, segredo no servidor                                               |

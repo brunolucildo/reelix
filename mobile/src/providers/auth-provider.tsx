@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import { isAccountPendingDeletionError } from '@/lib/api-error';
 import { supabase } from '@/services/supabase';
 import { revokeRegisteredPushDevice } from '@/services/push-registration';
 
@@ -92,7 +93,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
       try {
         await revokeRegisteredPushDevice(session.user.id);
       } catch (error) {
-        pushCleanupError = error instanceof Error ? error : new Error('Push cleanup failed.');
+        // A deactivated account cannot call the API; its devices are erased with the account.
+        if (!isAccountPendingDeletionError(error)) {
+          pushCleanupError = error instanceof Error ? error : new Error('Push cleanup failed.');
+        }
       }
     }
 

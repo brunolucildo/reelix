@@ -1,6 +1,7 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
-import { isUnauthorizedError } from '@/lib/api-error';
+import { accountQueryKeys } from '@/features/account/query-keys';
+import { isAccountPendingDeletionError, isUnauthorizedError } from '@/lib/api-error';
 import { staleTime } from '@/lib/query/stale-time';
 
 /**
@@ -9,13 +10,18 @@ import { staleTime } from '@/lib/query/stale-time';
  */
 export function createQueryClient(onUnauthorized: () => void): QueryClient {
   const handleError = (error: unknown) => {
+    if (isAccountPendingDeletionError(error)) {
+      // The account was deactivated elsewhere: re-read it so the pending screen takes over.
+      void client.invalidateQueries({ queryKey: accountQueryKeys.me });
+      return;
+    }
     if (isUnauthorizedError(error)) {
       // Deferred so the cache is not cleared from inside its own error callback.
       setTimeout(onUnauthorized, 0);
     }
   };
 
-  return new QueryClient({
+  const client = new QueryClient({
     queryCache: new QueryCache({ onError: handleError }),
     mutationCache: new MutationCache({ onError: handleError }),
     defaultOptions: {
@@ -25,4 +31,5 @@ export function createQueryClient(onUnauthorized: () => void): QueryClient {
       },
     },
   });
+  return client;
 }

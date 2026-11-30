@@ -11,7 +11,7 @@ export type ApiRequestOptions = {
   signal?: AbortSignal;
 };
 
-type ProblemDetails = { title?: unknown; detail?: unknown };
+type ProblemDetails = { title?: unknown; detail?: unknown; code?: unknown };
 
 function isAbortError(error: unknown): boolean {
   return error instanceof Error && error.name === 'AbortError';
@@ -28,6 +28,7 @@ async function readProblem(response: Response): Promise<ApiError> {
     response.status,
     typeof problem?.title === 'string' ? problem.title : null,
     typeof problem?.detail === 'string' ? problem.detail : null,
+    typeof problem?.code === 'string' ? problem.code : null,
   );
 }
 
