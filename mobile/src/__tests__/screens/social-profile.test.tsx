@@ -27,12 +27,25 @@ function profile(overrides: Record<string, unknown> = {}) {
   };
 }
 
+const OTHER_ACCOUNT_ID = '9a2d7e44-1b3c-4c58-9d6f-5e0a7c1b2d33';
+
+function signedInAs(id: string) {
+  onRequest('GET', '/api/v1/auth/me', {
+    body: { id, email: 'ana@example.com', createdAt: '2030-01-10T12:00:00+00:00', deletionScheduledFor: null },
+  });
+}
+
 beforeEach(() => setSearchParams({ accountId: ACCOUNT_ID }));
+
+function renderScreen(signedInAccountId = OTHER_ACCOUNT_ID) {
+  signedInAs(signedInAccountId);
+  return renderWithProviders(<SocialProfileScreen />);
+}
 
 describe('Perfil aberto por link', () => {
   it('says the profile is unavailable, without a retry and without a toast, when the API answers 404', async () => {
     onRequest('GET', PROFILE_PATH, { status: 404, body: { title: 'Perfil não encontrado.' } });
-    await renderWithProviders(<SocialProfileScreen />);
+    await renderScreen();
 
     expect(await screen.findByText('Perfil indisponível')).toBeOnTheScreen();
     expect(screen.getByText(/Este perfil não está disponível/)).toBeOnTheScreen();
@@ -42,7 +55,7 @@ describe('Perfil aberto por link', () => {
 
   it('gives one way back from the unavailable profile', async () => {
     onRequest('GET', PROFILE_PATH, { status: 404, body: { title: 'Perfil não encontrado.' } });
-    await renderWithProviders(<SocialProfileScreen />);
+    await renderScreen();
 
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Ir para o Social' }));
 
@@ -51,7 +64,7 @@ describe('Perfil aberto por link', () => {
 
   it('keeps the retry for a network failure', async () => {
     failNetwork();
-    await renderWithProviders(<SocialProfileScreen />);
+    await renderScreen();
 
     expect(await screen.findByText('Não foi possível carregar este perfil.')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeOnTheScreen();
@@ -59,16 +72,25 @@ describe('Perfil aberto por link', () => {
 
   it('opens the own profile tab when the link points to the signed in person', async () => {
     onRequest('GET', PROFILE_PATH, { body: profile({ isSelf: true }) });
-    await renderWithProviders(<SocialProfileScreen />);
+    await renderScreen();
 
     await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/profile'));
-    expect(sentRequests('GET').map((request) => request.url.pathname)).toEqual([PROFILE_PATH]);
+    expect(sentRequests('GET').map((request) => request.url.pathname)).toEqual(expect.arrayContaining([PROFILE_PATH]));
+    expect(sentRequests('GET', `/api/v1/gamification/users/${ACCOUNT_ID}/badges`)).toHaveLength(0);
+  });
+
+  it('opens the own profile tab even when the account has no profile row yet (the API answers 404)', async () => {
+    onRequest('GET', PROFILE_PATH, { status: 404, body: { title: 'Perfil não encontrado.' } });
+    await renderScreen(ACCOUNT_ID);
+
+    await waitFor(() => expect(mockRouter.replace).toHaveBeenCalledWith('/profile'));
+    expect(screen.queryByText('Perfil indisponível')).not.toBeOnTheScreen();
   });
 
   it('shows a visible profile with the person name', async () => {
     onRequest('GET', PROFILE_PATH, { body: profile() });
     onRequest('GET', `/api/v1/gamification/users/${ACCOUNT_ID}/badges`, { body: { badges: [] } });
-    await renderWithProviders(<SocialProfileScreen />);
+    await renderScreen();
 
     expect(await screen.findByText('Carla Souza')).toBeOnTheScreen();
   });

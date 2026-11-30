@@ -3,10 +3,10 @@
 > Spec executável. Preencha todas as seções; `TODO` é lacuna, não requisito.
 > Use `create-spec` para criar, `refine-spec` para auditar e `implement-me` para executar.
 
-- **Status:** pronta
+- **Status:** em implementação (código, testes e docs prontos; falta o ambiente de produção e o checklist no Samsung, `QA.md` §5.5.1)
 - **Slug:** app-pronto-para-release-android
 - **Data:** 2026-11-30
-- **Atualizado em:** 2026-11-30 (refinada)
+- **Atualizado em:** 2026-11-30 (implementada no código)
 - **Owner:** Usuário
 - **Relacionados:** REELIX-005; spec `0028` (produção, Supabase, Resend) e `.docs/OPERATIONS.md`; spec `0025` (página não encontrada); spec `0010` (notificações); spec `0009` (social); spec `0027` (conta desativada); ADR 0019 (abas e `Stack.Protected`); `mobile/app.json`, `mobile/eas.json`, `mobile/src/services/auth-redirect.ts`, `mobile/src/app/auth/callback.tsx`, `mobile/src/features/notifications/hooks/use-open-notification.ts`
 
@@ -144,3 +144,4 @@ O app já define `scheme: "reelix"` e tem `auth-redirect.ts` e `auth/callback.ts
 | 2026-11-30 | Criação | Quiz do usuário: só Android, só esquema `reelix://`, APK interno pelo EAS, destinos título, perfil, notificações/social e convite de amizade |
 | 2026-11-30 | Refinada: copy de erro do callback preservada e ação "Pedir novo link" por fluxo (R2); validação de parâmetros e allow-list (R3); "Voltar" leva à Home (R4); 404 de perfil tratado sem retry e `isSelf` (R5); aviso de convite com perfil privado, que a API devolveria 404 (R6); destino pendente só em memória e descarte na conta pendente (R7); backend só emite `/social` e `/notifications` hoje (R8); perfil EAS `production-apk` (R10); verificação do plugin de tráfego em claro (R11); manifest e permissões (R12); templates PKCE e Site URL (R13); riscos de interceptação do esquema e de PKCE em outro aparelho | Auditoria contra o código: `callback.tsx` já usa PKCE e tem copy própria, `GetFriendProfileUseCase` devolve 404 igual para invisível, desativado e inexistente, `UserNotification` só aceita `/social` e `/notifications`, `eas.json` tem `production` vazio, o plugin de tráfego em claro já depende de `APP_VARIANT` |
 | 2026-11-30 | Decisões do usuário registradas: limitação do link aceita com instrução no texto do convite; destino pendente só em memória; nome e ícone confirmados; implementar o código antes do ambiente de produção (APK de produção e checklist depois) | Quiz após o refinamento |
+| 2026-11-30 | Implementada no app: lista de destinos e `+native-intent`, destino pendente em memória, toque em notificação, callback com "Pedir novo link", perfil indisponível (404) e link do próprio perfil (inclui conta sem linha de perfil, que a API responde 404), "Convidar amigos", perfil `production-apk`, ADR 0026. **R9 não feito** (nenhum evento do backend gera link de título ou perfil). No web, parâmetros inválidos de título mostram o aviso da tela e perfil inexistente mostra "Perfil indisponível" (R14); a página não encontrada vale para rotas sem arquivo. Jest 193, E2E 37; as telas novas não foram recapturadas (`design:capture`) | Plano `.plans/0029-app-pronto-para-release-android-plan.md` |

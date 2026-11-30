@@ -6,6 +6,7 @@ import { SectionState } from '@/components/feedback/section-state';
 import { ScreenHeader } from '@/components/navigation/screen-header';
 import { Button, ConfirmDialog, EmptyState, ErrorState, Screen, SectionHeader, Skeleton } from '@/components/ui';
 import { SegmentedControl } from '@/components/ui/segmented-control';
+import { useAccount } from '@/features/account/hooks/use-account';
 import { AchievementMedal } from '@/features/gamification/components/achievement-medal';
 import { ModalDialog } from '@/components/ui/modal-dialog';
 import type { PublicBadges } from '@/features/gamification/api/gamification-api';
@@ -39,8 +40,12 @@ export default function SocialProfileScreen() {
   const { profile, badges, activities, canSeeActivities, relationshipAction, allActivities } =
     useFriendProfile(accountId, tab, () => setManageFriendship(false));
 
-  // A link to the own profile opens the Profile tab instead of a "friend" screen (spec 0029, R5).
-  const isSelf = profile.data?.isSelf === true;
+  // A link to the own profile opens the Profile tab instead of a "friend" screen (spec 0029, R5). The
+  // API answers 404 for an account with no profile row yet, so the own id is also checked here.
+  const account = useAccount(true);
+  const isSelf =
+    profile.data?.isSelf === true ||
+    (Boolean(accountId) && account.data?.id.toLowerCase() === accountId.toLowerCase());
   useEffect(() => {
     if (isSelf) {
       router.replace('/profile');
@@ -62,7 +67,7 @@ export default function SocialProfileScreen() {
 
   // Private, deactivated and unknown profiles all answer 404 and look the same: the screen never
   // says which one it is (spec 0029, R5).
-  if (profile.isError && isNotFoundError(profile.error)) {
+  if (profile.isError && isNotFoundError(profile.error) && !account.isPending) {
     return (
       <Screen gap="large">
         <ScreenHeader title="Perfil indisponível" back={goBack} />

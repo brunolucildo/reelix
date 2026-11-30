@@ -56,6 +56,6 @@ test.describe('convidar amigos (spec 0029)', () => {
     await expect(page.getByText('Seu perfil está privado', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Editar perfil' }).click();
 
-    await expect(page.getByRole('heading', { name: 'Perfil e privacidade' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Editar perfil' })).toBeVisible();
   });
 });
