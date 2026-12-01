@@ -69,7 +69,7 @@ Nenhuma nova. Próximos episódios continua no catálogo já usado (TMDB via API
 
 - Unitário backend: `SocialAvatarKeyTests`, `ModerationUseCaseTests` (paginação e faixa inválida).
 - Unitário/componente mobile: `activity-history-section.test.tsx`, `friends-section.test.tsx`, `segmented-control.test.tsx`, `format.test.ts`, `moderation.test.tsx`, `upcoming-calendar.test.tsx`.
-- Integração (Postgres/Testcontainers): não executada aqui (sem Docker); `BlockStore` paginado fica coberto pelo CI.
+- Integração (Postgres/Testcontainers): `ModerationPostgresTests` lê `/blocks` paginado; goldens de caracterização de Social (spec 0016) regravados com `REELIX_RECORD_GOLDEN=1`, só acrescentando `avatarKey`. Suíte completa: 966 + 26 testes, cobertura 97,42% (piso 97%).
 - Manual: os quatro fluxos da spec §5 no aparelho.
 
 ## Riscos e rollback

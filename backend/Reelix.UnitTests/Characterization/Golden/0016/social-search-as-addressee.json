@@ -7,7 +7,8 @@
       "displayName": "Zana",
       "relationshipStatus": "pending",
       "relationshipId": "{ana-bruno}",
-      "requestSentByMe": false
+      "requestSentByMe": false,
+      "avatarKey": null
     }
   ]
 }
