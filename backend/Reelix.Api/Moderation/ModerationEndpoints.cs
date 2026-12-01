@@ -27,7 +27,8 @@ public static class ModerationEndpoints
         group.MapGet("/blocks", GetBlockedPeopleHandler.HandleAsync)
             .WithName("GetBlockedPeople")
             .WithApplicationProblems()
-            .Produces<IReadOnlyList<BlockedPersonResponse>>()
+            .Produces<BlockedPeoplePageResponse>()
+            .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status401Unauthorized);
         group.MapPut("/blocks/{accountId:guid}", BlockPersonHandler.HandleAsync)
             .WithName("BlockPerson")

@@ -17,6 +17,7 @@ const socialUserSchema = z.object({
   relationshipId: z.string().uuid().nullable(),
   requestSentByMe: z.boolean(),
   avatarUrl: z.string().url().nullable().optional(),
+  avatarKey: z.string().nullable().optional(),
 });
 
 const friendRequestSchema = z.object({
@@ -25,6 +26,7 @@ const friendRequestSchema = z.object({
   displayName: z.string(),
   createdAt: z.string().datetime({ offset: true }),
   avatarUrl: z.string().url().nullable().optional(),
+  avatarKey: z.string().nullable().optional(),
 });
 
 const friendItemSchema = z.object({
@@ -33,6 +35,7 @@ const friendItemSchema = z.object({
   displayName: z.string(),
   since: z.string().datetime({ offset: true }),
   avatarUrl: z.string().url().nullable().optional(),
+  avatarKey: z.string().nullable().optional(),
 });
 
 const socialListPageSchema = <T extends z.ZodType>(itemSchema: T) => z.object({

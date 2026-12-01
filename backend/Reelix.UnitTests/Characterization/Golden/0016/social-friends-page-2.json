@@ -7,7 +7,8 @@
         "relationshipId": "{friendship-00}",
         "accountId": "{friend-00}",
         "displayName": "Usuário Reelix",
-        "since": "2030-06-15T10:20:31+00:00"
+        "since": "2030-06-15T10:20:31+00:00",
+        "avatarKey": null
       }
     ],
     "nextCursor": null

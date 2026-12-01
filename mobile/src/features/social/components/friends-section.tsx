@@ -31,7 +31,7 @@ export function FriendsSection({ friends, allFriends, busy, onRemove, onFindPeop
         />
       ) : allFriends.map((friend) => (
         <View key={friend.relationshipId} style={styles.listRow}>
-          <UserAvatar name={friend.displayName} uri={friend.avatarUrl} />
+          <UserAvatar name={friend.displayName} avatarKey={friend.avatarKey} uri={friend.avatarUrl} />
           <Pressable
             accessibilityRole="link"
             disabled={busy}

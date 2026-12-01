@@ -37,11 +37,22 @@ public sealed class BlockStore(ReelixDbContext dbContext) : IBlockStore, IBlockD
             .Where(item => item.BlockerAccountId == blockerAccountId && item.BlockedAccountId == blockedAccountId)
             .ExecuteDeleteAsync(cancellationToken) > 0;
 
-    public async Task<IReadOnlyList<Block>> ListByBlockerAsync(Guid blockerAccountId, CancellationToken cancellationToken) =>
-        await dbContext.Blocks.AsNoTracking()
-            .Where(item => item.BlockerAccountId == blockerAccountId)
+    public async Task<BlockPage> ListByBlockerAsync(
+        Guid blockerAccountId,
+        int page,
+        int pageSize,
+        CancellationToken cancellationToken)
+    {
+        var query = dbContext.Blocks.AsNoTracking()
+            .Where(item => item.BlockerAccountId == blockerAccountId);
+        var total = await query.CountAsync(cancellationToken);
+        var items = await query
             .OrderByDescending(item => item.CreatedAt).ThenBy(item => item.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
             .ToArrayAsync(cancellationToken);
+        return new BlockPage(items, total);
+    }
 
     public async Task<IReadOnlySet<Guid>> GetBlockedWithAsync(Guid accountId, CancellationToken cancellationToken)
     {
