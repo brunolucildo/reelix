@@ -147,13 +147,21 @@ Layout:
 
 Fonte: `mobile/assets/brand/` (SVGs editáveis; PNGs gerados por `npm run brand:generate`). Veja o `README.md` da pasta para o catálogo completo.
 
-- **Logos** (`logos/`): `logo-horizontal` (cor, em fundo escuro), `logo-white` (monocromático branco, cabeçalho), `logo-vertical` (splash), `logo-black` (fundo claro), `symbol` (marca isolada) e `tmdb-logo-blue` (atribuição de dados, no hub da aba Perfil, `profile-hub.tsx`). Não redesenhe, recolora nem aproxime o logo com texto estilizado.
+- **Logos** (`logos/`): `logo-horizontal` (cor, em fundo escuro), `logo-white` (monocromático branco, cabeçalho), `logo-vertical` (splash), `logo-black` (fundo claro), `symbol` (marca isolada em gradiente, a partir de 48 px), `symbol-red` (silhueta `#FF3B30` abaixo de 48 px, spec `0033`) e `tmdb-logo-blue` (atribuição de dados, no hub da aba Perfil, `profile-hub.tsx`). Não redesenhe, recolora nem aproxime o logo com texto estilizado.
 - **Ícones de app** (`app-icons/`): ícone escuro, alternativo vermelho, primeiro plano e monocromático do Android, favicon. O ícone da loja não serve de primeiro plano adaptativo.
 - **Ícones de navegação** (`navigation-icons/`): 28 SVGs 24×24 com traços explícitos; os 22 em uso estão registrados no primitivo `Icon`; `calendar`, `filter`, `fire`, `pause`, `play` e `share` ficam como reserva do kit. A seta de voltar é `arrow-down` girado 90°. Preserve traço e preenchimento; não troque por emoji nem por glifo de plataforma.
 - **Ícones de gênero** (`genre-icons/`, 9 SVGs 48×48): **nenhum import em `mobile/src`**.
 - **Badges** (`badges/`, 8 medalhas 96×108): usados pelo `AchievementMedal`, um por código de conquista.
 - **Avatares** (`avatars/`, 9 desenhos, `viewBox="0 0 100 100"`): `noir`, `cosmic`, `phantom`, `comedy`, `animation`, `adventure`, `robot`, `vampire`, `maestro` (nomes, temas e regras no `README.md` da pasta). A opção "iniciais" remove a chave persistida. Nova opção exige atualização coordenada do catálogo mobile (`avatarOptions` em `user-avatar.tsx`), do domínio e da restrição SQL; a API não aceita URL externa como chave. Não há upload de avatar.
-- **Ilustrações de UI**: `ui/empty-state.svg` é usado pelo `EmptyState` (`illustration`); `ui/splash-screen.svg` fica como reserva editável, sem uso (o splash usa `logo-vertical.png`, via `app.json`).
+- **Ilustrações de UI**: `ui/empty-state.svg` e `ui/splash-screen.svg` ficam como reserva editável, sem uso. O splash usa `logo-vertical.png` (via `app.json`) e os vazios de tela usam o símbolo (spec `0033`).
+
+**Onde a marca aparece no app (spec `0033`).** Use sempre o primitivo `BrandMark` (`symbol`, `symbolSmall`, `vertical`, `white`), decorativo por padrão:
+
+- **Abas:** `symbol-red` ao lado do título das cinco abas (`ScreenHeader brand`). As telas empilhadas não têm símbolo.
+- **Carregamento de tela cheia:** `logo-vertical` no tamanho do splash (`splashLogoWidth` 220), com pulso. O splash nativo fica até a fonte carregar (`SplashScreen.preventAutoHideAsync` no `_layout`) e é trocado por esse carregamento sem mudar o logo de lugar.
+- **Erros de tela cheia** (inicialização e fonte): o `symbol` fica acima do título.
+- **Vazios de tela** (`EmptyState brand`, ou `brand: true` no `empty` do `SectionState`): o `symbol` aparece só quando o vazio ocupa a tela ou o segmento selecionado. São eles a página não encontrada, os links inválidos de título e de episódio, o perfil indisponível, Notificações, Buscar, Amigos, os segmentos da Minha Lista, Minhas avaliações e Pessoas bloqueadas. Vazios de seção (Início, comentários, lista selecionada, Conquistas, Acompanhamento) ficam só com texto.
+- **Fim do hub Perfil:** `logo-white` e "Versão X.Y.Z", lida do `app.json`, lidos pelo leitor de tela como um só elemento ("Reelix, versão 1.0.0").
 
 Uso dos SVGs: importados como componentes (`react-native-svg` + `react-native-svg-transformer`, configurado em `metro.config.js`), com `width`/`height` vindos de `dimensions.iconSize`, `logoWidth` etc. Atenção ao reaproveitamento de ícones: `clock.svg` serve a "Quero assistir" e a "Acompanhamento".
 
@@ -166,19 +174,19 @@ Os PNGs do template Expo (`assets/images/`) e `assets/expo.icon/` foram removido
 - **Cinco abas** (decisão Q4 da spec `0020`, opção B; `app/(tabs)/`, barra própria `components/navigation/tab-bar.tsx`, ADR `0019`): **Início** (`/home`), **Buscar** (`/search`), **Minha Lista** (`/lists`), **Amigos** (`/social`) e **Perfil** (`/profile`). O grupo `(tabs)` não entra na URL; rotas públicas e deep links não mudaram. Aba ativa: ícone, rótulo em `semiBold` e fundo `brandSurface`, com `selected` para o leitor de tela; nunca só cor.
 - As demais telas empilham sobre as abas no `Stack` (`headerShown: false`): título e episódio, registro e histórico (`/tracking`), notificações, conquistas, minhas avaliações, configurações, editar perfil (`/edit-profile`), onboarding, perfil de amigo e as telas de autenticação. `Stack.Protected` protege o grupo autenticado; `auth/callback` fica fora.
 - Os 9 destinos do antigo menu lateral foram distribuídos: notificações pelo sino do cabeçalho (Início, Amigos, Perfil); conquistas, minhas avaliações e configurações pelo hub Perfil; registro e histórico pela Minha Lista; sair da conta no hub Perfil, com `ConfirmDialog`. `UserDrawer` e `AppHeader` não existem mais.
-- **Toda tela** usa `Screen` (área segura, fundo, margem `spacing.medium`) e `ScreenHeader` (título à esquerda, voltar acima quando empilhada, ações à direita). As telas de autenticação usam `AuthScreen` (logo branco, título, formulário sem cartão), que também usa `Screen`.
+- **Toda tela** usa `Screen` (área segura, fundo, margem `spacing.medium`) e `ScreenHeader` (título à esquerda, voltar acima quando empilhada, ações à direita). Nas cinco abas, o símbolo da marca fica **ao lado** do título, na mesma linha (spec `0033`). Nada fica acima do título além da navegação, e o título continua sendo o único `header`. As telas de autenticação usam `AuthScreen` (logo branco, título, formulário sem cartão), que também usa `Screen`.
 - **Rolagem:** listas longas usam `FlatList`/`SectionList` dentro de `Screen scroll="none"` (busca, Amigos, perfil de amigo, notificações por dia, carrosséis). Formulários de autenticação e de perfil rolam pelo `Screen`; o detalhe do título tem `ScrollView` próprio (cabeçalho em sangria total). Listas paginadas por página (Minha Lista, minhas avaliações, histórico) renderizam as linhas da página atual.
 - Abas de conteúdo (Séries/Filmes, seções da Minha Lista e de Amigos, perfil de amigo) usam `SegmentedControl` (`tablist`/`tab`).
-- Estados de inicialização do app (sessão, erro de inicialização, fonte) vivem em `_layout.tsx` com `LoadingState`.
+- Estados de inicialização do app (sessão, conta, erro de inicialização, fonte) vivem em `_layout.tsx`, com `LoadingState fullscreen` (logo do splash) e o símbolo nos erros.
 
 ## 7. Movimento
 
-Animações em `react-native-reanimated` (thread de UI), com os tokens `motion.duration` (`fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900) e `motion.easing.standard` (ease-in-out). Hoje: entrada do cabeçalho do título (`entrance`, o movimento orquestrado da `0020`), entrada do toast (`base`), pulso do `Skeleton` (`pulse`), fade do `ModalDialog` e `transition` das imagens do `expo-image` (`fast`).
+Animações em `react-native-reanimated` (thread de UI), com os tokens `motion.duration` (`fast` 150, `base` 180, `exit` 200, `entrance` 220, `pulse` 900) e `motion.easing.standard` (ease-in-out). Hoje: entrada do cabeçalho do título (`entrance`, o movimento orquestrado da `0020`), entrada do toast (`base`), pulso do `Skeleton` e do logo no carregamento de tela cheia (`pulse`), fade do `ModalDialog`, saída do splash nativo (`entrance`; com fade no iOS) e `transition` das imagens do `expo-image` (`fast`).
 
 Regras:
 
 - Duração curta, só de tokens; animar opacidade e transformações, não layout; sem "piscar" constante.
-- **Reduzir movimento:** toda animação consulta `useReducedMotion`/`useMotionDuration` (`src/lib/use-reduced-motion.ts`, sobre o `useReducedMotion` do Reanimated, lido na abertura do app). Ligado, cabeçalho do título, toast, diálogo, imagens e `Skeleton` entram e saem instantâneos.
+- **Reduzir movimento:** toda animação consulta `useReducedMotion`/`useMotionDuration` (`src/lib/use-reduced-motion.ts`, sobre o `useReducedMotion` do Reanimated, lido na abertura do app). Ligado, cabeçalho do título, toast, diálogo, imagens, `Skeleton` e o logo do carregamento entram e saem instantâneos (o logo fica parado).
 - `Animated` do React Native é proibido pelo lint. `expo-linear-gradient` é usado de forma funcional no hero do título.
 
 ## 8. Acessibilidade (obrigatório)

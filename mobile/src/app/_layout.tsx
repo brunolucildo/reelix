@@ -8,16 +8,19 @@ import {
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Notifications from 'expo-notifications';
 
+import { BrandMark } from '@/components/ui/brand-mark';
 import { LoadingState } from '@/components/ui/loading-state';
 import { createQueryClient } from '@/lib/query/create-query-client';
 import { notifyUnauthorized } from '@/lib/query/unauthorized-listener';
 import { AuthProvider, useAuthSession } from '@/providers/auth-provider';
 import { SessionExpiryListener } from '@/providers/session-expiry-listener';
 import { ToastProvider } from '@/providers/toast-provider';
-import { colors, dimensions, fontFamily, spacing, typography } from '@/theme/tokens';
+import { colors, dimensions, fontFamily, motion, spacing, typography } from '@/theme/tokens';
 import { PendingDeletionScreen } from '@/features/account/components/pending-deletion-screen';
 import { useAccountGate } from '@/features/account/hooks/use-account-gate';
 import { useHomeAfterSignIn } from '@/features/auth/hooks/use-home-after-sign-in';
@@ -25,6 +28,12 @@ import { usePendingDestination } from '@/features/links/hooks/use-pending-destin
 import { useOpenNotification } from '@/features/notifications/hooks/use-open-notification';
 
 const queryClient = createQueryClient(notifyUnauthorized);
+
+// Keep the native splash until the typeface resolves, then hand over to the full-screen loading,
+// which draws the same logo at the same size (spec 0033). Expo Router would hide it on the first
+// frame otherwise, showing a bare wait. `fade` only applies on iOS; Android fades by default.
+void SplashScreen.preventAutoHideAsync();
+SplashScreen.setOptions({ duration: motion.duration.entrance, fade: true });
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -55,6 +64,7 @@ function RootNavigator() {
   if (initializationError) {
     return (
       <View style={styles.centered}>
+        <BrandMark variant="symbol" testID="root-error-brand" />
         <Text accessibilityRole="header" style={styles.errorTitle}>
           Não foi possível iniciar o Reelix
         </Text>
@@ -118,8 +128,14 @@ export default function RootLayout() {
     [fontFamily.bold]: PlusJakartaSans_700Bold,
     [fontFamily.extraBold]: PlusJakartaSans_800ExtraBold,
   });
+  const fontsSettled = fontsLoaded || Boolean(fontError);
 
-  if (!fontsLoaded && !fontError) {
+  // Both outcomes hide the splash: with an error the app shows its error screen, never a stuck splash.
+  useEffect(() => {
+    if (fontsSettled) SplashScreen.hide();
+  }, [fontsSettled]);
+
+  if (!fontsSettled) {
     return (
       <LoadingState variant="fullscreen" label="Carregando" hideLabel />
     );
@@ -128,6 +144,7 @@ export default function RootLayout() {
   if (fontError) {
     return (
       <View style={styles.centered}>
+        <BrandMark variant="symbol" testID="root-error-brand" />
         <Text accessibilityRole="alert" style={styles.errorTitle}>
           Não foi possível carregar a tipografia do Reelix.
         </Text>

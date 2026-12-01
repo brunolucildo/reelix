@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { BackButton } from '@/components/navigation/back-button';
 import { DocumentTitle } from '@/components/navigation/document-title';
 import { Badge } from '@/components/ui/badge';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { Icon } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
 import { UserAvatar } from '@/components/ui/user-avatar';
@@ -21,22 +22,30 @@ type Props = {
   back?: boolean | (() => void);
   /** Controls on the right of the title (e.g. `HeaderActions`). */
   actions?: ReactNode;
+  /**
+   * The brand symbol beside the title (spec 0033): only on the five tabs, so the app is
+   * recognizable while browsing. Decorative; the title stays the one header.
+   */
+  brand?: boolean;
 };
 
 /**
  * The header of every screen (spec 0020): one left-aligned title, optional back arrow above it
  * and actions on the right. Nothing sits above the title but navigation.
  */
-export function ScreenHeader({ title, subtitle, back, actions }: Props) {
+export function ScreenHeader({ title, subtitle, back, actions, brand = false }: Props) {
   return (
     <View style={styles.container}>
       <DocumentTitle title={title} />
       {back ? <BackButton onPress={typeof back === 'function' ? back : undefined} /> : null}
       <View style={styles.row}>
         <View style={styles.titles}>
-          <Text header variant="display">
-            {title}
-          </Text>
+          <View style={styles.titleLine}>
+            {brand ? <BrandMark variant="symbolSmall" testID="screen-header-brand" /> : null}
+            <Text header variant="display" style={styles.title}>
+              {title}
+            </Text>
+          </View>
           {subtitle ? (
             <Text variant="bodySmall" tone="secondary">
               {subtitle}
@@ -85,6 +94,8 @@ const styles = StyleSheet.create({
   container: { gap: spacing.small },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.small },
   titles: { flex: 1, gap: spacing.extraSmall },
+  titleLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
+  title: { flexShrink: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.small },
   iconButton: {
     minWidth: dimensions.minimumTouchTarget,

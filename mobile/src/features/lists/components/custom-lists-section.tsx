@@ -37,6 +37,7 @@ export function CustomListsSection({ screen, mutations, dialog }: Props) {
           retrying: customLists.isRefetching,
         } : null}
         empty={visibleLists.length === 0 && listPage === 1 ? {
+          brand: true,
           title: 'Nenhuma lista ainda',
           description: 'Crie uma lista para juntar títulos por tema, como "Para o fim de semana".',
           action: { label: 'Criar lista', onPress: () => dialog.openForm(null) },

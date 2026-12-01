@@ -12,8 +12,11 @@ type Props = {
   loading: boolean;
   /** Shown when the block failed and has nothing to show; the hook already raised a toast. */
   error?: { message: string; onRetry: () => void; retrying?: boolean } | null;
-  /** Shown when the block loaded and has nothing: an invitation, ideally with one action. */
-  empty?: { title: string; description?: string; action?: { label: string; onPress: () => void } } | null;
+  /**
+   * Shown when the block loaded and has nothing: an invitation, ideally with one action. `brand`
+   * adds the brand symbol, only when this block is the whole screen or segment (spec 0033).
+   */
+  empty?: { title: string; description?: string; action?: { label: string; onPress: () => void }; brand?: boolean } | null;
   /** The form of the content while it loads. */
   skeleton?: SkeletonShape;
   /** What is loading, read by screen readers ("Carregando Em alta"). */
@@ -45,7 +48,7 @@ export function SectionState({ loading, error, empty, skeleton = 'carousel', loa
     return <ErrorState message={error.message} onRetry={error.onRetry} retrying={error.retrying} />;
   }
   if (empty) {
-    return <EmptyState title={empty.title} description={empty.description} action={empty.action} />;
+    return <EmptyState title={empty.title} description={empty.description} action={empty.action} brand={empty.brand} />;
   }
   return <>{children}</>;
 }

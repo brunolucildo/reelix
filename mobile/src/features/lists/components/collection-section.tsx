@@ -48,6 +48,7 @@ export function CollectionSection({ screen, mutations }: Props) {
           retrying: collection.isRefetching,
         } : null}
         empty={data?.items.length === 0 ? {
+          brand: true,
           title: isFavorites ? 'Nenhum favorito ainda' : 'Nada guardado para assistir',
           description: isFavorites
             ? 'Toque no coração na página de um título, ou busque abaixo, para guardá-lo aqui.'

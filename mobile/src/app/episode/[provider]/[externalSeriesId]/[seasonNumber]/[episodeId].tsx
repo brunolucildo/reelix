@@ -40,6 +40,7 @@ export default function CatalogEpisodeScreen() {
       <Screen>
         <ScreenHeader title="Episódio" back />
         <EmptyState
+          brand
           title="Este endereço não leva a um episódio"
           description="O link pode estar incompleto. Abra a série e escolha o episódio."
           action={{ label: 'Buscar séries', onPress: () => router.navigate({ pathname: '/search', params: { type: 'series' } }) }}
@@ -76,6 +77,7 @@ export default function CatalogEpisodeScreen() {
       <Screen>
         <ScreenHeader title="Episódio" back />
         <EmptyState
+          brand
           title="Este episódio não está mais nesta temporada"
           description="O catálogo pode ter reorganizado a temporada. Abra a série para ver a lista atual."
           action={{ label: 'Abrir a série', onPress: goBackToSeries }}

@@ -21,6 +21,7 @@ export default function MyRatingsScreen() {
         skeleton="rows"
         error={ratings.isError ? { message: 'Não foi possível carregar suas avaliações.', onRetry: () => void ratings.refetch(), retrying: ratings.isFetching } : null}
         empty={ratings.data?.totalCount === 0 ? {
+          brand: true,
           title: 'Você ainda não avaliou títulos',
           description: 'Dê uma nota na página de um filme ou série e ela aparece aqui.',
           action: { label: 'Buscar títulos', onPress: () => router.push('/search') },

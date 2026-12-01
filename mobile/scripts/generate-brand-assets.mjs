@@ -31,6 +31,10 @@ const mark = {
   crease: 'M30 152H176V164H30Z',
 };
 const markFit = 'translate(0 .84) scale(.2092) translate(-30 -42)';
+// After `markFit` the mark spans x 0 to 101.7 and y 0.84 to 103.6 (the round ends of the stem and
+// the leg pass the 100 box), so a stand-alone symbol uses a 104 view box centered on it; a smaller
+// one clips the bottom of the stem and the tip of the leg. The other pieces have room around it.
+const symbolViewBox = '-1.15 .2 104 104';
 
 const markGradients =
   '<defs>' +
@@ -197,7 +201,9 @@ const logos = [
   ['logos/logo-vertical.svg', logoVertical()],
   ['logos/logo-white.svg', logoHorizontal(colors.white, true)],
   ['logos/logo-black.svg', logoHorizontal(colors.black, true)],
-  ['logos/symbol.svg', svg(100, 100, '0 0 100 100', symbol('gradient'))],
+  ['logos/symbol.svg', svg(100, 100, symbolViewBox, symbol('gradient'))],
+  // One-color mark for small sizes (below 48 px the gradient loses its detail; spec 0033).
+  ['logos/symbol-red.svg', svg(100, 100, symbolViewBox, symbol(colors.red))],
 ];
 
 for (const [file, contents] of logos) writeSvg(file, contents);
@@ -328,6 +334,7 @@ const pngExports = [
   ['logos/logo-white.svg', 'logos/logo-white.png', 800, 240],
   ['logos/logo-black.svg', 'logos/logo-black.png', 800, 240],
   ['logos/symbol.svg', 'logos/symbol.png', 512, 512],
+  ['logos/symbol-red.svg', 'logos/symbol-red.png', 512, 512],
 ];
 
 const chrome = findChrome();

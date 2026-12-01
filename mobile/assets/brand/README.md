@@ -26,7 +26,8 @@ Plus Jakarta Sans is used for the wordmark and app typography. The app loads fiv
 | --- | --- | --- |
 | `logo-horizontal.svg` / `.png` | SVG; PNG 800 × 240 | Full-color horizontal lockup on dark surfaces; PNG has transparency |
 | `logo-vertical.svg` / `.png` | SVG; PNG 520 × 342 | Compact/splash lockup; PNG has transparency |
-| `symbol.svg` / `.png` | SVG; PNG 512 × 512 | Isolated Reelix film-ribbon mark with its gradient; PNG has transparency |
+| `symbol.svg` / `.png` | SVG; PNG 512 × 512 | Isolated Reelix film-ribbon mark with its gradient (48 px and up); PNG has transparency. Empty states and full-screen errors |
+| `symbol-red.svg` / `.png` | SVG; PNG 512 × 512 | One-color `#FF3B30` silhouette of the mark, for sizes below 48 px (the tab headers; spec 0033) |
 | `logo-white.svg` / `.png` | SVG; PNG 800 × 240 | Single-color white lockup for dark surfaces |
 | `logo-black.svg` / `.png` | SVG; PNG 800 × 240 | Single-color dark lockup for light surfaces |
 
@@ -49,7 +50,7 @@ Unused Expo starter PNGs under `assets/images/` and the `assets/expo.icon/` fold
 - `navigation-icons/`: 24 × 24 individually named navigation, playback, tracking, social, and utility icons. Their explicit red, pink, or neutral strokes are suitable for direct use as SVG components.
 - `genre-icons/`: 48 × 48 individual genre illustrations with a shared stroke weight and the two brand accents.
 - `badges/`: 96 × 108 individual achievement medallions with consistent borders, ribbons, and distinct center symbols.
-- `ui/empty-state.svg`: used by the app's `EmptyState` primitive (`illustration`). `ui/splash-screen.svg`: editable concept kept as a reserve (the splash uses `logos/logo-vertical.png`).
+- `ui/empty-state.svg` and `ui/splash-screen.svg`: editable concepts kept as a reserve. Empty states use `logos/symbol.svg` and the splash uses `logos/logo-vertical.png` (spec 0033).
 - Navigation icons in use are registered in the app's `Icon` primitive; `calendar`, `filter`, `fire`, `pause`, `play` and `share` are kept as a reserve until a screen needs them. Genre icons are also kept as a reserve.
 - `docs/palette.svg`: visual palette. `docs/design-tokens.json`: machine-readable tokens **generated** from `mobile/src/theme/tokens.ts` with the same names (`brand`, `brandSecondary`, `surfaceElevated`, `textPrimary`, ...). Do not edit it by hand: from `mobile/`, run `npm run tokens:sync` after changing `tokens.ts`; `npm run tokens:check` fails when they diverge and also checks WCAG contrast of the app's color pairs.
 - `brand-preview.html`: gallery preview that loads the individual assets from this folder; it is not a sprite or replacement for the source files.
@@ -70,4 +71,4 @@ The Expo app configuration points to the dark app icon, Android foreground and m
 
 ## Regenerating the assets
 
-From `mobile/`: `npm run brand:generate` rewrites the SVGs and, with Chrome or Edge (`CHROME_PATH`), the PNGs. Full-color pieces (`symbol`, `logo-horizontal`, `logo-vertical`, the dark app icon, the adaptive foreground, the empty state and splash) use the gradient mark; one-color pieces (`logo-white`, `logo-black`, the light app icon, the Android monochrome mask and the 48 px favicon) use the same silhouette in a single color, so they stay legible without the gradient.
+From `mobile/`: `npm run brand:generate` rewrites the SVGs and, with Chrome or Edge (`CHROME_PATH`), the PNGs. The stand-alone symbols use a 104-unit view box centered on the mark, because its round ends pass the 100 box and would be clipped. Full-color pieces (`symbol`, `logo-horizontal`, `logo-vertical`, the dark app icon, the adaptive foreground, the empty state and splash) use the gradient mark; one-color pieces (`logo-white`, `logo-black`, the light app icon, the Android monochrome mask and the 48 px favicon, `symbol-red`) use the same silhouette in a single color, so they stay legible without the gradient.

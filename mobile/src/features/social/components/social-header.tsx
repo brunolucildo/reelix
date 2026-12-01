@@ -21,7 +21,7 @@ type Props = {
 export function SocialHeader({ activeTab, onTabChange, pendingRequests, hasMorePendingRequests }: Props) {
   return (
     <>
-      <ScreenHeader title="Amigos" subtitle="O que sua rede está assistindo" actions={<HeaderActions />} />
+      <ScreenHeader brand title="Amigos" subtitle="O que sua rede está assistindo" actions={<HeaderActions />} />
       <SegmentedControl
         appearance="underline"
         accessibilityLabel="Seções de amigos"

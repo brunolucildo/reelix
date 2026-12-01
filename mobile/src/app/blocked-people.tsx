@@ -39,7 +39,7 @@ export default function BlockedPeopleScreen() {
           onRetry: () => void blocked.refetch(),
           retrying: blocked.isFetching,
         } : null}
-        empty={people.length === 0 ? { title: 'Você não bloqueou ninguém.', description: 'Para bloquear alguém, abra o perfil da pessoa.' } : null}
+        empty={people.length === 0 ? { brand: true, title: 'Você não bloqueou ninguém.', description: 'Para bloquear alguém, abra o perfil da pessoa.' } : null}
       >
         <View style={{ gap: spacing.medium }}>
           {people.map((person) => (

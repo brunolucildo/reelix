@@ -24,6 +24,7 @@ export function FriendsSection({ friends, allFriends, busy, onRemove, onFindPeop
       <Text style={styles.sectionTitle}>Seus amigos</Text>
       {allFriends.length === 0 && !friends.isPending && !friends.isError ? (
         <EmptyState
+          brand
           title="Você ainda não segue ninguém"
           description="Busque pessoas pelo nome de exibição."
           action={{ label: 'Buscar pessoas', onPress: onFindPeople }}
