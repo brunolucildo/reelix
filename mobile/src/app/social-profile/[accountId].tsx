@@ -76,6 +76,7 @@ export default function SocialProfileScreen() {
       <Screen gap="large">
         <ScreenHeader title="Perfil indisponível" back={goBack} />
         <EmptyState
+          brand
           title="Este perfil não está disponível."
           description="O perfil pode ser privado, não existir mais ou o link pode estar incorreto."
           action={{ label: 'Ir para o Social', onPress: () => router.replace('/social') }}

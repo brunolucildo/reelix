@@ -1,5 +1,6 @@
 export { Backdrop } from '@/components/ui/backdrop';
 export { Badge, formatBadgeCount } from '@/components/ui/badge';
+export { BrandMark, type BrandMarkVariant } from '@/components/ui/brand-mark';
 export { Button, type ButtonVariant } from '@/components/ui/button';
 export { Card } from '@/components/ui/card';
 export { Carousel } from '@/components/ui/carousel';

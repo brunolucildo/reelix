@@ -1,10 +1,11 @@
+import Constants from 'expo-constants';
 import { Link, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import TmdbLogo from '@/assets/brand/logos/tmdb-logo-blue.svg';
 import { HeaderActions, ScreenHeader } from '@/components/navigation/screen-header';
-import { Button, ConfirmDialog, ErrorState, ListRow, Screen, Skeleton, Text, UserAvatar } from '@/components/ui';
+import { BrandMark, Button, ConfirmDialog, ErrorState, ListRow, Screen, Skeleton, Text, UserAvatar } from '@/components/ui';
 import { useGamificationDashboard } from '@/features/gamification/hooks/use-gamification-dashboard';
 import { useProfile } from '@/features/profile/hooks/use-profile';
 import { useAuthSession } from '@/providers/auth-provider';
@@ -40,7 +41,7 @@ export function ProfileHub() {
 
   return (
     <Screen gap="large">
-      <ScreenHeader title="Perfil" actions={<HeaderActions />} />
+      <ScreenHeader brand title="Perfil" actions={<HeaderActions />} />
       {profile.isPending ? (
         <View accessible accessibilityRole="progressbar" accessibilityLabel="Carregando seu perfil" style={styles.identity}>
           <Skeleton width={dimensions.avatarSize} height={dimensions.avatarSize} radius="pill" />
@@ -98,6 +99,7 @@ export function ProfileHub() {
       </View>
 
       <Button label="Sair da conta" variant="quiet" onPress={() => setConfirming(true)} />
+      <AppSignature />
       <ConfirmDialog
         visible={confirming}
         title="Sair da conta?"
@@ -113,10 +115,31 @@ export function ProfileHub() {
   );
 }
 
+/**
+ * The end of the Perfil tab: the logo and the app version, read from `app.json` (spec 0033, R12).
+ * One element for screen readers ("Reelix, versão 1.0.0").
+ */
+function AppSignature() {
+  const version = Constants.expoConfig?.version;
+  const label = version ? `Reelix, versão ${version}` : 'Reelix';
+  return (
+    // `image`: the signature is the logo; on web a named element needs a role (spec 0024, R7).
+    <View accessible accessibilityRole="image" accessibilityLabel={label} style={styles.signature}>
+      <BrandMark variant="white" />
+      {version ? (
+        <Text variant="caption" tone="secondary">
+          Versão {version}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   identityBlock: { gap: spacing.medium },
   identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.medium },
   identityText: { flex: 1, gap: spacing.extraSmall },
   credits: { gap: spacing.small, alignItems: 'flex-start' },
   tmdb: { minHeight: dimensions.minimumTouchTarget, justifyContent: 'center' },
+  signature: { alignItems: 'center', gap: spacing.extraSmall, paddingBottom: spacing.large },
 });

@@ -32,7 +32,7 @@ export default function HomeScreen() {
 
   return (
     <Screen gap="large">
-      <ScreenHeader title={label} actions={<HeaderActions avatar />} />
+      <ScreenHeader brand title={label} actions={<HeaderActions avatar />} />
       <HomeContentTabs selected={contentType} onSelect={setContentType} />
       <SectionState
         loading={onboarding.isPending}

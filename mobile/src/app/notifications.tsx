@@ -95,6 +95,7 @@ export default function NotificationsScreen() {
         ListHeaderComponent={<ScreenHeader title="Notificações" back />}
         ListEmptyComponent={(
           <EmptyState
+            brand
             title="Nenhum aviso por aqui"
             description="Pedidos de amizade e confirmações aparecem nesta tela."
             action={{ label: 'Ver amigos', onPress: () => router.push('/social') }}

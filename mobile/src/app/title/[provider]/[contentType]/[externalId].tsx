@@ -37,6 +37,7 @@ export default function CatalogTitleScreen() {
       <Screen>
         <ScreenHeader title="Título" back />
         <EmptyState
+          brand
           title="Este endereço não leva a um título"
           description="O link pode estar incompleto. Busque o título pelo nome."
           action={{ label: 'Buscar títulos', onPress: () => router.navigate('/search') }}

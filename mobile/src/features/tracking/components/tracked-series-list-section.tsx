@@ -13,10 +13,12 @@ const PAGE_SIZE = 10;
 type Props = {
   page: number;
   onPageChange: (page: number) => void;
+  /** The brand symbol on the empty state: only where this list is the whole segment (Minha Lista; spec 0033). */
+  brandEmpty?: boolean;
 };
 
 /** "Acompanhando": series with at least one watched episode, each with its film-strip progress. */
-export function TrackedSeriesListSection({ page, onPageChange }: Props) {
+export function TrackedSeriesListSection({ page, onPageChange, brandEmpty = false }: Props) {
   const router = useRouter();
   const series = useTrackedSeries(page, PAGE_SIZE);
   const items = series.data?.items ?? [];
@@ -33,6 +35,7 @@ export function TrackedSeriesListSection({ page, onPageChange }: Props) {
         retrying: series.isRefetching,
       } : null}
       empty={items.length === 0 ? {
+        brand: brandEmpty,
         title: series.data?.totalCount ? 'Nenhuma série nesta página' : 'Nada em andamento ainda',
         description: series.data?.totalCount
           ? 'Volte para a página anterior.'

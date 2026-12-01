@@ -38,7 +38,7 @@ export function CatalogSearchView() {
 
   const header = (
     <View style={styles.header}>
-      <ScreenHeader title="Buscar" />
+      <ScreenHeader brand title="Buscar" />
       <SegmentedControl
         accessibilityLabel="Tipo de título"
         options={[
@@ -72,6 +72,7 @@ export function CatalogSearchView() {
       </View>
       {submittedQuery.length === 0 ? (
         <EmptyState
+          brand
           title="Busque pelo nome"
           description={type === 'movie'
             ? 'Digite o título em português ou o original. Ex.: Duna, Oppenheimer.'
@@ -88,6 +89,7 @@ export function CatalogSearchView() {
             retrying: results.isRefetching,
           } : null}
           empty={results.data?.length === 0 ? {
+            brand: true,
             title: `Nenhum título para "${submittedQuery}"`,
             description: `Confira a grafia, busque pelo título original ou troque para ${type === 'movie' ? 'Séries' : 'Filmes'}.`,
           } : null}

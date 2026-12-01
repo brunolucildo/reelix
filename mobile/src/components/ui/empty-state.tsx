@@ -1,31 +1,30 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import EmptyIllustration from '@/assets/brand/ui/empty-state.svg';
+import { BrandMark } from '@/components/ui/brand-mark';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
-import { dimensions, spacing } from '@/theme/tokens';
+import { spacing } from '@/theme/tokens';
 
 type Props = {
   title: string;
   /** Invitation to the next step, not a description of the void. */
   description?: string;
   action?: { label: string; onPress: () => void };
-  /** Shows the kit illustration (`assets/brand/ui/empty-state.svg`) above the text. */
-  illustration?: boolean;
+  /**
+   * Shows the brand symbol above the text (spec 0033). Only for empty states that fill a screen or
+   * the selected segment; an empty section inside a screen with other content stays text only.
+   */
+  brand?: boolean;
   align?: 'start' | 'center';
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
 
-export function EmptyState({ title, description, action, illustration = false, align = 'start', style, testID }: Props) {
+export function EmptyState({ title, description, action, brand = false, align = 'start', style, testID }: Props) {
   const centered = align === 'center';
   return (
     <View testID={testID} style={[styles.container, centered ? styles.centered : null, style]}>
-      {illustration ? (
-        <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <EmptyIllustration width={dimensions.illustrationWidth} height={dimensions.illustrationHeight} />
-        </View>
-      ) : null}
+      {brand ? <BrandMark variant="symbol" testID="empty-state-brand" /> : null}
       <Text variant="label" align={centered ? 'center' : undefined}>
         {title}
       </Text>

@@ -17,7 +17,7 @@ export default function NotFoundScreen() {
     <Screen gap="large">
       <ScreenHeader title="Página não encontrada" />
       <EmptyState
-        illustration
+        brand
         title="Este endereço não existe no Reelix."
         description="O link pode estar incompleto ou ter mudado."
         action={{

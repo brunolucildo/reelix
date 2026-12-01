@@ -29,7 +29,7 @@ export default function ListsScreen() {
 
   return (
     <Screen gap="large">
-      <ScreenHeader title="Minha Lista" />
+      <ScreenHeader brand title="Minha Lista" />
       <SegmentedControl
         accessibilityLabel="Seções de Minha Lista"
         scrollable
@@ -49,7 +49,7 @@ export default function ListsScreen() {
       ) : null}
       {section === 'tracking' ? (
         <View style={styles.section}>
-          <TrackedSeriesListSection page={trackingPage} onPageChange={setTrackingPage} />
+          <TrackedSeriesListSection brandEmpty page={trackingPage} onPageChange={setTrackingPage} />
           <Button label="Registrar e ver histórico" variant="secondary" icon="clock" onPress={() => router.push('/tracking')} />
         </View>
       ) : (

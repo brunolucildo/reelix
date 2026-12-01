@@ -42,6 +42,7 @@ export function ActivityHeader({ tab, filter, onFilterChange, loadedCount, visib
       ) : null}
       {visibleCount === 0 && isEmptyState ? (
         <EmptyState
+          brand
           title={loadedCount ? 'Nenhuma atividade deste tipo' : 'Nada na sua rede ainda'}
           description={loadedCount ? 'Troque o filtro para ver as outras atividades carregadas.' : 'O que seus amigos compartilharem com você aparece aqui.'}
           action={!loadedCount ? { label: 'Buscar pessoas', onPress: onFindPeople } : undefined}

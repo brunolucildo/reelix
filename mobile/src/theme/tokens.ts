@@ -154,12 +154,17 @@ export const dimensions = {
   heroLogoHeight: 88,
   attributionLogoWidth: 150,
   attributionLogoHeight: 38,
+  /** One-color brand symbol beside the title of a tab (spec 0033). */
+  headerSymbolSize: 28,
+  /** Brand symbol above the text of a screen-level empty state (spec 0033). */
+  emptySymbolSize: 72,
+  /** Vertical logo of the full-screen loading; matches `imageWidth` of the splash in `app.json`. */
+  splashLogoWidth: 220,
+  splashLogoHeight: 144,
   formMaxWidth: 440,
   toastMaxWidth: 480,
   contentMaxWidth: 620,
   dialogMaxWidth: 640,
-  illustrationWidth: 200,
-  illustrationHeight: 150,
   badgeSize: 18,
   checkboxSize: 22,
   /** Track and thumb of the switch drawn on web (the native one is the platform's). */
