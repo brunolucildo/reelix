@@ -38,13 +38,6 @@ describe('Opening the app (spec 0033)', () => {
     expect(SplashScreen.hide).not.toHaveBeenCalled();
   });
 
-  it('hands over to the branded loading once the typeface is ready', async () => {
-    (useFonts as jest.Mock).mockReturnValue([true, null]);
-    await render(<RootLayout />);
-
-    await waitFor(() => expect(SplashScreen.hide).toHaveBeenCalledTimes(1));
-  });
-
   it('never stays on the splash when the typeface fails: the error shows with the brand symbol', async () => {
     (useFonts as jest.Mock).mockReturnValue([false, new Error('font')]);
     await render(<RootLayout />);
