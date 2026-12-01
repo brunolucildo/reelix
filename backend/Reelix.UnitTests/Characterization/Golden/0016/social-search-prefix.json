@@ -7,7 +7,8 @@
       "displayName": "Zbruno",
       "relationshipStatus": null,
       "relationshipId": null,
-      "requestSentByMe": false
+      "requestSentByMe": false,
+      "avatarKey": null
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   fetchGamificationStatistics,
@@ -15,6 +15,9 @@ import { formatMonthYear } from '@/lib/format';
 import { getNextCursor } from '@/lib/pagination';
 import { useErrorToast, useToast } from '@/providers/toast-provider';
 
+/** Page size of "Atividade recente" (spec 0033, R1). */
+export const ACTIVITY_PAGE_SIZE = 10;
+
 /** Data of the gamification screen: dashboard, current-month statistics, recent activity, ranking and preferences. */
 export function useGamificationScreen() {
   const queryClient = useQueryClient();
@@ -29,7 +32,8 @@ export function useGamificationScreen() {
     queryKey: gamificationQueryKeys.statistics(periodStart.toISOString(), periodEnd.toISOString()),
     queryFn: ({ signal }) => fetchGamificationStatistics(periodStart, periodEnd, signal),
   });
-  const activityHistory = useTrackingHistory(1, 20);
+  const [activityPage, setActivityPage] = useState(1);
+  const activityHistory = useTrackingHistory(activityPage, ACTIVITY_PAGE_SIZE);
   const activityTitles = useHistoryTitles(
     activityHistory.data?.items ?? [],
     'Não foi possível carregar alguns títulos das atividades.',
@@ -78,6 +82,8 @@ export function useGamificationScreen() {
     monthLabel: formatMonthYear(now),
     periodStatistics,
     activityHistory,
+    activityPage,
+    setActivityPage,
     activityTitleById,
     activityGroups,
     ranking,

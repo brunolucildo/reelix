@@ -7,7 +7,8 @@
         "relationshipId": "{request-00}",
         "accountId": "{requester-00}",
         "displayName": "Usuário Reelix",
-        "createdAt": "2030-06-15T10:20:31+00:00"
+        "createdAt": "2030-06-15T10:20:31+00:00",
+        "avatarKey": null
       }
     ],
     "nextCursor": null

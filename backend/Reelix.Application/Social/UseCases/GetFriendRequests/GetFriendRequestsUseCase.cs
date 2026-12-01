@@ -38,7 +38,8 @@ public sealed class GetFriendRequestsUseCase(
                     item.RelationshipId,
                     item.OtherAccountId,
                     DisplayNamePolicy.Shown(cards.GetValueOrDefault(item.OtherAccountId)?.DisplayName),
-                    item.CreatedAt))
+                    item.CreatedAt,
+                    cards.GetValueOrDefault(item.OtherAccountId)?.AvatarKey))
                 .ToArray(),
             requests.Count > PageSize && page.Length > 0
                 ? SocialCursors.Encode(page[^1].CreatedAt, page[^1].RelationshipId)

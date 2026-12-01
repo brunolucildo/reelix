@@ -4,11 +4,13 @@ import { fetchBlockedPeople, unblockPerson } from '@/features/moderation/api/mod
 import { moderationQueryKeys } from '@/features/moderation/query-keys';
 import { useToast } from '@/providers/toast-provider';
 
-/** The people the caller blocked, newest first. */
-export function useBlockedPeople() {
+export const BLOCKED_PEOPLE_PAGE_SIZE = 20;
+
+/** One page of the people the caller blocked, newest first. */
+export function useBlockedPeople(page: number) {
   return useQuery({
-    queryKey: moderationQueryKeys.blocked,
-    queryFn: ({ signal }) => fetchBlockedPeople(signal),
+    queryKey: moderationQueryKeys.blockedPage(page, BLOCKED_PEOPLE_PAGE_SIZE),
+    queryFn: ({ signal }) => fetchBlockedPeople(page, BLOCKED_PEOPLE_PAGE_SIZE, signal),
   });
 }
 

@@ -214,7 +214,7 @@ Regras obrigatórias para toda tela nova ou alterada (herdadas dos padrões do p
 | Carregando | `Skeleton` com a forma do conteúdo (`SectionState` com `skeleton` `carousel`, `rows`, `stills` ou `block`), com rótulo para o leitor | `LoadingState` só no layout raiz e no callback; nenhum `ActivityIndicator` fora de `ui` |
 | Vazio | `EmptyState` com título, frase e, quando houver, uma ação ("Buscar pessoas", "Buscar títulos") | Um convite a agir, nunca só "nada aqui" |
 | Erro | Toast + `ErrorState` no lugar do bloco, com "Tentar novamente" | Um bloco que falha não derruba a tela |
-| Sucesso parcial / paginação | `Pagination` (página N de M), `onEndReached` em `FlatList`, `RefreshControl` em Amigos, perfil de amigo e notificações | — |
+| Sucesso parcial / paginação | `Pagination` (página N de M), `onEndReached` em `FlatList`, `RefreshControl` em Amigos, perfil de amigo e notificações. Toda listagem que cresce com os dados da pessoa tem paginação, "carregar mais" ou `Carousel` horizontal; nunca desenha tudo em coluna (spec `0033`) | — |
 
 O primitivo `SectionState` (`components/feedback/section-state.tsx`) junta os três estados por bloco. As capturas de cada estado estão em `.docs/design/captures/<tela>/{loading,empty,error}-375.png`; `npm run design:audit` confere manifesto, capturas e greps.
 

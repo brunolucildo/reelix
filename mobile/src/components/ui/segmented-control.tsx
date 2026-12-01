@@ -1,9 +1,20 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
 
 import { Badge } from '@/components/ui/badge';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Text } from '@/components/ui/text';
+import { useReducedMotion } from '@/lib/use-reduced-motion';
 import { borderWidths, colors, dimensions, focusRing, opacities, radii, spacing } from '@/theme/tokens';
 
 export type SegmentOption<TValue extends string | number> = {
@@ -30,7 +41,10 @@ type Props<TValue extends string | number> = {
    * `brand` outline. `underline`: icon and label over a `brand` bar.
    */
   appearance?: 'pill' | 'segment' | 'underline';
-  /** Scrolls horizontally instead of wrapping when the options do not fit. */
+  /**
+   * Scrolls horizontally instead of wrapping when the options do not fit; the selected option is
+   * always scrolled fully into view (spec 0033, R5/R6).
+   */
   scrollable?: boolean;
   /** Options share the width equally (default for `segment` and `underline`). */
   stretch?: boolean;
@@ -38,6 +52,18 @@ type Props<TValue extends string | number> = {
   style?: StyleProp<ViewStyle>;
   testID?: string;
 };
+
+type Span = { x: number; width: number };
+
+/**
+ * The horizontal offset that brings `item` fully into a viewport of `viewportWidth` scrolled to
+ * `scrollX`, keeping `margin` around it; null when it is already fully visible.
+ */
+export function offsetToReveal(item: Span, viewportWidth: number, scrollX: number, margin: number): number | null {
+  if (item.x < scrollX) return Math.max(0, item.x - margin);
+  if (item.x + item.width > scrollX + viewportWidth) return item.x + item.width - viewportWidth + margin;
+  return null;
+}
 
 /** Single choice among a few options; the selected one is marked by state and shape, not only color. */
 export function SegmentedControl<TValue extends string | number>({
@@ -52,6 +78,7 @@ export function SegmentedControl<TValue extends string | number>({
   style,
   testID,
 }: Props<TValue>) {
+  const { scrollRef, onSegmentLayout, onViewportLayout, onScroll } = useRevealSelected(value, scrollable);
   const items = options.map((option) => (
     <Segment
       key={String(option.value)}
@@ -61,6 +88,7 @@ export function SegmentedControl<TValue extends string | number>({
       stretch={stretch}
       selected={option.value === value}
       onPress={() => onChange(option.value)}
+      onLayout={scrollable ? (event) => onSegmentLayout(option.value, event) : undefined}
     />
   ));
   const role = kind === 'tabs' ? 'tablist' : 'radiogroup';
@@ -68,7 +96,11 @@ export function SegmentedControl<TValue extends string | number>({
   if (scrollable) {
     return (
       <ScrollView
+        ref={scrollRef}
         horizontal
+        onLayout={onViewportLayout}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
         accessibilityRole={role}
         accessibilityLabel={accessibilityLabel}
         showsHorizontalScrollIndicator={false}
@@ -93,6 +125,48 @@ export function SegmentedControl<TValue extends string | number>({
   );
 }
 
+/**
+ * Keeps the selected option of a scrollable control fully visible: it scrolls when the value changes
+ * (animated unless the user asked for reduced motion) and starts positioned on it.
+ */
+function useRevealSelected<TValue extends string | number>(value: TValue, enabled: boolean) {
+  const reducedMotion = useReducedMotion();
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const spans = useRef(new Map<TValue, Span>());
+  const viewportWidth = useRef(0);
+  const scrollX = useRef(0);
+  const positioned = useRef(false);
+  const [layoutVersion, setLayoutVersion] = useState(0);
+
+  // A new value scrolls with animation; the first layout positions without it.
+  useEffect(() => {
+    const span = spans.current.get(value);
+    if (!enabled || !span || viewportWidth.current === 0) return;
+    const animated = positioned.current && !reducedMotion;
+    positioned.current = true;
+    const offset = offsetToReveal(span, viewportWidth.current, scrollX.current, spacing.medium);
+    if (offset === null) return;
+    scrollX.current = offset;
+    scrollRef.current?.scrollTo({ x: offset, animated });
+  }, [enabled, value, layoutVersion, reducedMotion]);
+
+  return {
+    scrollRef,
+    onSegmentLayout: (option: TValue, event: LayoutChangeEvent) => {
+      const { x, width } = event.nativeEvent.layout;
+      spans.current.set(option, { x, width });
+      if (option === value && !positioned.current) setLayoutVersion((version) => version + 1);
+    },
+    onViewportLayout: (event: LayoutChangeEvent) => {
+      viewportWidth.current = event.nativeEvent.layout.width;
+      if (!positioned.current) setLayoutVersion((version) => version + 1);
+    },
+    onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrollX.current = event.nativeEvent.contentOffset.x;
+    },
+  };
+}
+
 function Segment<TValue extends string | number>({
   option,
   kind,
@@ -100,6 +174,7 @@ function Segment<TValue extends string | number>({
   stretch,
   selected,
   onPress,
+  onLayout,
 }: {
   option: SegmentOption<TValue>;
   kind: 'tabs' | 'radio';
@@ -107,6 +182,7 @@ function Segment<TValue extends string | number>({
   stretch: boolean;
   selected: boolean;
   onPress: () => void;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }) {
   const [focused, setFocused] = useState(false);
   const tone =
@@ -119,6 +195,7 @@ function Segment<TValue extends string | number>({
       accessibilityState={kind === 'tabs' ? { selected } : { checked: selected }}
       aria-checked={kind === 'radio' ? selected : undefined}
       onPress={onPress}
+      onLayout={onLayout}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [

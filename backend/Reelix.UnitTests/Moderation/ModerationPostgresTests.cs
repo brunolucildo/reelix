@@ -312,11 +312,12 @@ public sealed class ModerationPostgresTests(PostgresAuthorizationFixture fixture
         Assert.Empty(searchFromTheOtherSide.Body.EnumerateArray());
 
         var list = await CallAsync(blocker.Subject, HttpMethod.Get, "/api/v1/blocks");
-        var person = Assert.Single(list.Body.EnumerateArray());
+        Assert.Equal(1, list.Body.GetProperty("totalCount").GetInt32());
+        var person = Assert.Single(list.Body.GetProperty("items").EnumerateArray());
         Assert.Equal(blocked.AccountId, person.GetProperty("accountId").GetGuid());
         Assert.Equal("Bloqueada", person.GetProperty("displayName").GetString());
         // The blocked person has no list of who blocked them.
-        Assert.Empty((await CallAsync(blocked.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.EnumerateArray());
+        Assert.Empty((await CallAsync(blocked.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.GetProperty("items").EnumerateArray());
 
         var unblock = await CallAsync(blocker.Subject, HttpMethod.Delete, $"/api/v1/blocks/{blocked.AccountId}");
         var unblockAgain = await CallAsync(blocker.Subject, HttpMethod.Delete, $"/api/v1/blocks/{blocked.AccountId}");
@@ -385,7 +386,7 @@ public sealed class ModerationPostgresTests(PostgresAuthorizationFixture fixture
         Assert.Equal(JsonValueKind.Null, afterReporter.Body.GetProperty("report").GetProperty("reporterAccountId").ValueKind);
         Assert.Equal("texto do autor", afterReporter.Body.GetProperty("savedContent").GetString());
         Assert.DoesNotContain(
-            (await CallAsync(third.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.EnumerateArray(),
+            (await CallAsync(third.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.GetProperty("items").EnumerateArray(),
             item => item.GetProperty("accountId").GetGuid() == reporter.AccountId);
 
         await using (var scope = fixture.Factory.Services.CreateAsyncScope())
@@ -396,7 +397,7 @@ public sealed class ModerationPostgresTests(PostgresAuthorizationFixture fixture
 
         var afterAuthor = await AdminAsync(HttpMethod.Get, $"/api/v1/admin/reports/{reportId}");
         Assert.Equal(JsonValueKind.Null, afterAuthor.Body.GetProperty("savedContent").ValueKind);
-        Assert.Empty((await CallAsync(third.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.EnumerateArray());
+        Assert.Empty((await CallAsync(third.Subject, HttpMethod.Get, "/api/v1/blocks")).Body.GetProperty("items").EnumerateArray());
     }
 
     [Fact]

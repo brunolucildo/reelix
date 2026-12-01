@@ -19,9 +19,12 @@ public sealed record BlockPersonCommand(Guid SubjectId, Guid TargetAccountId);
 
 public sealed record UnblockPersonCommand(Guid SubjectId, Guid TargetAccountId);
 
-public sealed record GetBlockedPeopleQuery(Guid SubjectId);
+public sealed record GetBlockedPeopleQuery(Guid SubjectId, int Page = 1, int PageSize = 20);
 
 public sealed record BlockedPerson(Guid AccountId, string DisplayName, string? AvatarKey, DateTimeOffset BlockedAt);
+
+/// <summary>One page of the people the caller blocked, newest first (spec 0033, R2).</summary>
+public sealed record BlockedPeoplePage(IReadOnlyList<BlockedPerson> Items, int Page, int PageSize, int TotalCount);
 
 /// <param name="Status"><c>open</c>, <c>resolved</c> or <c>dismissed</c>; null for every state.</param>
 public sealed record ListReportsQuery(string? Status, int Page, int PageSize);

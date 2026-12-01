@@ -43,7 +43,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             <Text style={styles.secondaryText}>Você não tem solicitações pendentes.</Text>
           ) : allIncoming.map((item) => (
             <View key={item.relationshipId} style={styles.listRow}>
-              <UserAvatar name={item.displayName} uri={item.avatarUrl} />
+              <UserAvatar name={item.displayName} avatarKey={item.avatarKey} uri={item.avatarUrl} />
               <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${item.displayName}`} onPress={() => openProfile(item.accountId)} style={styles.friendLink}><Text style={styles.rowTitle}>{item.displayName}</Text></Pressable>
               <View style={styles.inlineActions}>
                 <Pressable
@@ -76,7 +76,7 @@ export function RequestsSection({ direction, onDirectionChange, queries, mutatio
             <Text style={styles.secondaryText}>Você não tem solicitações enviadas pendentes.</Text>
           ) : allOutgoing.map((item) => (
             <View key={item.relationshipId} style={styles.listRow}>
-              <UserAvatar name={item.displayName} uri={item.avatarUrl} />
+              <UserAvatar name={item.displayName} avatarKey={item.avatarKey} uri={item.avatarUrl} />
               <Pressable accessibilityRole="button" accessibilityLabel={`Ver perfil de ${item.displayName}`} onPress={() => openProfile(item.accountId)} style={styles.friendLink}><Text style={styles.rowTitle}>{item.displayName}</Text></Pressable>
               <Pressable
                 accessibilityRole="button"

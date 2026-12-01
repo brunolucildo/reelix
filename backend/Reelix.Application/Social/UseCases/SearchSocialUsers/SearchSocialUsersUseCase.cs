@@ -58,7 +58,8 @@ public sealed class SearchSocialUsersUseCase(
                     card.DisplayName!,
                     relationship?.Status.ToApplication(),
                     relationship?.RelationshipId,
-                    relationship?.RequesterAccountId == accountId);
+                    relationship?.RequesterAccountId == accountId,
+                    card.AvatarKey);
             })
             .ToArray());
     }

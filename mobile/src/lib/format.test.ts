@@ -2,6 +2,7 @@ import {
   formatActivityTime,
   formatCatalogDate,
   formatDayHeading,
+  formatDaysUntil,
   formatEpisodeCode,
   formatNumber,
   getInitials,
@@ -56,5 +57,20 @@ describe('pt-BR formatting', () => {
   it('uses the first letter of the name, or the fallback', () => {
     expect(getInitials(' ana souza')).toBe('A');
     expect(getInitials('', 'R')).toBe('R');
+  });
+});
+
+describe('formatDaysUntil (spec 0033, R8)', () => {
+  // 23:30 local on 30/11: the next day is "Amanhã" even with half an hour left.
+  const lateEvening = new Date(2030, 10, 30, 23, 30);
+
+  it.each([
+    ['2030-11-30', 'Hoje'],
+    ['2030-12-01', 'Amanhã'],
+    ['2030-12-03', 'Em 3 dias'],
+    ['2031-01-01', 'Em 32 dias'],
+    ['2030-11-29', 'Hoje'],
+  ])('%s reads as %s', (dateKey, expected) => {
+    expect(formatDaysUntil(dateKey, lateEvening)).toBe(expected);
   });
 });

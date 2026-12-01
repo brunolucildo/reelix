@@ -110,6 +110,20 @@ export function formatWeekdayShort(date: Date): string {
   return weekdayShortFormat.format(date);
 }
 
+/**
+ * Calendar days from `today` to a "YYYY-MM-DD" date, both read as local days: "Hoje", "Amanhã" or
+ * "Em N dias" (spec 0033, R8). A past date reads as "Hoje", since it is no longer upcoming.
+ */
+export function formatDaysUntil(dateKey: string, today: Date = new Date()): string {
+  const [year, month, day] = dateKey.split('-').map(Number);
+  const target = Date.UTC(year, month - 1, day);
+  const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  const days = Math.round((target - start) / 86_400_000);
+  if (days <= 0) return 'Hoje';
+  if (days === 1) return 'Amanhã';
+  return `Em ${days} dias`;
+}
+
 /** "3 de dez." — the day of a calendar row. */
 export function formatDayMonthShort(date: Date): string {
   return dayMonthShortFormat.format(date);

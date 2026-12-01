@@ -1,7 +1,7 @@
 import { StyleSheet, View } from 'react-native';
 
 import { SectionState } from '@/components/feedback/section-state';
-import { Poster, SectionHeader, Text } from '@/components/ui';
+import { Pagination, Poster, SectionHeader, Text } from '@/components/ui';
 import type { CatalogTitle } from '@/features/catalog/api/catalog-api';
 import { gamificationStyles as shared } from '@/features/gamification/components/gamification-styles';
 import type { useGamificationScreen } from '@/features/gamification/hooks/use-gamification-screen';
@@ -14,10 +14,15 @@ type Props = {
   history: Screen['activityHistory'];
   groups: Screen['activityGroups'];
   titleById: Map<string, CatalogTitle>;
+  page: number;
+  onPageChange: (page: number) => void;
 };
 
-/** "Atividade recente": the latest watched entries grouped by month, with posters when known. */
-export function ActivityHistorySection({ history, groups, titleById }: Props) {
+/**
+ * "Atividade recente": the watched entries, newest first, one page at a time (spec 0033, R1), grouped
+ * by month within the page, with posters when known.
+ */
+export function ActivityHistorySection({ history, groups, titleById, page, onPageChange }: Props) {
   return (
     <View style={shared.section}>
       <SectionHeader title="Atividade recente" />
@@ -48,6 +53,16 @@ export function ActivityHistorySection({ history, groups, titleById }: Props) {
             })}
           </View>
         ))}
+        {history.data ? (
+          <Pagination
+            page={page}
+            pageSize={history.data.pageSize}
+            totalCount={history.data.totalCount}
+            onChange={onPageChange}
+            isFetching={history.isFetching}
+            label="atividade recente"
+          />
+        ) : null}
       </SectionState>
     </View>
   );

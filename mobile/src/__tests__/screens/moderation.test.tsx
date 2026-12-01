@@ -127,10 +127,62 @@ describe('Bloquear', () => {
   });
 });
 
+const BLOCKS_PAGE_1 = '/api/v1/blocks?page=1&pageSize=20';
+
+type BlockedPersonBody = { accountId: string; displayName: string; avatarKey: string | null; blockedAt: string };
+
+function blockedPage(items: BlockedPersonBody[], page = 1, totalCount = items.length) {
+  return { items, page, pageSize: 20, totalCount };
+}
+
 describe('Pessoas bloqueadas', () => {
+  it('shows 20 people per page and goes to the next page', async () => {
+    const people = Array.from({ length: 20 }, (_, index) => ({
+      accountId: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      displayName: `Pessoa ${index + 1}`,
+      avatarKey: null,
+      blockedAt: BLOCKED_AT,
+    }));
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage(people, 1, 21) });
+    onRequest('GET', '/api/v1/blocks?page=2&pageSize=20', {
+      body: blockedPage([{ accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT }], 2, 21),
+    });
+    await renderWithProviders(<BlockedPeopleScreen />);
+
+    expect(await screen.findByText('Pessoa 20')).toBeOnTheScreen();
+    expect(screen.queryByText('Carla')).not.toBeOnTheScreen();
+    await userEvent.setup().press(screen.getByRole('button', { name: 'Próxima página de pessoas bloqueadas' }));
+
+    expect(await screen.findByText('Carla')).toBeOnTheScreen();
+    expect(screen.queryByText('Pessoa 1')).not.toBeOnTheScreen();
+  });
+
+  it('goes back one page after unblocking the last person of a later page', async () => {
+    const people = Array.from({ length: 20 }, (_, index) => ({
+      accountId: `00000000-0000-4000-8000-${String(index).padStart(12, '0')}`,
+      displayName: `Pessoa ${index + 1}`,
+      avatarKey: null,
+      blockedAt: BLOCKED_AT,
+    }));
+    const carla = { accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT };
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage(people, 1, 21) });
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage(people, 1, 20) });
+    onRequest('GET', '/api/v1/blocks?page=2&pageSize=20', { body: blockedPage([carla], 2, 21) });
+    onRequest('GET', '/api/v1/blocks?page=2&pageSize=20', { body: blockedPage([], 2, 20) });
+    onRequest('DELETE', `/api/v1/blocks/${AUTHOR_ID}`, { status: 204 });
+    await renderWithProviders(<BlockedPeopleScreen />);
+    const user = userEvent.setup();
+
+    await user.press(await screen.findByRole('button', { name: 'Próxima página de pessoas bloqueadas' }));
+    await user.press(await screen.findByRole('button', { name: 'Desbloquear Carla' }));
+
+    expect(await screen.findByText('Pessoa 1')).toBeOnTheScreen();
+    expect(screen.queryByText('Carla')).not.toBeOnTheScreen();
+  });
+
   it('lists the blocked people and lifts a block', async () => {
-    onRequest('GET', '/api/v1/blocks', { body: [{ accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT }] });
-    onRequest('GET', '/api/v1/blocks', { body: [] });
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage([{ accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT }]) });
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage([]) });
     onRequest('DELETE', `/api/v1/blocks/${AUTHOR_ID}`, { status: 204 });
     await renderWithProviders(<BlockedPeopleScreen />);
 
@@ -143,7 +195,7 @@ describe('Pessoas bloqueadas', () => {
   });
 
   it('shows the empty state with how to block someone', async () => {
-    onRequest('GET', '/api/v1/blocks', { body: [] });
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage([]) });
     await renderWithProviders(<BlockedPeopleScreen />);
 
     expect(await screen.findByText('Você não bloqueou ninguém.')).toBeOnTheScreen();
@@ -151,8 +203,8 @@ describe('Pessoas bloqueadas', () => {
   });
 
   it('shows the error with a retry', async () => {
-    onRequest('GET', '/api/v1/blocks', { status: 500, body: { title: 'x' } });
-    onRequest('GET', '/api/v1/blocks', { body: [{ accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT }] });
+    onRequest('GET', BLOCKS_PAGE_1, { status: 500, body: { title: 'x' } });
+    onRequest('GET', BLOCKS_PAGE_1, { body: blockedPage([{ accountId: AUTHOR_ID, displayName: 'Carla', avatarKey: null, blockedAt: BLOCKED_AT }]) });
     await renderWithProviders(<BlockedPeopleScreen />);
 
     await userEvent.setup().press(await screen.findByRole('button', { name: 'Tentar novamente' }));

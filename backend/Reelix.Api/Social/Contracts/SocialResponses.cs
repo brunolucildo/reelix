@@ -13,30 +13,33 @@ public sealed record SocialUserResponse(
     string DisplayName,
     FriendshipStatus? RelationshipStatus,
     Guid? RelationshipId,
-    bool RequestSentByMe)
+    bool RequestSentByMe,
+    string? AvatarKey)
 {
     public static SocialUserResponse From(SocialUser user) =>
-        new(user.AccountId, user.DisplayName, user.RelationshipStatus, user.RelationshipId, user.RequestSentByMe);
+        new(user.AccountId, user.DisplayName, user.RelationshipStatus, user.RelationshipId, user.RequestSentByMe, user.AvatarKey);
 }
 
 public sealed record FriendRequestResponse(
     Guid RelationshipId,
     Guid AccountId,
     string DisplayName,
-    DateTimeOffset CreatedAt)
+    DateTimeOffset CreatedAt,
+    string? AvatarKey)
 {
     public static FriendRequestResponse From(FriendRequest request) =>
-        new(request.RelationshipId, request.AccountId, request.DisplayName, request.CreatedAt);
+        new(request.RelationshipId, request.AccountId, request.DisplayName, request.CreatedAt, request.AvatarKey);
 }
 
 public sealed record FriendItemResponse(
     Guid RelationshipId,
     Guid AccountId,
     string DisplayName,
-    DateTimeOffset Since)
+    DateTimeOffset Since,
+    string? AvatarKey)
 {
     public static FriendItemResponse From(FriendItem friend) =>
-        new(friend.RelationshipId, friend.AccountId, friend.DisplayName, friend.Since);
+        new(friend.RelationshipId, friend.AccountId, friend.DisplayName, friend.Since, friend.AvatarKey);
 }
 
 /// <summary>A page of a social list with the cursor of the next page, when there is one.</summary>
